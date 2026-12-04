@@ -1041,6 +1041,9 @@ def check_semis_weekly(doc, r, a):
         b = doc.block(k)
         for name, words in (("①買い戻しの燃料", ["燃料"]), ("②信用の市場の値（HYスプレッド）", ["HY"]), ("②信用の市場の値（CCC格）", ["CCC"]), ("④まとめ", ["まとめ"])):
             r.check(any(w in b for w in words), "10a", "項目がありません：%s" % name)
+    k = pos.get("11. シナリオ予測")
+    if k is not None:
+        r.check("基準率" in doc.body(k), "11節", "0〜3か月の確率の前に、株価の位置の基準率の1行がありません（docs/base_rates.md から転記。prompts/judge/s11_scenarios.md）")
     k = pos.get("12. 重要イベント")
     if k is not None:
         r.check(doc.tables(doc.body(k)) >= 1, "12節", "政策の固定日程の表がありません")
