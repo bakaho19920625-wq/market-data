@@ -546,6 +546,14 @@ def check_us_daily(doc, r, a):
         ready = [s["ticker"] for s in sig.get("setups") or [] if s.get("status") == "ready" and s.get("ticker")]
         miss = [t for t in ready if t not in body]
         r.check(not miss, "4節", "買える形（ready）の銘柄が載っていません：%s" % "、".join(miss))
+        # 追補10 F12：材料の行（条件に当たった日は必ず1行。合計2行まで）
+        mat = [ln for ln in body.split("\n") if re.match(r"^\s*(?:[-*・]\s*)?\**\s*材料", ln)]
+        r.check(len(mat) <= 2, "4節", "「材料」の行は合計2行までです（いま %d 行）" % len(mat))
+        trig = f12_triggers(a.data) if a.data else None
+        if trig and (trig[0] or trig[1]) and not backfill:
+            what = "、".join(["グループ（%s）" % "・".join(g[:3]) for g in trig[0]] + (["単独（%s）" % "・".join(trig[1][:3])] if trig[1] else []))
+            r.check(bool(mat), "4節", "材料を確かめる条件に当たった日なのに「材料」の行がありません（追補10 F12。分からなければ「材料：未確認」）：%s" % what)
+    check_corporate_flags(doc, r, as_of)
     for sid, where in (("5. Daily Plan", "5節"), ("6. データ状態", "6節")):
         k = pos.get(sid)
         if k is not None:
@@ -567,6 +575,39 @@ US_DAILY_CAP = {False: 9500, True: 12500}
 US_SECTION_GUIDE = {"1. 重要ポイント": 1500, "2. Tape": 2400, "3. Broad": 1300, "4. 半導体・テクノロジー": 3200, "5. Daily Plan": 1500, "6. データ状態": 700, "読み方": 300}
 US_BIG_EVENTS = {"regime_change", "index_breakdown_guard", "breadth_label_change", "breakout_stalling", "hedge_setup", "hedge_cover", "spy_model_signal",
                  "qqq_washout_lit", "qqq_washout_broken", "new_ready", "breakout", "stage_change", "sector_stage_shift", "leadership_shift"}
+
+
+def f12_triggers(data_dir):
+    """追補10 F12 の条件を screen.csv から見る。A＝同じグループで同じ向きに、前日比±7%以上かつ出来高が50日平均の2倍以上が3銘柄以上／B＝出来高が50日平均の4倍以上。
+    ([A に当たったグループの銘柄の一覧], [B の銘柄]) を返す。読めなければ None。条件の文は runbook/daily/s4_tech.txt。"""
+    try:
+        with open(os.path.join(data_dir, "screen.csv"), encoding="utf-8") as f:
+            rows = [x for x in csv.DictReader(f) if x.get("in_universe") == "True" and x.get("chg_1d_pct") and x.get("rvol50")]
+        groups = {}
+        for x in rows:
+            if abs(float(x["chg_1d_pct"])) >= 7 and float(x["rvol50"]) >= 2:
+                groups.setdefault((x.get("group"), float(x["chg_1d_pct"]) > 0), []).append(x["ticker"])
+        return [v for v in groups.values() if len(v) >= 3], [x["ticker"] for x in rows if float(x["rvol50"]) >= 4]
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def check_corporate_flags(doc, r, as_of):
+    """追補10 F13：会社イベントの控えで買収される側（pending の target）になっている銘柄が本文に出るなら、「（買収される側）」の印が要る。"""
+    try:
+        with open(repo_path("reports", "events", "corporate_actions.yaml"), encoding="utf-8") as f:
+            ca, err = load_yaml_text(f.read())
+    except OSError:
+        return
+    if err or not isinstance(ca, dict):
+        return
+    for it in ca.get("items") or []:
+        tk = str((it or {}).get("target") or "")
+        if not tk or it.get("status") != "pending" or (as_of and str(it.get("announced")) > as_of):
+            continue
+        if re.search(r"(?<![A-Za-z])%s(?![A-Za-z])" % re.escape(tk), doc.text):
+            r.check(re.search(r"%s[^\n]{0,12}買収される側" % re.escape(tk), doc.text) is not None, "会社イベント",
+                    "%s は買収される側です（会社イベントの控え）。本文で最初に出た場所に「（買収される側）」と付けます（追補10 F13）" % tk)
 
 
 def us_big_day(sig):

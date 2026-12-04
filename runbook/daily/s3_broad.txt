@@ -40,7 +40,8 @@
   冒頭ブロックには入れない。
   水準が前回の日次から変わった日だけ、重要ポイントの末尾に1行足す。
   ファイルが読めなければ「買い戻しの燃料：未取得」、updated_jst が21日より古ければ「（古いデータ）」を付ける。
-  その週の最初の日次（火曜の配信。月曜が休場なら次の配信）だけ、08 の「集め方」で更新を1回試みる（検索1回＋取得1回。上の Web検索2回とは別枠）。
+  入力が古くて計算できない日は「買い戻しの燃料：判定できず（最後の値は ○/○ 週の約○割。新しい数字を取れていない）」の1行（08）。
+  その週の最初の日次（火曜の配信。月曜が休場なら次の配信）と、控えの week_ending が基準日から10日より前のままの日は、08 の「集め方」で更新を1回試みる（検索1回＋取得1回。上の Web検索2回とは別枠。検索は 08 の「検索の当て方」＝`mode: "extended"`、号の日付を入れる）。
   更新できたら /home/claude/market-data/reports/flows/fuel_latest.yaml を上書きし、更新したことを最後に返す（流れの側が保存のときに `git add reports/flows/fuel_latest.yaml` も行う）。
   ほかの日は転記だけで Web確認はしない。
   定義と言葉は 08_Addendum_v4.7_Flows_Fuel_VolTerm.txt（https://raw.githubusercontent.com/bakaho19920625-wq/market-data/main/08_Addendum_v4.7_Flows_Fuel_VolTerm.txt）。
