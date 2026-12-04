@@ -65,6 +65,7 @@ DEF_VERSION = "ST-1.5b / engine 1.4b"
 JST = timezone(timedelta(hours=9))
 INDEX_TICKERS = {"^GSPC", "^IXIC", "^VIX"}
 SECTOR_ETFS = ["XLK", "XLC", "XLY", "XLP", "XLE", "XLF", "XLV", "XLI", "XLB", "XLRE", "XLU"]
+THEME_ETFS = ["XBI", "IBB"]   # 業種の物差し（2026-12-04。バイオテック。半導体・テクノロジー以外で先導株が増えたときの確認用。観察専用で、判定には使わない）
 TECH_ETFS = ["SOXX", "SMH", "XLK", "VGT", "IGV", "CIBR", "SKYY"]
 BENCH = "SPY"
 
@@ -1261,6 +1262,15 @@ def group_of(t, groups):
         if k in g:
             return k
     return None
+
+
+def leaders_top_by_sector(leaders_now, sector_of, rank_now, n=5):
+    """先導候補を業種ごとに、RS百分位の高い順に n 銘柄まで。{業種名（日本語）: [{"ticker", "rs_pct"}]}。数の多い業種から並べる。観察専用。"""
+    d = {}
+    for t in sorted(leaders_now, key=lambda x: -float(rank_now.get(x, 0))):
+        d.setdefault(sector_of(t), []).append({"ticker": t, "rs_pct": round(float(rank_now.get(t, 0)), 1)})
+    order = sorted(d, key=lambda s: -len(d[s]))
+    return {SECTOR_JA.get(s, s): d[s][:n] for s in order}
 
 
 def leadership_rotation(P, uni_stocks, groups, sector_of, leaders_now, leaders_4w, leaders_y, leaders_y4, rank_now, rs_now, rs_4w, i):
@@ -2743,6 +2753,7 @@ def main():
 
     market = {t: row(t) for t in ["^GSPC", "^IXIC", "SPY", "QQQ", "IWM", "RSP", "DIA", "^VIX", "TLT", "HYG", "LQD", "UUP", "GLD", "USO"] if t in P.C.columns}
     sector_etf = {t: row(t) for t in SECTOR_ETFS if t in P.C.columns}
+    theme_etf = {t: row(t) for t in THEME_ETFS if t in P.C.columns}
     tech_etf = {t: row(t) for t in TECH_ETFS + ["SOXL"] if t in P.C.columns}
 
     tech_leaders = [{"ticker": t, "group": groups.get(t, ""), "rs_rank": round(float(rank_now[t]), 1), "rel_63_pct": round(100 * float(rs_now.loc[t, "rel_63"]), 1),
@@ -2851,10 +2862,12 @@ def main():
                                                f"基準ETFも{BRX['near_high']:.0f}%超→broad_decline、{BRX['watch']:.0f}%以上かつ高値圏→watch。"
                                                f"megacap_led＝QQQのSPY比1か月<={BRX['megacap_qqq_rel_1m']}%かつRSP/SPY 4週>=+{BRX['megacap_rsp_spy_4w']}%。"
                                                "Tapeレジームに使うのはS&P500のstealthだけ（Cの支持）。techは半導体・テクノロジー節の環境認識に使う。"}),
-        "market": market, "sector_etf": sector_etf, "tech_etf": tech_etf,
+        "market": market, "sector_etf": sector_etf, "tech_etf": tech_etf, "theme_etf": theme_etf,
         "vol_term": jsonable(vol_term(P, i)),   # 追補08 B4.5a（観察専用）
         "movers": jsonable(movers(P, i, uni_stocks, groups)),   # MV-1.0（2026-11-10。個別銘柄の騰落率の出所。観察専用）
-        "leaders_market": {"count": len(leaders_now), "count_4w_ago": len(leaders_4w), "by_sector": sec_counts, "tickers": leaders_now[:60]},
+        # tickers は全件（2026-12-04。60件で切っていたため、先導株が61以上の日は並び順の後ろの銘柄が抜けていた）。top_by_sector＝業種ごとの上位5（RS百分位の高い順。観察専用）
+        "leaders_market": {"count": len(leaders_now), "count_4w_ago": len(leaders_4w), "by_sector": sec_counts, "tickers": list(leaders_now),
+                           "top_by_sector": leaders_top_by_sector(leaders_now, sector_of, rank_now)},
         "leadership": jsonable(lead_rot),   # v4.5 (A)
         "hedge": jsonable(hedge),           # v4.5 (B)
         "spy_model": jsonable(spym),        # v4.5 (C)
