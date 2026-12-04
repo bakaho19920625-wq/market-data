@@ -223,6 +223,24 @@ SEMI_DAILY_HEADS = [
 ]
 
 
+# 分量（2026-12-04）：上限は不合格、節ごとの目安は注意。決まりの文は prompts/daily.md の「分量の決まり」と prompts/daily/a_opening.md。
+SEMI_DAILY_OPENING_LIMITS = {"行動の目安": 140, "半導体": 140, "メモリー": 120}
+SEMI_DAILY_CAP = {False: 13000, True: 16000}
+SEMI_DAILY_GUIDE = {"0. セクターの状態": 500, "1. 本日のシグナル": 1300, "2. 解釈": 600, "2b. 戻りの質": 900, "3. 市場表": 1300, "4. メモリー株": 1300,
+                    "4b. セクター内の強弱と調整耐性": 400, "4c. 川下": 600, "5. 意識される水準": 1300, "6. RS線": 700, "6b. 市場全体とテック内部": 600,
+                    "7. 重要ニュース": 1200, "8. 今日・明日のイベント": 1000, "9. 週次判定との整合": 500, "10. データ監査": 450, "読み方": 300}
+SEMI_BIG_SIGNALS = {"health_label_change", "risk_count_change", "washout_count_change", "washout_phase_change"}
+
+
+def weekday_of(day):
+    """YYYY-MM-DD の曜日（月曜＝0）。読めなければ None。"""
+    try:
+        import datetime
+        return datetime.date(*[int(x) for x in str(day).split("-")]).weekday()
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def names_of(ticker):
     return SEMI_ALIAS.get(ticker, []) + [ticker]
 
@@ -247,16 +265,18 @@ def check_semis_daily(doc, r, a):
         b = "\n".join(doc.bullets(k, block=True))
         for label in ("半導体", "メモリー", "行動の目安"):
             r.check(re.search(r"^\s*[-*・]\s*\**\s*%s[^：:\n]{0,60}[：:]" % label, b, flags=re.M) is not None, "今日のひとこと", "「%s：」の行がありません" % label)
+        check_opening_lines(doc.bullets(k, block=True), SEMI_DAILY_OPENING_LIMITS, "行動の目安", r, "今日のひとこと")
     k = pos.get("なぜその判断か")
     if k is not None:
-        n = len(doc.bullets(k, block=True))
-        r.check(3 <= n <= 6, "なぜその判断か", "3〜5行の決まりに対して %d 行です" % n, WARN if n >= 3 else FAIL)
+        check_why_lines(doc.bullets(k, block=True), r)
     k = pos.get("前日から変わった点")
     if k is not None:
         body = doc.block(k).strip()
-        n = len(doc.bullets(k, block=True))
+        bl = [ln for ln in doc.bullets(k, block=True) if re.match(r"^[-*・]", ln)]
         r.check(bool(body), "前日から変わった点", "中身がありません（変化が無い日は「前日から状態の変化なし」の1行）")
-        r.check(n <= 8, "前日から変わった点", "3〜6行の決まりに対して %d 行です" % n, WARN)
+        r.check(len(bl) <= 5, "前日から変わった点", "5行までの決まりに対して %d 行です" % len(bl))
+        long = [plain_text(ln)[:16] for ln in bl if plain_len(ln) > 140]
+        r.check(not long, "前日から変わった点", "1行140字までの決まりを超える行があります：%s" % "、".join(long), WARN)
 
     k = pos.get("0. セクターの状態")
     if k is not None:
@@ -336,8 +356,11 @@ def check_semis_daily(doc, r, a):
     k = pos.get("6. RS線")
     if k is not None:
         body = doc.body(k)
-        for t in ["SOXX", "SMH", "DRAM", "NVDA", "TSM", "MU", "SNDK", "SKHY"]:
-            r.check(t in body, "6節", "表に行がありません：%s" % t)
+        if doc.tables(body) >= 1:   # 主要8銘柄の表は、土曜朝の配信と、上抜け・下抜けがあった日だけ
+            for t in ["SOXX", "SMH", "DRAM", "NVDA", "TSM", "MU", "SNDK", "SKHY"]:
+                r.check(t in body, "6節", "表に行がありません：%s" % t)
+        else:
+            r.check("21日EMA" in norm(body) or "EMA21" in body, "6節", "21日EMAの上の銘柄数の行がありません")
         r.check("RS線は強い銘柄を拾う道具" in body, "6節", "読み方の1行（「RS線は強い銘柄を拾う道具で…」）がありません")
     k = pos.get("6b. 市場全体とテック内部")
     if k is not None:
@@ -355,7 +378,7 @@ def check_semis_daily(doc, r, a):
             items = re.findall(r"^\s*(?:\d+[.．)]|[-*・])\s+\*{0,2}\S", body, flags=re.M)
             n_num = len(re.findall(r"^\s*\d+[.．)]\s+\S", body, flags=re.M))
             r.check(bool(body.strip()), "7節", "中身がありません")
-            r.check(n_num <= 5, "7節", "最大5件の決まりに対して %d 件あります" % n_num)
+            r.check(n_num <= 3, "7節", "最大3件の決まりに対して %d 件あります" % n_num)
             if items:
                 r.check("http" in body or "出典" in body, "7節", "出典（URLと発表日）がありません")
     for sid, where in (("8. 今日・明日のイベント", "8節"), ("9. 週次判定との整合", "9節"), ("10. データ監査", "10節")):
@@ -367,13 +390,21 @@ def check_semis_daily(doc, r, a):
         r.check(as_of in doc.body(k) or as_of[5:].replace("-", "/") in doc.body(k), "10節", "基準日（%s）が書かれていません" % as_of, WARN)
     k = pos.get("読み方")
     if k is not None:
-        body = doc.body(k)
-        r.check(len(doc.bullets(k)) >= 3 or len(body.strip()) > 80, "読み方", "使った記号の説明がありません")
-        r.check("高値比" in body and "終値でみた最高値" in body, "読み方", "決まりの1行（「高値比＝終値でみた最高値からの下落率。…」）がありません")
+        check_glossary_link(doc.body(k), r)
 
     common_wording(doc, r)
-    n = len(doc.text)
-    r.check(n <= 13000, "分量", "本文が %d 字あります（目安は約9,000字。変化の無い節を短縮形に）" % n, WARN)
+    types = {s.get("type") for s in (sig or {}).get("signals") or []}
+    full0 = bool(types & SEMI_BIG_SIGNALS) or weekday_of(as_of) == 0   # 0節を全部書く日（状態が変わった日と、火曜の配信＝基準日が月曜）
+    over = {}
+    if full0:
+        over["0. セクターの状態"] = 2000
+    k6 = pos.get("6. RS線")
+    if k6 is not None and doc.tables(doc.body(k6)) >= 1:
+        over["6. RS線"] = 1400
+    k9 = pos.get("9. 週次判定との整合")
+    if k9 is not None and "見直し候補" in doc.body(k9):
+        over["9. 週次判定との整合"] = 1200
+    check_length(doc, r, pos, SEMI_DAILY_CAP[full0], "変化の大きい日" if full0 else "ふつうの日", SEMI_DAILY_GUIDE, over, block=("2. 解釈",))
     core = doc.text
     for sid in ("2b. 戻りの質", "8. 今日・明日のイベント"):
         if sid in pos:
@@ -570,11 +601,11 @@ def check_opening_lines(bullets, limits, first, r, where):
     r.check(len(top) <= len(known) + 1, where, "決まりに無い行があります（%d 行。冒頭は %d 行）" % (len(top), len(limits)))
 
 
-def check_why_lines(bullets, r):
-    """「なぜその判断か」は3行（押し下げ／支え／判断が変わる条件）。4行までは通す。"""
+def check_why_lines(bullets, r, max_lines=4):
+    """「なぜその判断か」は3行（押し下げ／支え／判断が変わる条件）。max_lines 行までは通す。"""
     top = [ln for ln in bullets if re.match(r"^[-*・]", ln)]
     n = len(top)
-    r.check(3 <= n <= 4, "なぜその判断か", "3行（押し下げ／支え／判断が変わる条件）の決まりに対して %d 行です" % n)
+    r.check(3 <= n <= max_lines, "なぜその判断か", "3〜%d 行の決まりに対して %d 行です（要因ごとに行を分けず、押し下げ・支えを1行ずつ）" % (max_lines, n))
     for ln in top:
         s = plain_text(ln)
         r.check(len(s) <= US_WHY_LIMIT, "なぜその判断か", "1行が %d 字あります（上限 %d 字。要因は3つまで、内訳は各節に）：%s…" % (len(s), US_WHY_LIMIT, s[:20]))
@@ -587,14 +618,21 @@ def check_glossary_link(body, r):
     r.check(n <= 6 and len(body.strip()) <= 700, "読み方", "記号の説明が長すぎます（一覧へのリンク1行と、一覧に無い記号を5行まで）")
 
 
-def check_length(doc, r, pos, cap, kind, guide, guide_over=None):
-    n = len(doc.text)
-    r.check(n <= cap, "分量", "本文が %d 字あります（%sの上限は %d 字。前日と同じ説明・同じ数字の2回目・日付や銘柄の長い並びを削る）" % (n, kind, cap))
+def text_len(s):
+    """字数。URL は数えない。"""
+    return len(re.sub(r"https?://[^\s）)」>]+", "", s))
+
+
+def check_length(doc, r, pos, cap, kind, guide, guide_over=None, block=(), soft=None):
+    n = text_len(doc.text)
+    r.check(n <= cap, "分量", "本文が %d 字あります（%sの上限は %d 字。前と同じ説明・同じ数字の2回目・日付や銘柄の長い並びを削る）" % (n, kind, cap))
+    if soft and n <= cap:
+        r.check(n <= soft, "分量", "本文が %d 字あります（目安は %d 字まで）" % (n, soft), WARN)
     for sid, limit in guide.items():
         limit = (guide_over or {}).get(sid, limit)
         k = pos.get(sid)
         if k is not None:
-            m = len(doc.body(k))
+            m = text_len(doc.block(k) if sid in block else doc.body(k))
             r.check(m <= limit, "分量", "%s が %d 字あります（目安 %d 字）" % (sid, m, limit), WARN)
 
 
@@ -745,6 +783,14 @@ def check_us_weekly(doc, r, a):
     if k is not None:
         check_glossary_link(doc.body(k), r)
     common_wording(doc, r)
+    cap, soft = US_WEEKLY_CAP[full]
+    check_length(doc, r, pos, cap, "Full" if full else "Standard", {}, soft=soft)
+
+
+# 週次の分量（2026-12-04）：本文は 10/30 の 24,600字から 11/27 の 78,600字まで伸びた。上限は不合格、目安は注意。決まりの文は runbook/weekly_write.txt の「分量の決まり」。
+US_WEEKLY_CAP = {True: (60000, 48000), False: (45000, 36000)}
+SEMI_WEEKLY_OPENING_LIMITS = {"行動の目安": 140, "半導体": 160, "メモリー": 160}
+SEMI_WEEKLY_CAP = (36000, 31000)
 
 
 # ---------------------------------------------------------------- 半導体 週次
@@ -807,13 +853,23 @@ def check_semis_weekly(doc, r, a):
     if man and m:
         r.check(m.group(1) == man.get("us_as_of"), "題", "題の日付がデータの基準日（%s）と違います（補完版・データ未更新の週はそのままでよい）" % man.get("us_as_of"), WARN)
 
+    # 2026-12-04：引継ぎのYAMLは本文に貼らず、handoff/<日付>.yaml に書く（本文の4割がYAMLだったため）。本文の16節はリンクの1行。
     blocks = re.findall(r"```yaml\n(.*?)```", doc.text, flags=re.S)
-    hand = [b for b in blocks if "SEMI_HANDOFF" in b[:200]]
-    r.check(len(hand) == 1, "16節", "引継ぎのYAMLのコードブロックは1つだけ置きます（いま %d 個）" % len(hand))
+    r.check(not [b for b in blocks if "SEMI_HANDOFF" in b[:200]], "16節", "引継ぎのYAMLが本文に貼られています（handoff/<日付>.yaml に書き、本文にはリンクの1行）")
+    k16 = pos.get("16. 引継ぎ")
+    if k16 is not None:
+        r.check("handoff/" in doc.body(k16), "16節", "引継ぎのYAMLのファイル（handoff/<日付>.yaml）へのリンクの行がありません")
+    hand = []
+    side = getattr(a, "handoff", None) or (repo_path("handoff", "%s.yaml" % m.group(1)) if m else None)
+    if side:
+        try:
+            with open(side, encoding="utf-8") as f:
+                hand = [f.read()]
+        except OSError:
+            hand = []
+    r.check(len(hand) == 1 and "SEMI_HANDOFF" in hand[0][:400], "16節", "引継ぎのYAMLのファイルがありません：%s" % side)
     y = {}
     if hand:
-        tail = doc.text[doc.text.rfind("```") + 3:].strip()
-        r.check(not tail, "16節", "引継ぎのYAMLの後ろに文章があります（YAMLの後には何も付けない）")
         y, err = load_yaml_text(hand[-1])
         if err:
             r.check(False, "16節", err, FAIL if "読めません" in err else WARN)
@@ -887,6 +943,8 @@ def check_semis_weekly(doc, r, a):
         for label in ("半導体", "メモリー", "行動の目安"):
             line = next((ln for ln in lines if re.match(r"^\s*[-*・]\s*\**\s*%s[^：:\n]{0,40}[：:]" % label, ln)), None)
             r.check(line is not None, "今日のひとこと", "「%s」の行がありません" % label)
+            if line and label == "行動の目安":
+                check_opening_lines(lines, SEMI_WEEKLY_OPENING_LIMITS, "行動の目安", r, "今日のひとこと")
             if line and label != "行動の目安":
                 i, j = line.find("株価"), line.find("市況")
                 r.check(i >= 0 and j >= 0, "今日のひとこと", "「%s」の行は、株価の状態と市況の見方を分けて書きます" % label)
@@ -894,8 +952,7 @@ def check_semis_weekly(doc, r, a):
                     r.check(i < j, "今日のひとこと", "値動きの点数が30未満か、反転リスクの発動が2つ以上の週は、株価の状態を先に書きます")
     k = pos.get("なぜその判断か")
     if k is not None:
-        n = len(doc.bullets(k, block=True))
-        r.check(3 <= n <= 6, "なぜその判断か", "3〜5行の決まりに対して %d 行です" % n, WARN if n >= 3 else FAIL)
+        check_why_lines(doc.bullets(k, block=True), r, max_lines=5)
     k = pos.get("0. データ監査")
     if k is not None:
         b = doc.body(k)
@@ -948,14 +1005,13 @@ def check_semis_weekly(doc, r, a):
         r.check(doc.tables(doc.body(k)) >= 1, "12節", "政策の固定日程の表がありません")
     k = pos.get("15. 読み方")
     if k is not None:
-        r.check(len(doc.bullets(k)) >= 3 or len(doc.body(k).strip()) > 80, "15節", "使った記号の説明がありません")
+        check_glossary_link(doc.body(k), r)
     for sid, _p, _q in SEMI_WEEKLY_HEADS:
         k = pos.get(sid)
         if k is not None and re.match(r"\d", sid) and not sid.startswith(("4. ", "16.")):
             r.check(len(doc.block(k).strip()) >= 8 or len(doc.body(k).strip()) >= 8, sid.split(".")[0] + "節", "中身がありません（変化がなければ「変化なし（前回判定を維持）」）")
     common_wording(doc, r)
-    n = len(doc.text) - (len(hand[-1]) if hand else 0)
-    r.check(n <= 39000, "分量", "本文（引継ぎYAMLを除く）が %d 字あります（目安は約30,000字。変化のない節は1行に）" % n, WARN)
+    check_length(doc, r, pos, SEMI_WEEKLY_CAP[0], "週次", {}, soft=SEMI_WEEKLY_CAP[1])
 
 
 def check_semis_evidence(text, r, a):
@@ -994,6 +1050,7 @@ def main():
     ap.add_argument("--mkt", help="market-data の signals.json（半導体のレポートで使う）")
     ap.add_argument("--template", help="見出しの一覧を読むファイル（省くと、このリポジトリの書き手のファイルの「ひな形」の表）")
     ap.add_argument("--fuel", help="market-data の reports/flows/fuel_latest.yaml（半導体の週次で、10a の転記を確かめるとき）")
+    ap.add_argument("--handoff", help="半導体の週次の引継ぎYAML（省くと、このリポジトリの handoff/<題の日付>.yaml）")
     ap.add_argument("--max", type=int, default=1200, help="配信の文の上限（字）")
     ap.add_argument("--link", help="配信の最後の行に入れる保管ページのURL")
     a = ap.parse_args()
