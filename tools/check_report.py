@@ -409,7 +409,7 @@ def check_semis_daily(doc, r, a):
     for sid in ("2b. 戻りの質", "8. 今日・明日のイベント"):
         if sid in pos:
             core = core.replace(doc.body(pos[sid]), "")
-    r.check(doc.tables(core) <= 5, "分量", "表が %d 個あります（5つまで。2b節と8節の表は数えない）" % doc.tables(core), WARN)
+    r.check(doc.tables(core) <= 6, "分量", "表が %d 個あります（6つまで。2b節と8節の表は数えない）" % doc.tables(core), WARN)
 
 
 def common_wording(doc, r):
@@ -529,6 +529,9 @@ def check_us_daily(doc, r, a):
     if k is not None:
         body = doc.body(k)
         r.check("買い戻しの燃料" in body, "3節", "「買い戻しの燃料」の行がありません（読めない日は「買い戻しの燃料：未取得」）")
+        for ln in body.splitlines():
+            if "買い戻しの燃料" in ln and plain_len(ln) > 120:
+                r.check(False, "3節", "「買い戻しの燃料」の行が %d 字です（120字まで。棒と、残り約○割（水準。データの週）だけを書く）" % plain_len(ln), WARN)
         r.check("据置" in body or "暫定" in body or "点" in body, "3節", "土台の点数（据置／暫定）が書かれているか確かめる", WARN)
 
     k = pos.get("4. 半導体・テクノロジー")

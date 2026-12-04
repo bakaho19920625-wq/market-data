@@ -3756,5 +3756,8 @@ daily_runbook v2.2 第8節・weekly_runbook v2.0 第8節に置く（判定の履
   判定・点数・状態のYAMLの形は変えていない（履歴は runbook/CHANGELOG.txt）。
 ・同日、signals.json に leaders_market.top_by_sector（業種ごとの先導株の上位5）と theme_etf（XBI・IBB）を足し、leaders_market.tickers を全件にした（60件で切れていた）。観察専用。版は ST-1.5b／engine 1.4b のまま。
   買い戻しの燃料計の集め方に「検索の当て方」を足した（08）。
+・同日、新しい決まりで日次を1本書いて点検し、見つかった食い違いを直した（daily_write v1.5。履歴は runbook/CHANGELOG.txt）。
+  追補08：日次の燃料の1行は控えの line_ja の先頭の部分だけ、古さの確かめを4本で同じに。追補10 F13：買収される側の銘柄は、日次の1節で種類の行に印を付けて並べる。
+  05 の5節：ヘッジは条件がそろった日だけ冒頭に書く。判定・点数は変えていない。
 
 以上。

@@ -1,4 +1,4 @@
-# 日次レポートの書き方 daily_write v1.4（daily_runbook v2.11 と対）
+# 日次レポートの書き方 daily_write v1.5（daily_runbook v2.11 と対）
 # 書き手（定期実行の Agent。チャットで「日次レポート」を頼まれたときは Claude 自身）が読む。定期実行の流れは daily_runbook.txt、変更の履歴は runbook/CHANGELOG.txt。
 
 ## 役割
@@ -91,6 +91,10 @@
   signals.json に movers が無い日（エンジンを更新する前に作られたデータ）は、prices_daily.csv.gz の終値から前日比を計算して書く（その旨をデータ状態に1行）。
 - 高値からの位置は、tape.checklist・market・tech_etf・screen の pct_from_52w_high（取引時間中の高値が基準）にそろえる。
   同じ銘柄に2通りの数字を書かない（rs_lines.spy_pct_from_52w_high は終値が基準で少し違う値になるので、本文には書かない）。
+- 前日と比べる数字と顔ぶれ（2節の表の「前日」、4節の先導株・RSラインなど）：signals.json に前日の値が無いものは、次の順に探す。
+  ・数：history_signals.csv の、基準日の1つ前の行（IX2、BR1、LD1、tech_leaders、setups_ready など）。
+  ・そこに無い数と、銘柄の入れ替わり：前日の日次（/home/claude/market-data/reports/daily/ の、1つ前の基準日の YYYYMMDD-DAILY.md）の同じ行。
+  ・どちらにも無いものは、きょうの値だけを書く（「前日は不明」と書かない。入れ替わりの句は省く）。
 - 倍率には基準を書く：rvol50 は「出来高が50日平均の○倍」。
   「普段の○倍」とだけ書かない（半導体の日次は20日平均が基準で、同じ銘柄でも別の数字になる）。
 
