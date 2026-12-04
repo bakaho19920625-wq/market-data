@@ -2,6 +2,17 @@
 # 手順ファイルの本文には履歴を書かない（実行する側が、古い注意書きを今の決まりと取り違えないため）。
 # 手順を変えたときは、ファイルの1行目の版を上げ、ここに1〜3行で「いつ・どのファイルの・何を・なぜ」を足す。
 
+## 2026-12-04 追補10（F12 材料の確認、F13 会社イベントの控え）：daily_runbook v2.9、weekly_runbook v2.6、daily_write v1.2、weekly_write v1.2
+- 日次：Web検索に別枠（材料の確認。グループ用と単独の銘柄用に、検索1回＋取得1回ずつ）と「検索の当て方」を足した（runbook/daily_write.txt）。
+  4節に「当日の値動きと材料」と「会社イベントの印」（runbook/daily/s4_tech.txt）、1節に買収される側の銘柄を1行にまとめる決まり（s1_key_events.txt）、冒頭と Daily Plan に印の扱い（a_opening.txt、s5_daily_plan.txt）。
+- 週次：会社イベントの控えの確認と書き方、値動きの理由を探すときの当て方（runbook/weekly_write.txt、weekly/s05_scorecard.txt、weekly/s18_tech.txt）。
+- 流れ：書き手が返す項目と、保存のときの git add に reports/events/corporate_actions.yaml を足した（daily_runbook 第6・9・10節、weekly_runbook 第4・7・9節）。
+- 短くしたもの：3節の「値動きの背景」と6節の Web検索の記録から、検索がうまくいかなかった経過の説明を外した（分からなければ「未確認」とだけ書き、記録は6節の1行）。
+  買収される側の銘柄に付けていた個別の説明（RS新高値、次の候補、上がりすぎの注意など）も外し、印と1文にまとめた（s3_broad.txt、s6_data_status.txt、s1_key_events.txt、s4_tech.txt）。
+- なぜ：12/3 のセキュリティ株の急騰で、理由が 12/2付・12/3付とも「未確認」だった。11/11 以降の日次は16本中15本が未確認で、検索が1年前の同じ時期の記事を返していた。
+  11/23 に買収が発表された ZS を、その後の日次8本が普通の先導株として扱っていた。検証は 10 追補。観察専用で、判定・点数・エンジンの出力は変えていない。
+- tools/check_report.py は変えていない（「材料」の行と印の有無は点検しない）。材料を確かめる条件は、書き手が s4_tech.txt のコマンドで screen.csv から見る。
+
 ## 2026-11-14 追補09（F11 QQQの売られ尽くし）：daily_write v1.1、weekly_write v1.1
 - 日次の2節（runbook/daily/s2_tape.txt）に「QQQの売られ尽くし」1行、1節（s1_key_events.txt）に qqq_washout_lit・qqq_washout_broken、週次の5項（runbook/weekly/s05_scorecard.txt）に同じ内容を足した。文の形は 05 の8節。
 - なぜ：QLD・TQQQ を買う時期の判断材料。半導体の「底の3条件」は QQQ の底を測っておらず、下げ相場の入り口でも点いていたため（検証は 09 追補）。観察専用で、判定・点数は変えていない。
