@@ -3752,5 +3752,7 @@ daily_runbook v2.2 第8節・weekly_runbook v2.0 第8節に置く（判定の履
   監視銘柄がまとまって・単独で大きく動いた日に、通常の2回とは別枠で値動きの理由を確かめる。検索語に固有名詞と日付・年を入れ、記事の日付を確かめる。
   買収・合併が正式に発表された監視銘柄を控えに書き、買収される側には印を付ける（導入時に ZS・LITE の2件）。
 ・daily_runbook v2.9／weekly_runbook v2.6、daily_write v1.2／weekly_write v1.2。12/3 のセキュリティ株の急騰の理由を日次が「未確認」とした件の検証から。
+・同日、レポートを短くした（daily_runbook v2.10／weekly_runbook v2.7、daily_write v1.3／weekly_write v1.3）：冒頭は「やること」から、日次の本文は字数の上限つき、巻末の読み方は一覧へのリンク、週次の状態のYAMLは別のファイル。
+  判定・点数・状態のYAMLの形は変えていない（履歴は runbook/CHANGELOG.txt）。
 
 以上。

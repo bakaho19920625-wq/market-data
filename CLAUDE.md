@@ -6,6 +6,7 @@
 ## 0. このリポジトリについて（作業の前提）
 - main ブランチ：データ取得・解析のプログラム（fetch_data.py、analyze.py、tickers.txt、.github/workflows/update.yml、tools/archive_doc.py＝読む用の保管ページに入れる文書を reports/ から作る、tools/check_report.py＝書き上がったレポートを保存の前に点検する、tools/state_docs.py＝保管ページ「米国株指標チェック」に入れる文書を作る）と、仕様ファイル（00〜10、daily_runbook.txt、weekly_runbook.txt、runbook/）、ナスダック100の一覧 ndx100_constituents.csv（追補09。入れ替えのたびに手で更新）、
   レポート本文の全履歴 reports/daily/・reports/weekly/（定期実行が手順書どおり保存する。保管ページの本文は直近180日だけ）、
+  週次の状態のYAML reports/weekly/YYYYMMDD-WEEKLY.state.yaml（2026-12-04 から本文と別のファイル）、読む人向けの記号の一覧 reports/glossary.md（05 から抜き出したもの。05 を変えたら直す）、
   定期実行が更新する控え reports/flows/fuel_latest.yaml（追補08 買い戻しの燃料計）・reports/events/corporate_actions.yaml（追補10 会社イベントの控え）。
 - どこに何が書いてあるか（同じ内容を複数の場所に書かない）：
   ・定義（判定の条件・閾値・計算）：00 の本文を 03・04・06・07・08・09・10 の追補が上書きする。
@@ -14,6 +15,7 @@
   ・欠けた日・週の補完：runbook/daily_backfill.txt・runbook/weekly_backfill.txt。読む用の保管ページへの保存：runbook/archive_page.txt。手順の変更の履歴：runbook/CHANGELOG.txt（手順の本文には履歴を書かない）。
   ・レポートを書く作業は書き手（Agent）に任せ、深さ（effort）は手順書の「0. 設定」の1行で決める（2026-11-10 から xhigh）。書き上がったレポートは tools/check_report.py で点検してから保存・配信する。
   ・レポートの言葉づかい（状態をやさしい日本語で書き、記号は括弧）：05_Plain_Language_Glossary.txt。4本のレポート共通。
+  ・レポートの長さ（2026-12-04）：冒頭は「やること」が最初で1行ごとに字数の上限、日次の本文は上限つき（ふつうの日 9,500字・変化の大きい日 12,500字）。決まりは runbook/daily_write.txt の「分量の決まり」と各 a_opening.txt、数えるのは tools/check_report.py（超えると不合格）。
   ・定期実行（スケジュールタスク）の本文：手順書を読む指示と実行環境の前提だけ。手順を変えるときは手順書を直し、定期実行の本文は変えない。
   ・保管ページ（Artifact）の spec/ は予備コピー。仕様・手順書を変えたら同じ内容に差し替える（F9）。
 - data ブランチ：GitHub Actionsが毎朝自動で作る最新データ（manifest.json、signals.json、screen.csv、setups.csv、ledger.json、history_signals.csv＝判定結果の日次履歴、prices_daily.csv.gz、prices_sp500.csv.gz、prices_ndx100_extra.csv.gz、sp500_constituents.csv、breadth.csv、events.csv）。

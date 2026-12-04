@@ -457,10 +457,10 @@ def check_us_daily(doc, r, a):
             r.check(ok, "今日のひとこと", "「%s」の行がありません" % label)
         mm = re.search(r"Tape\s*[A-F](?![a-z])|FTDなし|分配日\s*\d", b)
         r.check(mm is None, "今日のひとこと", "冒頭で記号を単独で使っていないか確かめる（言葉を先に、記号は括弧）：%s" % (mm.group(0) if mm else ""), WARN)
+        check_opening_lines(doc.bullets(k, block=True), US_OPENING_LIMITS, "やること", r, "今日のひとこと")
     k = pos.get("なぜその判断か")
     if k is not None:
-        n = len(doc.bullets(k, block=True))
-        r.check(3 <= n <= 6, "なぜその判断か", "3〜5行の決まりに対して %d 行です" % n, WARN if n >= 3 else FAIL)
+        check_why_lines(doc.bullets(k, block=True), r)
 
     k = pos.get("1. 重要ポイント")
     if k is not None:
@@ -521,11 +521,81 @@ def check_us_daily(doc, r, a):
             r.check(bool(doc.body(k).strip()), where, "中身がありません")
     k = pos.get("読み方")
     if k is not None:
-        r.check(len(doc.bullets(k)) >= 3 or len(doc.body(k).strip()) > 80, "読み方", "使った記号の説明がありません")
+        check_glossary_link(doc.body(k), r)
 
     common_wording(doc, r)
+    big = us_big_day(sig)
+    check_length(doc, r, pos, US_DAILY_CAP[big], "変化の大きい日" if big else "ふつうの日",
+                 US_SECTION_GUIDE, {"4. 半導体・テクノロジー": 5000} if big else {})
+
+
+# 分量（2026-12-04）：上限は不合格、節ごとの目安は注意。決まりの文は runbook/daily_write.txt の「分量の決まり」と runbook/daily/a_opening.txt。
+US_OPENING_LIMITS = {"やること": 140, "相場": 120, "半導体・テクノロジー": 140, "長く持つ分の目安": 60}
+US_WHY_LIMIT = 160
+US_DAILY_CAP = {False: 9500, True: 12500}
+US_SECTION_GUIDE = {"1. 重要ポイント": 1500, "2. Tape": 2400, "3. Broad": 1300, "4. 半導体・テクノロジー": 3200, "5. Daily Plan": 1500, "6. データ状態": 700, "読み方": 300}
+US_BIG_EVENTS = {"regime_change", "index_breakdown_guard", "breadth_label_change", "breakout_stalling", "hedge_setup", "hedge_cover", "spy_model_signal",
+                 "qqq_washout_lit", "qqq_washout_broken", "new_ready", "breakout", "stage_change", "sector_stage_shift", "leadership_shift"}
+
+
+def us_big_day(sig):
+    """変化の大きい日＝週足が確定した日（週の最後の取引日）か、判断に直結する種類の key_events がある日。"""
+    if any(e.get("type") in US_BIG_EVENTS for e in sig.get("key_events_today") or []):
+        return True
+    week_end = (sig.get("stages") or {}).get("week_end")
+    return bool(week_end) and week_end == sig.get("as_of_market_date")
+
+
+def plain_text(line):
+    """行頭の「- 」と太字の記号 ** を除いた文。"""
+    return re.sub(r"^\s*[-*・]\s+", "", line).replace("**", "").strip()
+
+
+def plain_len(line):
+    return len(plain_text(line))
+
+
+def check_opening_lines(bullets, limits, first, r, where):
+    """冒頭ブロックの行：最初の行が first で始まること、行ごとの字数の上限。"""
+    top = [ln for ln in bullets if re.match(r"^[-*・]", ln)]
+    if top and first:
+        r.check(plain_text(top[0]).startswith(first), where, "最初の行は「%s」です（結論を先に書く）" % first)
+    for ln in top:
+        s = plain_text(ln)
+        for label, limit in limits.items():
+            if s.startswith(label):
+                r.check(len(s) <= limit, where, "「%s」の行が %d 字あります（上限 %d 字。結論だけ書き、内訳は各節に）" % (label, len(s), limit))
+                break
+    known = [ln for ln in top if any(plain_text(ln).startswith(lb) for lb in limits)]
+    r.check(len(top) <= len(known) + 1, where, "決まりに無い行があります（%d 行。冒頭は %d 行）" % (len(top), len(limits)))
+
+
+def check_why_lines(bullets, r):
+    """「なぜその判断か」は3行（押し下げ／支え／判断が変わる条件）。4行までは通す。"""
+    top = [ln for ln in bullets if re.match(r"^[-*・]", ln)]
+    n = len(top)
+    r.check(3 <= n <= 4, "なぜその判断か", "3行（押し下げ／支え／判断が変わる条件）の決まりに対して %d 行です" % n)
+    for ln in top:
+        s = plain_text(ln)
+        r.check(len(s) <= US_WHY_LIMIT, "なぜその判断か", "1行が %d 字あります（上限 %d 字。要因は3つまで、内訳は各節に）：%s…" % (len(s), US_WHY_LIMIT, s[:20]))
+
+
+def check_glossary_link(body, r):
+    """巻末の「読み方」は一覧へのリンク1行（一覧に無い記号だけ5行まで足せる）。"""
+    r.check("glossary.md" in body or "plain_language.md" in body, "読み方", "「読み方（記号の一覧）」へのリンクの行がありません（記号の説明を毎日並べない）")
+    n = len([ln for ln in body.split("\n") if re.match(r"^\s{0,1}[-*・]\s+\S", ln)])
+    r.check(n <= 6 and len(body.strip()) <= 700, "読み方", "記号の説明が長すぎます（一覧へのリンク1行と、一覧に無い記号を5行まで）")
+
+
+def check_length(doc, r, pos, cap, kind, guide, guide_over=None):
     n = len(doc.text)
-    r.check(n <= 10500, "分量", "本文が %d 字あります（目安は約7,000字。変化の無い項目を短縮形に）" % n, WARN)
+    r.check(n <= cap, "分量", "本文が %d 字あります（%sの上限は %d 字。前日と同じ説明・同じ数字の2回目・日付や銘柄の長い並びを削る）" % (n, kind, cap))
+    for sid, limit in guide.items():
+        limit = (guide_over or {}).get(sid, limit)
+        k = pos.get(sid)
+        if k is not None:
+            m = len(doc.body(k))
+            r.check(m <= limit, "分量", "%s が %d 字あります（目安 %d 字）" % (sid, m, limit), WARN)
 
 
 # ---------------------------------------------------------------- 配信の文
@@ -590,10 +660,10 @@ def check_us_weekly(doc, r, a):
             r.check(ok, "今日のひとこと", "「%s」の行がありません" % label)
         mm = re.search(r"Tape\s*[A-F](?![a-z])|FTDなし|分配日\s*\d", b)
         r.check(mm is None, "今日のひとこと", "冒頭で記号を単独で使っていないか確かめる（言葉を先に、記号は括弧）：%s" % (mm.group(0) if mm else ""), WARN)
+        check_opening_lines(doc.bullets(k, block=True), US_OPENING_LIMITS, "やること", r, "今日のひとこと")
     k = pos.get("なぜその判断か")
     if k is not None:
-        n = len(doc.bullets(k, block=True))
-        r.check(3 <= n <= 6, "なぜその判断か", "3〜5行の決まりに対して %d 行です" % n, WARN if n >= 3 else FAIL)
+        check_why_lines(doc.bullets(k, block=True), r)
 
     k = pos.get("5. 総合スコアカード")
     if k is not None:
@@ -653,16 +723,27 @@ def check_us_weekly(doc, r, a):
     k = pos.get("27. 継続チェックポイント")
     if k is not None:
         body = doc.body(k)
-        r.check("UNIFIED_MARKET_STATE" in body, "27項", "YAML（UNIFIED_MARKET_STATE）がありません")
-        for w in ("checkpoint_version", "specification_version"):
-            r.check(w in body, "27項", "YAML に %s がありません" % w, FAIL if full else WARN)
+        # 2026-12-04：状態のYAMLは本文に貼らず、別のファイル（<report_id>.state.yaml）に書く。
+        r.check("```" not in body and "UNIFIED_MARKET_STATE:" not in body, "27項", "状態のYAMLが本文に貼られています（別のファイル reports/weekly/<report_id>.state.yaml に書き、本文にはリンクの1行）")
+        r.check(".state.yaml" in body, "27項", "状態のYAMLのファイルへのリンクの行がありません")
+        side = re.sub(r"\.md$", "", a.path) + ".state.yaml"
+        try:
+            with open(side, encoding="utf-8") as f:
+                state = f.read()
+        except OSError:
+            state = None
+        r.check(state is not None, "27項", "状態のYAMLのファイルがありません：%s" % side)
+        if state is not None:
+            r.check("UNIFIED_MARKET_STATE" in state, "27項", "状態のYAMLに UNIFIED_MARKET_STATE がありません")
+            for w in ("checkpoint_version", "specification_version"):
+                r.check(w in state, "27項", "状態のYAMLに %s がありません" % w, FAIL if full else WARN)
     for sid in [h[0] for h in US_WEEKLY_HEADS if re.match(r"\d", h[0])]:
         k = pos.get(sid)
         if k is not None:
             r.check(len(doc.body(k).strip()) >= 20, sid.split(".")[0] + "項", "中身がありません（取得できないときも、未取得の理由と判断への影響を書く）")
     k = pos.get("読み方")
     if k is not None:
-        r.check(len(doc.bullets(k)) >= 3 or len(doc.body(k).strip()) > 80, "読み方", "使った記号の説明がありません")
+        check_glossary_link(doc.body(k), r)
     common_wording(doc, r)
 
 
