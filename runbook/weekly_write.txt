@@ -1,4 +1,4 @@
-# 週次レポートの書き方 weekly_write v1.3（weekly_runbook v2.7 と対）
+# 週次レポートの書き方 weekly_write v1.3（weekly_runbook v2.8 と対）
 # 書き手（定期実行の Agent。チャットで「レポートして」「Fullで」を頼まれたときは Claude 自身）が読む。定期実行の流れは weekly_runbook.txt、変更の履歴は runbook/CHANGELOG.txt。
 
 ## 役割
