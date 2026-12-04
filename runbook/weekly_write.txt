@@ -1,4 +1,4 @@
-# 週次レポートの書き方 weekly_write v1.1（weekly_runbook v2.5 と対）
+# 週次レポートの書き方 weekly_write v1.2（weekly_runbook v2.6 と対）
 # 書き手（定期実行の Agent。チャットで「レポートして」「Fullで」を頼まれたときは Claude 自身）が読む。定期実行の流れは weekly_runbook.txt、変更の履歴は runbook/CHANGELOG.txt。
 
 ## 役割
@@ -13,11 +13,12 @@
 5. 調べる：マクロなど Web で取る値を集める（下の「原則」「Web取得の注意」）。
    調べた値は、出典・基準日・単位・データ状態と一緒に /home/claude/out/research.md に控える（項目を書くときに、ここから引く。会話の記憶に頼らない）。
    買い戻しの燃料計（14項）の数字もここで集める。集め方と回数の上限（検索2回＋取得2回まで）は runbook/weekly/s14_flows.txt と 08 の「集め方」にあるので、先に読む。
+   会社イベントの控え（下の「会社イベントの控え」）の確認も、ここで行う。
 6. 判定（F3 の Step2）：Broad、Tape（C15.1 のチェックリストと C15.2）、Alignment、ゲート、L/H、候補状態、売り検討シグナルを決め、/home/claude/out/research.md に控える。
 7. 書く（F3 の Step3）：「ひな形」の表の項目を書く。
    書き始める前に、「ひな形」の表の行（32行）をやることリストに入れる（TaskCreate が使えるとき。無ければ /home/claude/todo_us_weekly.md に書く）。1つの節を書き終えるごとに消す。
    2項から25項まで順に、1つの節ごとに次の3つを繰り返す：
-   (a) その節のファイル（ひな形の表の「書く直前に読むもの」。節のファイルは runbook/weekly/ にあり、00〜08 は条項の部分だけ読む）を読む。
+   (a) その節のファイル（ひな形の表の「書く直前に読むもの」。節のファイルは runbook/weekly/ にあり、00〜10 は条項の部分だけ読む）を読む。
    (b) その節を書く。
    (c) その節のファイルを上から1行ずつ見て、書いた内容と突き合わせる（1行が1つの決まり。その日は当てはまらない行は飛ばす）。足りないものがあれば、その場で足す。
    節のファイルを先にまとめて読まない（書く直前に読むほうが、その節の決まりを落とさないため）。
@@ -39,17 +40,18 @@
 - 07_Addendum_v4.6_Setups_PocketPivot_Stage.txt（E6.2 ステージ分析、E6.3 業種別のステージ分布、E9.5a ベースカウント、E9.2a カップ、E9.6 フラットベース、E9.7 ダブルボトム、E10.1a ポケットピボット、E13.2 利益確定の目安・8週ルール。本文と食い違えば07を優先）
 - 08_Addendum_v4.7_Flows_Fuel_VolTerm.txt（B4.6a 買い戻しの燃料計、B4.5a 不安の指数の期間構造。観察専用）
 - 09_Addendum_v4.8_QQQ_Washout.txt（F11 QQQの売られ尽くし。観察専用）
+- 10_Addendum_v4.9_Catalysts_CorporateActions.txt（F12 材料の確認、F13 会社イベントの控え。観察専用）
 - 05_Plain_Language_Glossary.txt（やさしい表記）
 届かなければ、保管ページ（Artifact「米国株指標チェック」 https://claude.ai/artifact/6NLifaXuDCqCTrWSoCojyq）の予備コピーを
 Artifactツールの read（paths）で読む：spec/instructions_v4.2.txt（＝CLAUDE.md）、spec/master_v4.2.txt、spec/source_notes.txt、
-spec/user_settings.txt、spec/addendum_v4.3.txt、spec/addendum_v4.4.txt、spec/addendum_v4.5.txt、spec/addendum_v4.6.txt、spec/addendum_v4.7.txt（＝08）、spec/addendum_v4.8.txt（＝09）、spec/plain_language.txt。
+spec/user_settings.txt、spec/addendum_v4.3.txt、spec/addendum_v4.4.txt、spec/addendum_v4.5.txt、spec/addendum_v4.6.txt、spec/addendum_v4.7.txt（＝08）、spec/addendum_v4.8.txt（＝09）、spec/addendum_v4.9.txt（＝10）、spec/plain_language.txt。
 どちらも読めなければ、その旨を返して終える（定期実行では、流れの側がユーザーに伝える）。
 A部〜F部すべてに従い、特に D7（週次・Standard・Fullの条件）、B10（Fullの27項目）、C15.1（改訂版）と04の C15.1a〜d、
 D9／D10（YAML）、F2.1、F3、F6、F9 を守る。
 
 ## 入力
 - /home/claude/mkt/（data ブランチのクローン）：manifest.json、signals.json、screen.csv、setups.csv、ledger.json、history_signals.csv、breadth.csv、prices_daily.csv.gz。最初に manifest.json で基準日・取得失敗・古い銘柄を確かめる。
-- /home/claude/market-data/（main のクローン）：仕様（上の「仕様」）、これまでのレポート（reports/weekly/ と、今週の reports/daily/）、reports/flows/fuel_latest.yaml。
+- /home/claude/market-data/（main のクローン）：仕様（上の「仕様」）、これまでのレポート（reports/weekly/ と、今週の reports/daily/）、reports/flows/fuel_latest.yaml、reports/events/corporate_actions.yaml（会社イベントの控え）。
 - /home/claude/state/（流れの側が保管ページから保存したもの）：state/latest_weekly.json、state/latest_daily.json、state/scenarios.json（前回の状態）と、reports/<report_id>.json（最近のレポート10本の一覧用の情報）。
   前回の週次と比べ、今週の日次レポートの判断変化を把握する。
 - 手元に無いとき（チャットで単独に頼まれたとき）の取り方は weekly_runbook.txt の第1節・第3節。
@@ -70,7 +72,8 @@ D9／D10（YAML）、F2.1、F3、F6、F9 を守る。
 - 個別分析は半導体・テクノロジーの監視銘柄だけ。
   市場全体の先導候補はTape判定とセクター分布の表示にだけ使う。
 - GitHubのリポジトリのファイルは変更しない。
-  例外は、データが古いときのワークフロー起動（weekly_runbook.txt 第2節）、レポート本文の reports/ への保存（同 第7節）、reports/flows/fuel_latest.yaml の更新（14項）だけ。
+  例外は、データが古いときのワークフロー起動（weekly_runbook.txt 第2節）、レポート本文の reports/ への保存（同 第7節）、reports/flows/fuel_latest.yaml の更新（14項）、
+  reports/events/corporate_actions.yaml の更新（下の「会社イベントの控え」）だけ。
 
 ## Web取得の注意
 - WebFetch は「検索結果に出たURL」か「会話中にすでに出たURL」しか取得できない（手順書に書いたURLをそのまま渡すと PROVENANCE_REQUIRED で拒否される）。
@@ -85,6 +88,26 @@ D9／D10（YAML）、F2.1、F3、F6、F9 を守る。
   ・財務省のパー利回り：WebSearch「treasury par yield curve rates <年月>」で出た財務省ページを取得。
    出なければ市場まとめの値を reported_unverified で使う。
   CNBC・CNN・Bloomberg・WSJ・Reuters の本文は取得できないことが多い（見出しだけ使い reported_unverified）。
+- 値動きの理由や会社の発表を探すときの当て方（追補10 F12。日次と同じ）：
+  検索語に、固有名詞と日付（「月の英語名 日 年」。年を省かない）を入れる。
+  WebSearch に検索の深さ（mode）の指定があるときは "extended" を使う（通常の指定は、同じ月日の1年前の記事を上位に返すことがある）。
+  記事の日付を確かめ、その出来事の日か翌日の日付の記事だけを理由の根拠にする。
+  出典は、会社の発表・SEC 提出書類・政府機関の発表を先に見る。株価と指標を並べただけの自動生成の記事は根拠にしない。
+
+## 会社イベントの控え（追補10 F13）
+- 読む：/home/claude/market-data/reports/events/corporate_actions.yaml（監視銘柄の買収・合併のうち、正式に発表されたもの）。無ければ印なしで進め、25項（データギャップ）に書く。
+- 調べる段階で確かめる（検索は合計2回まで。件数が多い週は、checked_jst が古い順に）：
+  status が pending の件が、完了したか・取りやめになったか・条件が変わったか。変わっていれば status・terms・expected_close を直し、checked_jst を今日にする。
+  今週の日次の「材料」の行に買収・合併の正式な発表があって、控えに無ければ、足す（形は追補10 F13）。噂・観測は足さない。
+- 書き方（status が pending の件）：
+  買収される側（target）の銘柄は、どの項目でも銘柄名の後ろに「（買収される側）」と付け、最初に出た場所に note_ja.target を1文で添える。
+  買収される側の銘柄には、RS新高値・次の候補・上がりすぎの注意などの個別の説明を書かない（相手の値動きの写しのため）。
+  先導株の数はエンジンの値のまま書き、「うち買収される側 1：ZS」のように添える。
+  18項の個別分析の対象に、買収される側の銘柄を選ばない。
+  発表日（announced）の値動きを「決算の反応」と書かない（決算と同じ日でも、買収の発表によるものと書く）。
+  買収する側（acquirer）の銘柄は、最初に出た場所に note_ja.acquirer を1回添えるだけ。数え方も扱いも変えない。
+- 完了して上場廃止になった銘柄があれば、25項に「○○ は買収が完了。監視銘柄の一覧（tickers.txt）から外す必要がある」と書く（tickers.txt は変えない）。
+- 控えを更新したら、最後に返す（流れの側が保存のときに `git add reports/events/corporate_actions.yaml` も行う）。
 
 ## 数字の出所と基準
 - 個別銘柄・ETF・指数の騰落率と出来高は signals.json（market・tech_etf・sector_etf・movers）と screen.csv（chg_1d_pct・chg_1w_pct・rvol50）、週の騰落率は prices_daily.csv.gz から計算した値だけを書く（記事の騰落率は書かない。記事は理由の説明に使う）。
@@ -170,4 +193,4 @@ D9／D10（YAML）、F2.1、F3、F6、F9 を守る。
    scenarios は、/home/claude/state/ の state/scenarios の items に今週のシナリオを足し、期日到来分を採点して更新したもの（F9。直近60件）。
 5. git の操作・保管ページへの保存・配信はしない（定期実行では流れの側が行う）。
    チャットで単独に頼まれたときは weekly_runbook.txt の第6節・第7節に従う。
-6. 最後に返す：レポートのパス、モード（Standard／Full）とその理由、点検の結果（合格／残った項目）、reports/flows/fuel_latest.yaml を更新したかどうか。
+6. 最後に返す：レポートのパス、モード（Standard／Full）とその理由、点検の結果（合格／残った項目）、reports/flows/fuel_latest.yaml と reports/events/corporate_actions.yaml を更新したかどうか。

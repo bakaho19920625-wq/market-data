@@ -1,0 +1,46 @@
+# 会社イベントの控え（追補10 F13、CA-1.0）。監視銘柄の買収・合併のうち、正式に発表されたものを1件ずつ書く。
+# 定期実行（日次・週次）が、発表を確かめられたときに足す・直す。レポートはこのファイルを読んで、銘柄に印を付ける。項目名は変えない。
+# 噂・観測・交渉中の報道は書かない。条件の数字は出典にあるものだけを書く。
+schema: CA-1.0
+updated_jst: "2026-12-04 13:30 JST"
+items:
+  - id: CRWD-ZS-20261123
+    status: pending
+    announced: 2026-11-23
+    target: ZS
+    acquirer: CRWD
+    consideration: stock
+    ratio: 1.135
+    terms: "ZS 1株につき CRWD 1.135株（固定比率）。発表時の評価額は約439億ドル"
+    expected_close: "CrowdStrike の2028年度下期（2027年8月〜2028年1月）。ZS の株主の承認と当局の審査が残っている"
+    data_status: verified
+    sources:
+      - {publisher: "CrowdStrike（決算と買収の発表。SEC 8-K の添付）", url: "https://www.sec.gov/Archives/edgar/data/0001535527/000153552726000035/crwd-20261123xex991.htm", date: 2026-11-23}
+      - {publisher: "CrowdStrike（SEC 10-Q。合併契約と交換比率）", url: "https://www.sec.gov/Archives/edgar/data/0001535527/000153552726000038/crwd-20261031.htm", date: null}
+      - {publisher: "Reuters（StreetInsider 掲載）", url: "https://www.streetinsider.com/Reuters/CrowdStriketobuyZscalerfor43.9billion/27383633.html", date: 2026-11-23}
+    note_ja:
+      target: "ZS は CrowdStrike に買収される側（株式交換、1株＝CRWD 1.135株）。値動きは CRWD の株価に連動する"
+      acquirer: "CRWD は ZS を株式交換で買収する予定"
+    added_by: "手動（追補10 の導入時）"
+    added_jst: "2026-12-04"
+    checked_jst: "2026-12-04"
+  - id: MRVL-LITE-20261102
+    status: pending
+    announced: 2026-11-02
+    target: LITE
+    acquirer: MRVL
+    consideration: stock
+    ratio: 4.5
+    terms: "LITE 1株につき MRVL 4.500株（固定比率）。発表時の企業価値は約1,150億ドル"
+    expected_close: "2028年前半の見込み"
+    data_status: verified
+    sources:
+      - {publisher: "Marvell・Lumentum（共同の発表。HPCwire 掲載）", url: "https://hpcwire.com/off-the-wire/marvell-to-acquire-lumentum-in-all-stock-transaction", date: 2026-11-02}
+      - {publisher: "Light Reading（発表文の掲載）", url: "https://lightreading.com/ai-machine-learning/marvell-strikes-115b-deal-for-lumentum", date: 2026-11-02}
+      - {publisher: "Bloomberg", url: "https://news.bgov.com/mergers-and-acquisitions/marvell-reaches-115-billion-deal-for-lumentum-holdings", date: 2026-11-02}
+    note_ja:
+      target: "LITE は Marvell に買収される側（株式交換、1株＝MRVL 4.500株）。値動きは MRVL の株価に連動する（完了は2028年前半の見込みで、株価は交換比率より1〜2割低い）"
+      acquirer: "MRVL は LITE を株式交換で買収する予定"
+    added_by: "手動（追補10 の導入時）"
+    added_jst: "2026-12-04"
+    checked_jst: "2026-12-04"

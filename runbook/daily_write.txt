@@ -1,4 +1,4 @@
-# 日次レポートの書き方 daily_write v1.1（daily_runbook v2.8 と対）
+# 日次レポートの書き方 daily_write v1.2（daily_runbook v2.9 と対）
 # 書き手（定期実行の Agent。チャットで「日次レポート」を頼まれたときは Claude 自身）が読む。定期実行の流れは daily_runbook.txt、変更の履歴は runbook/CHANGELOG.txt。
 
 ## 役割
@@ -24,10 +24,11 @@
 - /home/claude/mkt/（data ブランチのクローン）：manifest.json、signals.json、screen.csv、setups.csv、history_signals.csv。最初に manifest.json で基準日・取得失敗・古い銘柄を確かめる。
 - /home/claude/market-data/02_User_Settings.txt（ユーザー設定。null の項目は未設定として扱う）。
 - /home/claude/state/state/latest_daily.json と /home/claude/state/state/scenarios.json（前回の状態。流れの側が保管ページの state/latest_daily・state/scenarios を保存したもの）。無ければ「前回比較不能」と書く。
+- /home/claude/market-data/reports/events/corporate_actions.yaml（会社イベントの控え。追補10 F13。買収される側・する側の銘柄に印を付けるために読む。無ければ印なしで進める）。
 - 言葉づかい：/home/claude/market-data/05_Plain_Language_Glossary.txt（下の「書き方」）。
 - 定義の確認が必要なときだけ、マスター仕様と追補の該当条項を読む（/home/claude/market-data/ にある）：
   C7.1、C15.1、C15.2、D4、D7、E9〜E14、F2.1、F4、F9、
-  追補03のE7.1〜E7.3、追補04のC15.1a〜d、追補06のE7.4・C10.1・F10、追補07のE6.2・E6.3・E9.2a・E9.5a・E9.6・E9.7・E10.1a・E13.2、追補08のB4.5a・B4.6a、追補09のF11。C15.1と04が食い違えば04を優先。本文と07が食い違えば07を優先。
+  追補03のE7.1〜E7.3、追補04のC15.1a〜d、追補06のE7.4・C10.1・F10、追補07のE6.2・E6.3・E9.2a・E9.5a・E9.6・E9.7・E10.1a・E13.2、追補08のB4.5a・B4.6a、追補09のF11、追補10のF12・F13。C15.1と04が食い違えば04を優先。本文と07が食い違えば07を優先。
 
 ## 原則
 - 計算はGitHubの解析エンジン（analyze.py）が済ませている。
@@ -40,7 +41,8 @@
   未提供なら数量を出さない。
 - 冒頭ブロック → 重要ポイントの順に先頭に置く。
 - GitHubのリポジトリのファイルは変更しない。
-  例外は、データが古いときのワークフロー起動（daily_runbook.txt 第2節）、レポート本文の reports/ への保存（同 第9節）、週の最初の日次での reports/flows/fuel_latest.yaml の更新（Broad の節）だけ。
+  例外は、データが古いときのワークフロー起動（daily_runbook.txt 第2節）、レポート本文の reports/ への保存（同 第9節）、週の最初の日次での reports/flows/fuel_latest.yaml の更新（Broad の節）、
+  買収・合併の発表を確かめた日の reports/events/corporate_actions.yaml の更新（半導体・テクノロジーの節）だけ。
 
 ## 分量の決まり
 - 本文の目安は表を含めて約7,000字（重要な変化が多い日は超えてよい）。
@@ -50,13 +52,29 @@
   短縮形の形は、それぞれの節のファイルにある（半導体・テクノロジーのステージ分析／相対強度・調整耐性・RSライン／tech_watch など、Daily Plan、データ状態）。
 - 短縮しないもの：冒頭ブロック、重要ポイント、Tape の表と中身のまとめ、Broad、半導体・テクノロジーの「テック内部」1行と ETF の表とセットアップ。
 - 同じ数字を2つの節に書かない（冒頭ブロックに書いた数字は、該当の節で内訳を足すときだけ再掲する）。
+- 「材料」の行は、条件に当たった日だけで、合計2行まで（半導体・テクノロジーの節）。
+  買収される側・する側の印の説明は、1銘柄につき1文を、その日最初に出た場所に1回だけ。
+- 検索がうまくいかなかった経過（どの記事が古かったか、何が出なかったか）は本文に書かない。
+  理由が分からなければ「未確認」とだけ書き、検索の記録はデータ状態の1行にまとめる。
 
 ## Web検索（使える場面と回数の上限）
-- Web検索は、当日〜翌営業日のイベント（経済指標・決算・FOMC）と、指数が大きく動いた日の理由の確認だけに使う（合計2回まで。WebFetch は検索結果に出たURLしか取れない）。
+- 通常枠（合計2回まで）：当日〜翌営業日のイベント（経済指標・決算・FOMC）と、指数が大きく動いた日の理由の確認だけに使う（WebFetch は検索結果に出たURLしか取れない）。
   指数・金利・為替・原油の数字を記事から取らない。
   原油の水準（WTI の価格）が要る日だけ、理由の記事にある値を reported_unverified と明記して1つ書いてよい。
 - 別枠：その週の最初の日次だけ、買い戻しの燃料の控えの更新に検索1回＋取得1回（runbook/daily/s3_broad.txt の最後の項目）。
-- 使った回数を数えておき、最後に返す。上限に達したら、残りは「未確認」と書いて先へ進む。
+- 別枠（材料の確認。追補10 F12）：監視銘柄がまとまって、または単独で大きく動いた日だけ。
+  グループ用に検索1回＋取得1回、単独の銘柄用に検索1回＋取得1回まで。通常枠の2回とは別に数える。
+  条件の確かめ方と書き方は runbook/daily/s4_tech.txt の「当日の値動きと材料」。
+- 検索の当て方（どの枠でも同じ。追補10 F12）：
+  ・検索語に、固有名詞（会社名・銘柄コード・業種名・指標名）と、基準日（ET）の日付を入れる。
+    日付は「月の英語名 日 年」で書き、年を省かない（例「Zscaler ZS stock November 23 2026」「cybersecurity stocks December 3 2026 Palo Alto CrowdStrike」「ISM services PMI December 3 2026」）。
+  ・WebSearch に検索の深さ（mode）の指定があるときは、"extended" を使う。
+    通常の指定は、同じ月日の1年前の記事を上位に返すことがある（2026-12-04 に確認）。
+  ・記事の日付を確かめる。使ってよいのは、基準日（ET）か、その翌日の日付の記事だけ。
+    日付が違う記事、日付を確かめられない記事は、理由の根拠にしない（年が1つ違うだけの記事に注意）。
+  ・出典は、会社の発表（IR・プレスリリース）、SEC 提出書類、政府機関の発表を先に見る。次に通信社・主要メディア。
+    株価と指標を並べただけの自動生成の記事は、理由の根拠にしない。
+- 使った回数（通常枠・別枠ごと）と検索語を控えておき、最後に返す。上限に達したら、残りは「未確認」と書いて先へ進む。
 
 ## 数字の出所と基準
 - 個別銘柄・ETF・指数の騰落率と出来高は、signals.json（market・tech_etf・sector_etf・movers）と screen.csv（chg_1d_pct・chg_1w_pct・rvol50）の値だけを書く。
@@ -109,4 +127,4 @@
    state_yaml には Tape、L/H、候補、key_events、データ状態を入れる（マスター仕様 D部の状態の形。前回の state/latest_daily の yaml と同じ項目）。
 4. git の操作・保管ページへの保存・配信はしない（定期実行では流れの側が行う）。
    チャットで単独に頼まれたときは daily_runbook.txt の第9節・第8節に従う。
-5. 最後に返す：レポートのパス、点検の結果（合格／残った項目）、Web検索の回数、reports/flows/fuel_latest.yaml を更新したかどうか。
+5. 最後に返す：レポートのパス、点検の結果（合格／残った項目）、Web検索の回数（通常枠・別枠）、reports/flows/fuel_latest.yaml と reports/events/corporate_actions.yaml を更新したかどうか。

@@ -18,6 +18,8 @@
 - 個別表（E15）の Stage 列は stages.rows の label（言葉と記号）、ベースカウント列は setups の base_count（無ければ stages の current_base。ステージ2以外は「対象外」）、
   setup_type 列は setups の setup_type から転記する。
   セットアップは型（pattern_ja）ごとに数え（setup_counts）、late_stage は別枠。
+- 会社イベントの控え（reports/events/corporate_actions.yaml。書き方は runbook/weekly_write.txt の「会社イベントの控え」）で買収される側になっている銘柄は、個別分析の対象に選ばない。
+  先導株やセクター表に出るときは「（買収される側）」と付け、最初に出た場所に控えの1文を添える。
 
 ## ポケットピボット
 - 「ポケットピボット」の小節：今週の日次の key_events から pocket_pivot を集め（銘柄、日付、種類、支持線、その後の値動き＝ledger の d3／d5）、

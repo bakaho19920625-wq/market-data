@@ -1,4 +1,4 @@
-# 日次レポート 実行手順書（流れ） daily_runbook v2.8
+# 日次レポート 実行手順書（流れ） daily_runbook v2.9
 # マスター仕様 v4.2 の D7「Daily」の実装。日次の自動実行（定期実行）は、この手順書を上から順に進める。
 # 定期実行の本文には手順を書かず、この手順書を読む指示だけを置く。手順を変えるときはこのファイルを直す。
 # レポートの書き方は runbook/daily_write.txt と runbook/daily/（節ごと）。欠けた日の補完は runbook/daily_backfill.txt。読む用の保管ページへの保存は runbook/archive_page.txt。変更の履歴は runbook/CHANGELOG.txt（本文には履歴を書かない）。
@@ -69,7 +69,7 @@
   入力は /home/claude/mkt/（data ブランチ）、/home/claude/market-data/02_User_Settings.txt、/home/claude/state/（前回の状態）です。
   出力は /home/claude/market-data/reports/daily/〔YYYYMMDD-DAILY〕.md と、/home/claude/out/〔YYYYMMDD-DAILY〕.save.json です。git の操作・保管ページへの保存・配信は、こちらで行うのでしないでください。
   伝えておくこと：〔第2節・第5節で分かったこと。例：データ更新を起動した／リポジトリの更新を促す警告を冒頭に書く（経過○日）／keepalive が failed／先週の週次が未作成／なし〕
-  書き終えたら daily_write.txt の「書き終えたら」のとおり点検し、最後に、レポートのパス・点検の結果・Web検索の回数・fuel_latest.yaml を更新したかどうかを返してください。」
+  書き終えたら daily_write.txt の「書き終えたら」のとおり点検し、最後に、レポートのパス・点検の結果・Web検索の回数（通常枠・別枠）・fuel_latest.yaml と corporate_actions.yaml を更新したかどうかを返してください。」
 - Agent が道具の一覧に無い環境では、自分で runbook/daily_write.txt に従って書く（このときは深さを指定できない）。
 
 ## 7. 点検
@@ -98,7 +98,7 @@
 ## 9. 保存
 - report_id：YYYYMMDD-DAILY（基準日）。
 - GitHubへの保存（全履歴の置き場。F9）：第1節で用意した /home/claude/market-data で `git pull -q --ff-only`。
-  書き手が書いた reports/daily/YYYYMMDD-DAILY.md を確かめ（同じIDは上書き）、`git add reports/daily/YYYYMMDD-DAILY.md`（書き手が reports/flows/fuel_latest.yaml を更新した日はそれも）→
+  書き手が書いた reports/daily/YYYYMMDD-DAILY.md を確かめ（同じIDは上書き）、`git add reports/daily/YYYYMMDD-DAILY.md`（書き手が reports/flows/fuel_latest.yaml や reports/events/corporate_actions.yaml を更新した日はそれも）→
   `git -c user.name=claude -c user.email=noreply@anthropic.com commit -m "report YYYYMMDD-DAILY"` → `git push origin main`。
   push が断られたら下の「push が断られたとき」に従う。
   reports/ 以外のファイルは変更しない。
@@ -133,7 +133,8 @@
 - 障害（エラー、タイムアウト、空の結果、取得の失敗）は、原因を見て別の方法を試す。代わりの手順が決まっているものは、その節に書いてあるとおりにする。
 - 保管ページへの書き込みが version の食い違いで断られたときは、get で version を読み直して、もう一度書く。
 - GitHubのリポジトリのファイルは変更しない。
-  例外は、データが古いときのワークフロー起動（daily_runbook.txt 第2節）、レポート本文の reports/ への保存（同 第9節）、週の最初の日次での reports/flows/fuel_latest.yaml の更新（Broad の節）だけ。
+  例外は、データが古いときのワークフロー起動（daily_runbook.txt 第2節）、レポート本文の reports/ への保存（同 第9節）、週の最初の日次での reports/flows/fuel_latest.yaml の更新（Broad の節）、
+  買収・合併の発表を確かめた日の reports/events/corporate_actions.yaml の更新（半導体・テクノロジーの節）だけ。
   data ブランチには書かない。口座・保有・売買ログは扱わない（未提供として扱う）。
 - GitHub への書き込みは git の push だけで行う（第2節のデータ更新の起動と、第9節の保存）。
   add_repo と gh は、第9節の「push が断られたとき」以外では使わない。

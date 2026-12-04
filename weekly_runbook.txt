@@ -1,4 +1,4 @@
-# 週次レポート 実行手順書（流れ） weekly_runbook v2.5
+# 週次レポート 実行手順書（流れ） weekly_runbook v2.6
 # マスター仕様 v4.2 の D7「週次」の実装。週次の自動実行（定期実行）は、この手順書を上から順に進める。ユーザーがチャットで「レポートして」「Fullで」と頼んだときも同じ。
 # レポートの書き方は runbook/weekly_write.txt と runbook/weekly/（項目ごと）。欠けた週の補完は runbook/weekly_backfill.txt。読む用の保管ページへの保存は runbook/archive_page.txt。変更の履歴は runbook/CHANGELOG.txt。
 # どのファイルも、第1節でクローンした /home/claude/market-data/<パス> にある。クローンできないときは https://raw.githubusercontent.com/bakaho19920625-wq/market-data/main/<パス>、それも届かなければ保管ページ（Artifact「米国株指標チェック」）の予備コピー spec/<パス>。
@@ -54,10 +54,10 @@
 - 渡す文（そのまま使い、〔 〕だけ埋める）：
   「米国株指標チェックの週次レポート（基準日 〔YYYY-MM-DD〕、report_id 〔YYYYMMDD-WEEKLY〕）を書いてください。
   /home/claude/market-data/runbook/weekly_write.txt を読み、その進め方どおりに進めてください（各項目は、ひな形の表にある節のファイルと仕様の条項を、その項目を書く直前に読みます）。
-  入力は /home/claude/mkt/（data ブランチ）、/home/claude/market-data/（仕様、これまでのレポート reports/、reports/flows/fuel_latest.yaml）、/home/claude/state/（前回の状態と、保管ページの最近のレポートの一覧）です。
+  入力は /home/claude/mkt/（data ブランチ）、/home/claude/market-data/（仕様、これまでのレポート reports/、reports/flows/fuel_latest.yaml、reports/events/corporate_actions.yaml）、/home/claude/state/（前回の状態と、保管ページの最近のレポートの一覧）です。
   出力は /home/claude/market-data/reports/weekly/〔YYYYMMDD-WEEKLY〕.md と、/home/claude/out/〔YYYYMMDD-WEEKLY〕.save.json です。git の操作・保管ページへの保存・配信は、こちらで行うのでしないでください。
   伝えておくこと：〔第2節で分かったこと。例：データ更新を起動した／GitHubのデータが最新ではない（基準日○○）／リポジトリの更新を促す警告を冒頭に書く（経過○日）／keepalive が failed／ユーザーが「Fullで」と頼んだ／なし〕
-  書き終えたら weekly_write.txt の「書き終えたら」のとおり点検し、最後に、レポートのパス・モード（Standard／Full）とその理由・点検の結果・fuel_latest.yaml を更新したかどうかを返してください。」
+  書き終えたら weekly_write.txt の「書き終えたら」のとおり点検し、最後に、レポートのパス・モード（Standard／Full）とその理由・点検の結果・fuel_latest.yaml と corporate_actions.yaml を更新したかどうかを返してください。」
 - Agent が道具の一覧に無い環境では、自分で runbook/weekly_write.txt に従って書く（このときは深さを指定できない）。
 
 ## 5. 点検
@@ -90,7 +90,7 @@
 - report_id：YYYYMMDD-WEEKLY（基準日）。
 - GitHubへの保存（全履歴の置き場。F9）：第1節で用意した /home/claude/market-data で `git pull -q --ff-only`。
   書き手が書いた本文（Fullなら完全版）reports/weekly/YYYYMMDD-WEEKLY.md を確かめ、
-  `git add reports/weekly/YYYYMMDD-WEEKLY.md`（書き手が reports/flows/fuel_latest.yaml を更新した週はそれも）→ `git -c user.name=claude -c user.email=noreply@anthropic.com commit -m "report YYYYMMDD-WEEKLY"` → `git push origin main`。
+  `git add reports/weekly/YYYYMMDD-WEEKLY.md`（書き手が reports/flows/fuel_latest.yaml や reports/events/corporate_actions.yaml を更新した週はそれも）→ `git -c user.name=claude -c user.email=noreply@anthropic.com commit -m "report YYYYMMDD-WEEKLY"` → `git push origin main`。
   push が断られたら下の「push が断られたとき」に従う。
   reports/ 以外のファイルは変更しない。
   data ブランチには書かない。
@@ -131,7 +131,8 @@
 - 障害（エラー、タイムアウト、空の結果、取得の失敗）は、原因を見て別の方法を試す。代わりの手順が決まっているものは、その節に書いてあるとおりにする。
 - 保管ページへの書き込みが version の食い違いで断られたときは、get で version を読み直して、もう一度書く。
 - GitHubのリポジトリのファイルは変更しない。
-  例外は、データが古いときのワークフロー起動（weekly_runbook.txt 第2節）、レポート本文の reports/ への保存（同 第7節）、reports/flows/fuel_latest.yaml の更新（14項）だけ。
+  例外は、データが古いときのワークフロー起動（weekly_runbook.txt 第2節）、レポート本文の reports/ への保存（同 第7節）、reports/flows/fuel_latest.yaml の更新（14項）、
+  reports/events/corporate_actions.yaml の更新（runbook/weekly_write.txt の「会社イベントの控え」）だけ。
   data ブランチには書かない。口座・保有・売買ログは扱わない（未提供として扱う）。
 - GitHub への書き込みは git の push だけで行う（第2節のデータ更新の起動と、第7節の保存）。
   add_repo と gh は、第7節の「push が断られたとき」以外では使わない。
