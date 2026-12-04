@@ -3,8 +3,17 @@
 - 見出し：`## 1. 重要ポイント`。必ず冒頭ブロックの直後に置く。
 signals.key_events_today をすべて書く。
 空なら「本日の重要イベントなし」と書く。
-起きなかった種類を1つずつ並べない（「ほかの種類のイベントはなし」の1行でよい）。
-同じ種類が4件以上あるときは1行にまとめる（銘柄と要点を並べる。削らない）。
+起きなかった種類は書かない（「ほかの種類のイベントはなし」の行も要らない）。
+短く書く（節の目安は1,500字）：
+- 1つの種類は1行（150字まで）。見出しの言葉（記号、件数）のあとに、銘柄を全部並べる（銘柄は削らない）。
+  銘柄ごとの数字や説明（何営業日ぶり、倍率、tier、該当項目の内訳）は書かない。その数字は2節・4節・5節の該当の項目に1回だけ書く。
+  例「調整耐性の「次の候補」に新しく入った（next_candidate_new、6件）：CRWD、LSCC、MPWR、NET、NXPI、OKTA。順位は4節」
+  例「上がりすぎの強い注意（climax_alert、5件）：PANW、ZS（買収される側）、NET、FTNT、IBM。持っていれば売りを検討する合図」
+- 下の「種類ごとの扱い」にある数字や添え書きのうち、1節に書くのは次の種類だけ（めったに出ず、判断に直結するため。各2行まで）：
+  regime_change、index_breakdown_guard、breadth_label_change、breakout_stalling、hedge_setup、hedge_cover、spy_model_signal、qqq_washout_lit、qqq_washout_broken、
+  new_ready、breakout、pocket_pivot、stage_change、sector_stage_shift、leadership_shift。
+  ほかの種類の数字と添え書きは、該当の節の項目に書く（「候補であり買いではない」などの決まった一言は、読み方の一覧にあるので毎日は書かない）。
+- key_events に無い補足（「key_events 外」）は2行まで。値動きの材料は4節の「材料」の行に書き、ここに繰り返さない。
 会社イベントの控え（reports/events/corporate_actions.yaml。追補10 F13）で、買収される側（status が pending の件の target）になっている銘柄のイベントは、種類ごとに分けず、その銘柄で1行にまとめる。
   銘柄名とイベントの種類は残し、個別の説明（数字、何営業日ぶり、tier など）は省く（相手の値動きの写しのため）。
   例「ZS（買収される側。値動きは CRWD の株価に連動）：RSラインと株価が1年の高値（rs_line_new_high）、上がりすぎの強い注意（climax_alert）。個別の説明は省く」

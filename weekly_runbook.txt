@@ -1,4 +1,4 @@
-# 週次レポート 実行手順書（流れ） weekly_runbook v2.6
+# 週次レポート 実行手順書（流れ） weekly_runbook v2.7
 # マスター仕様 v4.2 の D7「週次」の実装。週次の自動実行（定期実行）は、この手順書を上から順に進める。ユーザーがチャットで「レポートして」「Fullで」と頼んだときも同じ。
 # レポートの書き方は runbook/weekly_write.txt と runbook/weekly/（項目ごと）。欠けた週の補完は runbook/weekly_backfill.txt。読む用の保管ページへの保存は runbook/archive_page.txt。変更の履歴は runbook/CHANGELOG.txt。
 # どのファイルも、第1節でクローンした /home/claude/market-data/<パス> にある。クローンできないときは https://raw.githubusercontent.com/bakaho19920625-wq/market-data/main/<パス>、それも届かなければ保管ページ（Artifact「米国株指標チェック」）の予備コピー spec/<パス>。
@@ -73,7 +73,7 @@
 ## 6. 配信
 - SendUserMessage の冒頭サマリは**1画面**（日本語でおよそ800〜1,200字）。
   全文は添付の本文で読めるので、配信には判断に要るものだけを書く：
-  1. 冒頭ブロック（レポートの冒頭と同じ文：今日のひとこと3〜4行＋なぜその判断か。ヘッジと長く持つ分の目安はここに入っている）
+  1. 冒頭ブロック（レポートの冒頭と同じ文：今日のひとこと4行（やることが最初）＋なぜその判断か3〜4行。長く持つ分の目安は4行目に入っている）
   2. 前回から変わった点：Tape・Broad の変化（定義変更があればその旨）、持っている分の上限とヘッジの上限（L/H）が変わったか、先導セクターの入れ替わり、半導体・テクノロジーの先導株数（4週前比）。
      モードが Full ならその理由を1行
   3. 1行ずつ：買い戻しの燃料計（棒の行と読み方。追補08）／強気の材料・弱気の材料を各2点まで
@@ -90,7 +90,7 @@
 - report_id：YYYYMMDD-WEEKLY（基準日）。
 - GitHubへの保存（全履歴の置き場。F9）：第1節で用意した /home/claude/market-data で `git pull -q --ff-only`。
   書き手が書いた本文（Fullなら完全版）reports/weekly/YYYYMMDD-WEEKLY.md を確かめ、
-  `git add reports/weekly/YYYYMMDD-WEEKLY.md`（書き手が reports/flows/fuel_latest.yaml や reports/events/corporate_actions.yaml を更新した週はそれも）→ `git -c user.name=claude -c user.email=noreply@anthropic.com commit -m "report YYYYMMDD-WEEKLY"` → `git push origin main`。
+  `git add reports/weekly/YYYYMMDD-WEEKLY.md reports/weekly/YYYYMMDD-WEEKLY.state.yaml`（状態のYAMLは本文と別のファイル。書き手が reports/flows/fuel_latest.yaml や reports/events/corporate_actions.yaml を更新した週はそれも）→ `git -c user.name=claude -c user.email=noreply@anthropic.com commit -m "report YYYYMMDD-WEEKLY"` → `git push origin main`。
   push が断られたら下の「push が断られたとき」に従う。
   reports/ 以外のファイルは変更しない。
   data ブランチには書かない。
