@@ -2,7 +2,7 @@
 # 定期実行（日次・週次）が、発表を確かめられたときに足す・直す。レポートはこのファイルを読んで、銘柄に印を付ける。項目名は変えない。
 # 噂・観測・交渉中の報道は書かない。条件の数字は出典にあるものだけを書く。
 schema: CA-1.0
-updated_jst: "2026-12-04 13:30 JST"
+updated_jst: "2026-12-06 10:40 JST"
 items:
   - id: CRWD-ZS-20261123
     status: pending
@@ -23,7 +23,7 @@ items:
       acquirer: "CRWD は ZS を株式交換で買収する予定"
     added_by: "手動（追補10 の導入時）"
     added_jst: "2026-12-04"
-    checked_jst: "2026-12-04"
+    checked_jst: "2026-12-06"
   - id: MRVL-LITE-20261102
     status: pending
     announced: 2026-11-02
@@ -43,4 +43,4 @@ items:
       acquirer: "MRVL は LITE を株式交換で買収する予定"
     added_by: "手動（追補10 の導入時）"
     added_jst: "2026-12-04"
-    checked_jst: "2026-12-04"
+    checked_jst: "2026-12-06"
