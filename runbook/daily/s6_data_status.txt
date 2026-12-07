@@ -15,3 +15,5 @@
   例「Web検索：通常枠2回・別枠（材料）2回。検索語「cybersecurity stocks December 3 2026 Palo Alto CrowdStrike」「Lattice Semiconductor LSCC stock December 3 2026」「ISM services PMI December 3 2026」「nonfarm payrolls December 4 2026 forecast」。使えた記事3本」
   使えなかった記事の説明（何年の記事だったか、どの媒体だったか）は書かない。
 - 会社イベントの控え（reports/events/corporate_actions.yaml）を更新した日は「会社イベントの控えに1件足した（○○）」、読めなかった日は「会社イベントの控え：未取得」と1行書く。
+- 押し目待ち（追補11 F14）で、指名した銘柄の足がまだ無いとき（signals.pullback_watch.pinned_no_data）は「押し目待ちの指名の銘柄で足が無い：○○」と1行書く。
+  signals.json に pullback_watch が無い日は「押し目待ち：未取得（エンジン更新前のデータ）」と1行書く。

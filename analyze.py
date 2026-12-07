@@ -49,6 +49,10 @@ v4.6 追補（07_Addendum_v4.6_Setups_PocketPivot_Stage.txt）。Tape・Broad・
 追補09（09_Addendum_v4.8_QQQ_Washout.txt、F11、QW-1.0）：QQQの売られ尽くし。観察専用で、Tape・Broad・L/H・買い判定は変えない。
   breadth.csv の ndx100_ 系列（fetch_data.py がナスダック100の一覧で計算）から、点灯・局面・損切りの線を出す。
   signals.json の qqq_washout、key_events の qqq_washout_lit／qqq_washout_broken、history_signals.csv の qw_ 4列。
+追補11（11_Addendum_v4.10_PullbackWatch.txt、F14、PB-1.0）：押し目待ち。観察専用で、Tape・Broad・L/H・新規許容度・買える形の件数・台帳は変えない。
+  急騰した監視銘柄を30営業日だけ追い、押し目から切り返した日を「参考の合図」として出す。tickers.txt のメモに「押し目待ち」と書いた銘柄（指名）と、
+  区分「業種外の個別」の銘柄は、急騰の条件に当たらない日も毎日1行出す。signals.json の pullback_watch、key_events の pullback_reversal。
+  検証の計算は tools/pullback_backtest.py（この pb_scan をそのまま使う）。
 """
 import argparse
 import json
@@ -2308,6 +2312,236 @@ def qqq_washout(bw, P, i, ndx_meta=None):
     return out
 
 
+# ---------- 追補11 F14：押し目待ち（PB-1.0）。観察専用（Tape・Broad・L/H・新規許容度・買える形の件数・Daily Plan の発注計画には使わない） ----------
+# 急騰した監視銘柄を、急騰の最後の日から30営業日だけ追い、押し目から切り返した日を「参考の合図」として出す。
+# 閾値はすべてP。検証（勝率は5割台で、買いの合図にはしない理由）は 11_Addendum_v4.10_PullbackWatch.txt の「検証」、計算は tools/pullback_backtest.py。
+PB = {"surge_5d": 0.15,          # 急騰：5営業日の上昇率がこれ以上
+      "surge_rvol": 2.0,         # かつ、直近5営業日に出来高が50日平均のこの倍率以上の日がある
+      "near_high": 0.95,         # かつ、終値が直近126営業日の高値（日中）のこの割合以上
+      "high_days": 126, "high_min": 100, "min_history": 130,
+      "window": 30,              # 急騰の最後の日から何営業日追うか
+      "min_days_from_peak": 2,   # 高値の日から何営業日たてば切り返しを数えるか
+      "touch10": 1.01,           # 10日線まで押した＝安値が10日線（単純移動平均）のこの倍率以下
+      "touch21": 1.03,           # 21日線まで押した＝安値が21日EMAのこの倍率以下
+      "stop_buffer": 0.01,       # 損切りの目安＝押し目の安値のこの割合だけ下
+      "max_risk": 0.12,          # 終値から損切りの目安までがこの割合を超える切り返しは合図にしない
+      "dry_max": 0.8, "dry_min_days": 3, "dry_depth_min": 0.05, "dry_depth_max": 0.25}   # R3：直前3日の出来高の中央値が50日平均の0.8倍以下、押しの深さ5〜25%、高値から3日以上
+PB_EXTRA_GROUP = "業種外の個別"   # tickers.txt の見出しのキーワード。この区分の銘柄は「押し目待ち」にだけ出す（個別分析・セットアップ検出・先導株の集計の対象にしない）
+PB_RULE_JA = {"R1": "21日線まで押して切り返し", "R2": "10日線で止まって切り返し", "R3": "出来高が細る押しから切り返し"}
+PB_STATE_JA = {"signal": "切り返しの合図が出た（参考）", "after_signal": "合図のあと（損切りの目安の上）", "pulling_back": "押している途中（切り返し待ち）",
+               "extended": "まだ高い（10日線まで押していない）", "surging": "急騰中（飛び乗らない）",
+               "rebounded": "押し目から大きく戻った（合図の対象外）", "below_21": "21日線の下（合図の対象外）"}
+PB_STATE_ORDER = ["signal", "after_signal", "pulling_back", "extended", "surging", "rebounded", "below_21"]
+PB_STATE_SHORT_JA = {"signal": "切り返しの合図（参考）", "after_signal": "合図のあと", "pulling_back": "押している途中", "extended": "まだ高い",
+                     "surging": "急騰中", "rebounded": "押し目から戻った", "below_21": "21日線の下"}   # レポートの表のセル用（20字まで）
+PB_PIN_MARK = "押し目待ち"     # tickers.txt で、銘柄の行のメモ（# 以降）にこの語があれば「指名の銘柄」（急騰の条件に当たらない日も毎日1行出す）
+PB_BASIS_JA = {"surge": "急騰のあと", "pinned_high": "指名（直近30営業日の高値から。検証の対象外）"}
+# 検証の要約（2026-12-07 に tools/pullback_backtest.py で計算。S&P500 のいまの構成銘柄＋監視銘柄の519銘柄、2023-12-05〜2026-12-04、急騰423回。
+# 生存者バイアスあり。数字を直すときは 11 追補の「検証」も同じ数字にする）
+PB_VALIDATION = {"data_as_of": "2026-12-04", "stocks": 519, "surges": 423,
+                 "baseline_21d": {"n": 199126, "win_pct": 54.0, "mean_pct": 1.53},      # 全銘柄・全日（何もしないで買った場合）
+                 "chase_5d": {"n": 415, "win_pct": 43.1, "mean_pct": -1.69},            # 急騰の最後の日に買った場合の5営業日後
+                 "any_day_21d": {"n": 9503, "win_pct": 56.5, "mean_pct": 4.11},         # 監視期間のどの日に買っても
+                 "R1_21d": {"n": 221, "win_pct": 54.8, "mean_pct": 2.80, "win_ci95": [48.2, 61.3], "sim_mean_R": 0.12},
+                 "R2_21d": {"n": 89, "win_pct": 64.0, "mean_pct": 6.02, "win_ci95": [54.1, 74.0], "sim_mean_R": 0.13},
+                 "R3_21d": {"n": 145, "win_pct": 55.9, "mean_pct": 2.89, "win_ci95": [47.8, 63.9], "sim_mean_R": 0.07},
+                 "weak_market_sim_mean_R": {"R1": -0.04, "R2": -0.09, "R3": -0.18, "n": {"R1": 46, "R2": 8, "R3": 20}},   # SPY が50日線の下の日に出た合図の模擬売買
+                 "note_ja": "合図の日に買った21営業日後の勝率は、R1 54.8%・R3 55.9% で基準（54.0%）と差がなく、R2 は64.0%だが89件で幅が54〜74%。"
+                            "急騰の最後の日に買うと5営業日後の勝率は43.1%。SPY が50日線の下の時期は、模擬売買の平均がゼロかマイナス。買いの合図にはしない（参考）"}
+
+
+def _pb_follow(h, l, c, v, m10, e21, v50, j, end, surge=None):
+    """高値の日 j の翌日から end まで、押し目と切り返しをたどる（pb_scan と、指名の銘柄の両方が使う）。
+    戻り値：(合図のリスト, 最後に見た日の状態, 次に数え直す位置)。surge を渡すと、急騰の条件に当たった日で止まる。"""
+    peak_i, fired, nxt, st, signals = j, set(), end + 1, None, []
+    for k in range(j + 1, end + 1):
+        if surge is not None and surge[k]:             # また急騰の条件に当たった＝ここから数え直す
+            nxt = k
+            break
+        if h[k] > h[peak_i] and c[k] >= c[peak_i]:     # 高値を更新して終値も上＝高値の日を移す
+            peak_i = k
+            st = {"k": k, "peak_i": peak_i, "low": None, "depth": None, "touched10": False, "touched21": False, "dry3": None}
+            continue
+        seg = slice(peak_i + 1, k + 1)
+        peak, low = float(h[peak_i:k + 1].max()), float(l[seg].min())
+        depth = 1 - low / peak
+        with np.errstate(invalid="ignore"):
+            touched21 = bool(np.any(l[seg] <= e21[seg] * PB["touch21"]))
+            touched10 = bool(np.any(l[seg] <= m10[seg] * PB["touch10"]))
+        dry3 = float(np.nanmedian(v[k - 3:k]) / v50[k]) if v50[k] and not np.isnan(v50[k]) else None
+        st = {"k": k, "peak_i": peak_i, "low": low, "depth": depth, "touched10": touched10, "touched21": touched21, "dry3": dry3}
+        if k - peak_i < PB["min_days_from_peak"]:
+            continue
+        if not (c[k] > h[k - 1] and c[k] >= (h[k] + l[k]) / 2 and c[k] >= e21[k]):
+            continue
+        stop = low * (1 - PB["stop_buffer"])
+        risk = c[k] / stop - 1
+        if risk <= 0 or risk > PB["max_risk"]:
+            continue
+        rules = []
+        if touched21:
+            rules.append("R1")
+        if touched10 and not touched21:
+            rules.append("R2")
+        if dry3 is not None and dry3 <= PB["dry_max"] and PB["dry_depth_min"] <= depth <= PB["dry_depth_max"] and k - peak_i >= PB["dry_min_days"]:
+            rules.append("R3")
+        for r in rules:
+            if r in fired:
+                continue
+            fired.add(r)
+            signals.append({"k": k, "rule": r, "peak_i": peak_i, "low": low, "depth": depth, "stop": stop, "risk": risk})
+    return signals, st, nxt
+
+
+def pb_scan(o, h, l, c, v, ma10="sma"):
+    """1銘柄の日足（古い順の配列）を先頭からたどり、急騰 → 高値 → 押し目 → 切り返し を見つける（追補11 F14、PB-1.0）。
+    急騰＝5営業日で+15%以上、直近5営業日に出来高が50日平均の2倍以上の日があり、終値が126営業日の高値の95%以上。
+    監視期間（episode）＝急騰が続いた最後の日の翌日から30営業日。途中でまた急騰の条件に当たれば、そこから数え直す。
+    高値の日＝急騰の最後の日。その後、高値（日中）を更新して終値も上回った日があれば、その日に移す。
+    切り返し＝高値の日から2営業日以上たち、終値が前日の高値を上回り、その日の値幅の上半分で引け、終値が21日EMA以上で、
+      終値から損切りの目安（押し目の安値の1%下）までが12%以内の日。
+    型：R1＝安値が21日EMAの+3%以内まで押した／R2＝安値が10日線の+1%以内まで押し、21日EMAの+3%までは押していない／
+        R3＝直前3日の出来高の中央値が50日平均の0.8倍以下で、押しの深さ5〜25%、高値から3営業日以上。合図は1つの監視期間につき型ごとに最初の1回。
+    戻り値：surge（各日が急騰の条件に当たるか）、episodes、last（最終日が監視期間の中ならその状態。外なら None）、m10、e21、v50。"""
+    n = len(c)
+    cs = pd.Series(c)
+    m10 = (cs.rolling(10).mean() if ma10 == "sma" else cs.ewm(span=10, adjust=False, min_periods=10).mean()).values
+    e21 = cs.ewm(span=21, adjust=False, min_periods=21).mean().values
+    v50 = pd.Series(v).rolling(50).mean().shift(1).values
+    with np.errstate(divide="ignore", invalid="ignore"):
+        rv = v / v50
+    rvmax5 = pd.Series(rv).rolling(5).max().values
+    hi = pd.Series(h).rolling(PB["high_days"], min_periods=PB["high_min"]).max().values
+    r5 = np.full(n, np.nan)
+    if n > 5:
+        r5[5:] = c[5:] / c[:-5] - 1
+    with np.errstate(invalid="ignore"):
+        surge = (r5 >= PB["surge_5d"]) & (rvmax5 >= PB["surge_rvol"]) & (c >= PB["near_high"] * hi)
+    surge[:PB["min_history"]] = False
+    episodes, last = [], None
+    i = PB["min_history"]
+    while i < n:
+        if not surge[i]:
+            i += 1
+            continue
+        j, lim = i, min(n - 1, i + PB["window"])
+        while j + 1 <= lim and surge[j + 1]:
+            j += 1
+        end = min(n - 1, j + PB["window"])
+        signals, st, nxt = _pb_follow(h, l, c, v, m10, e21, v50, j, end, surge)
+        ep = {"start": i, "last_surge": j, "end": end, "signals": signals, "next": nxt}
+        episodes.append(ep)
+        if nxt == end + 1 and end == n - 1:                # 最終日がこの監視期間の中
+            last = {"episode": ep, "state": st, "surging": j == n - 1}
+        i = nxt
+    return {"surge": surge, "episodes": episodes, "last": last, "m10": m10, "e21": e21, "v50": v50}
+
+
+def parse_pullback_pins(tickers_txt):
+    """tickers.txt で、銘柄の行のメモ（# 以降）に「押し目待ち」と書いてある銘柄＝指名の銘柄（追補11 F14）。見出しの行は数えない。"""
+    pins = set()
+    if not os.path.exists(tickers_txt):
+        return pins
+    for line in open(tickers_txt, encoding="utf-8"):
+        s = line.strip()
+        t = s.split("#")[0].strip().upper()
+        if t and "#" in s and PB_PIN_MARK in s.split("#", 1)[1]:
+            pins.add(t)
+    return pins
+
+
+def pullback_watch(P, i, tickers, groups, pins=()):
+    """押し目待ち（追補11 F14、PB-1.0）。次の銘柄を1行ずつ出す。
+    (1) 監視銘柄（個別株）と「業種外の個別」のうち、急騰のあと30営業日以内の銘柄（basis＝surge。検証の対象）。
+    (2) 指名の銘柄（tickers.txt のメモに「押し目待ち」。「業種外の個別」の銘柄は全部）で (1) に当たらないもの
+        （basis＝pinned_high。直近30営業日でいちばん高い日を高値の日として、同じ決まりでたどる。検証の対象外）。
+    状態（上から順に当てはめる）：surging（きょうも急騰の条件に当たる）／signal（きょう切り返しの合図）／below_21（終値が21日EMAの下。合図の対象外）／
+          after_signal（前に合図が出て、その損切りの目安に触れていない）／rebounded（10日線か21日線まで押したあと、終値が損切りの目安から12%超上。
+          切り返しても合図にならない）／pulling_back（10日線か21日線まで押した。切り返し待ち）／extended（まだ10日線まで押していない）。
+    観察専用：Tape・Broad・L/H・新規許容度・買える形（setups）・setup_counts・台帳には入れない。合図は「参考」で、買いの指示ではない。"""
+    today = P.dates[i]
+    pins = set(pins) | {t for t in tickers if PB_EXTRA_GROUP in groups.get(t, "")}
+    rows, scanned, no_data = [], 0, []
+    for t in tickers:
+        df = None
+        if t in P.C.columns:
+            df = pd.DataFrame({"o": P.O[t], "h": P.H[t], "l": P.L[t], "c": P.C[t], "v": P.V[t]}).iloc[:i + 1].dropna(subset=["h", "l", "c"])
+        if df is None or len(df) <= PB["min_history"] or df.index[-1] != today:
+            if t in pins:
+                no_data.append(t)            # 指名したのに足が無い・足りない・古い（追加した直後など）
+            continue
+        scanned += 1
+        o, h, l, c, v = (df[x].values.astype(float) for x in "ohlcv")
+        sc = pb_scan(o, h, l, c, v)
+        k = len(c) - 1
+        if sc["last"] is not None:
+            ep, st, surging, basis = sc["last"]["episode"], sc["last"]["state"], sc["last"]["surging"], "surge"
+            anchor = ep["last_surge"]
+        elif t in pins:
+            anchor = k - PB["window"] + int(np.argmax(h[k - PB["window"]:k + 1]))     # 直近30営業日でいちばん高い日（同じ値なら古いほう）
+            signals, st, _ = _pb_follow(h, l, c, v, sc["m10"], sc["e21"], sc["v50"], anchor, k)
+            ep, surging, basis = {"start": None, "last_surge": None, "signals": signals}, False, "pinned_high"
+        else:
+            continue
+        day = lambda q: str(df.index[q].date())
+        m10, e21 = float(sc["m10"][k]), float(sc["e21"][k])
+        peak_i = st["peak_i"] if st else anchor
+        peak = float(h[peak_i:k + 1].max())
+        today_sg = [s for s in ep["signals"] if s["k"] == k]
+        past_sg = [s for s in ep["signals"] if s["k"] < k]
+        has_low = bool(st and st["low"] is not None)
+        touched = bool(st and (st["touched10"] or st["touched21"]))
+        last_stop_ok = bool(past_sg) and not bool(l[past_sg[-1]["k"] + 1:k + 1].min() <= past_sg[-1]["stop"])
+        if surging:
+            state = "surging"
+        elif today_sg:
+            state = "signal"
+        elif c[k] < e21:
+            state = "below_21"
+        elif last_stop_ok:                                   # 前に合図が出て、その損切りの目安に触れていない
+            state = "after_signal"
+        elif touched and has_low and c[k] / (st["low"] * (1 - PB["stop_buffer"])) - 1 > PB["max_risk"]:
+            state = "rebounded"                              # 押し目の安値から離れすぎ。切り返しても合図にならない（高値を更新すれば数え直す）
+        elif touched:
+            state = "pulling_back"
+        else:
+            state = "extended"
+        g = groups.get(t, "")
+        rows.append({
+            "ticker": t, "group": g, "extra": PB_EXTRA_GROUP in g, "pinned": t in pins, "basis": basis, "basis_ja": PB_BASIS_JA[basis],
+            "state": state, "state_ja": PB_STATE_JA[state], "state_short_ja": PB_STATE_SHORT_JA[state],
+            "surge_start": day(ep["start"]) if basis == "surge" else None, "surge_last": day(ep["last_surge"]) if basis == "surge" else None,
+            "days_since_surge": k - ep["last_surge"] if basis == "surge" else None,
+            "days_left": ep["last_surge"] + PB["window"] - k if basis == "surge" else None,
+            "close": round(float(c[k]), 2), "chg_1d_pct": pct(float(c[k]), float(c[k - 1])),
+            "peak_date": day(peak_i), "peak_high": round(peak, 2), "pct_from_peak": round(100 * (c[k] / peak - 1), 1), "days_from_peak": k - peak_i,
+            "pullback_low": round(st["low"], 2) if has_low else None, "depth_pct": round(100 * st["depth"], 1) if has_low else None,
+            "ma10": round(m10, 2), "ema21": round(e21, 2),
+            "dist_ma10_pct": round(100 * (c[k] / m10 - 1), 1), "dist_ema21_pct": round(100 * (c[k] / e21 - 1), 1),
+            "touched_ma10": bool(st["touched10"]) if st else False, "touched_ema21": bool(st["touched21"]) if st else False,
+            "dry3": round(st["dry3"], 2) if st and st["dry3"] is not None else None,
+            "signals_today": [{"rule": s["rule"], "rule_ja": PB_RULE_JA[s["rule"]], "close": round(float(c[k]), 2), "stop": round(s["stop"], 2),
+                               "risk_pct": round(100 * s["risk"], 1), "pullback_low": round(s["low"], 2), "depth_pct": round(100 * s["depth"], 1),
+                               "days_from_peak": k - s["peak_i"], "validated": basis == "surge"} for s in today_sg],
+            "signals_past": [{"date": day(s["k"]), "rule": s["rule"], "rule_ja": PB_RULE_JA[s["rule"]], "close": round(float(c[s["k"]]), 2),
+                              "stop": round(s["stop"], 2), "pct_since": pct(float(c[k]), float(c[s["k"]])),
+                              "stop_touched": bool(l[s["k"] + 1:k + 1].min() <= s["stop"])} for s in past_sg],
+        })
+    rows.sort(key=lambda r: (PB_STATE_ORDER.index(r["state"]), r["dist_ma10_pct"]))
+    return {"definition_version": "PB-1.0", "as_of": str(today.date()), "status": "ok", "scanned": scanned,
+            "pinned": sorted(pins), "pinned_no_data": sorted(no_data),
+            "extra_tickers": sorted(t for t in tickers if PB_EXTRA_GROUP in groups.get(t, "")),
+            "counts": {s: sum(1 for r in rows if r["state"] == s) for s in PB_STATE_ORDER},
+            "rows": rows,
+            "signals_today": [{"ticker": r["ticker"], "basis": r["basis"], **s} for r in rows for s in r["signals_today"]],
+            "thresholds": dict(PB), "rule_ja": PB_RULE_JA, "state_ja": PB_STATE_JA, "state_short_ja": PB_STATE_SHORT_JA, "basis_ja": PB_BASIS_JA, "validation": PB_VALIDATION,
+            "note": "追補11 F14。basis＝surge：急騰（5営業日で+15%以上、出来高が50日平均の2倍以上の日があり、終値が126営業日の高値の95%以上）のあと30営業日だけ追う。"
+                    "basis＝pinned_high：指名の銘柄（tickers.txt のメモに「押し目待ち」）で急騰の条件に当たっていないもの。直近30営業日でいちばん高い日から同じ決まりでたどる（検証の対象外）。"
+                    "ma10＝10日単純移動平均、ema21＝21日EMA。peak_high＝高値の日以降の高値（日中）。depth_pct＝そこから押し目の安値まで。dry3＝直前3日の出来高の中央値÷50日平均。"
+                    "stop＝押し目の安値の1%下（損切りの目安）、risk_pct＝合図の日の終値から stop まで。pinned_no_data＝指名したが足が無い・130営業日に足りない・古い銘柄。"
+                    "合図は参考で、買いの指示ではない（検証では勝率が5割台）。新規の可否は Tape とゲートで決める。観察専用"}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="out")
@@ -2649,6 +2883,16 @@ def main():
             key_events.append({"type": "near_pivot", "ticker": s["ticker"], "pattern": s["pattern"], "pivot": s["pivot"], "dist_pct": s["dist_to_pivot_pct"]})
     for e in earnings_soon:
         key_events.append({"type": "earnings_within_5d", **e})
+    # 追補11 F14：押し目待ち（観察専用）。きょう切り返しの合図が出た銘柄だけを重要ポイントに出す（買いの指示ではない）
+    pb_pins = parse_pullback_pins(a.tickers)
+    pb_scope = list(uni_stocks) + sorted(t for t, g in groups.items() if t not in uni_stocks and (PB_EXTRA_GROUP in g or (t in pb_pins and is_stock_group(g))))
+    pbw = pullback_watch(P, i, pb_scope, groups, pb_pins)
+    for r in pbw["rows"]:
+        if r["signals_today"]:
+            s0 = r["signals_today"][0]
+            key_events.append({"type": "pullback_reversal", "ticker": r["ticker"], "rules": [s["rule"] for s in r["signals_today"]],
+                               "rules_ja": [s["rule_ja"] for s in r["signals_today"]], "basis": r["basis"], "close": r["close"], "stop": s0["stop"],
+                               "risk_pct": s0["risk_pct"], "depth_pct": s0["depth_pct"], "reference_only": True})
     # v4.6b: ステージの変化（監視母集団と主要ETF）と業種の調子の変化。週の最後の取引日の足が入った日の実行だけで出す
     # （通常は金曜。金曜が休場の週は、その週が完了する次の営業日に出す＝直近の完了週の最終日が前営業日で、それが金曜でないとき）
     wk_end = stages.get(BENCH, {}).get("week_end")
@@ -2872,6 +3116,7 @@ def main():
         "hedge": jsonable(hedge),           # v4.5 (B)
         "spy_model": jsonable(spym),        # v4.5 (C)
         "qqq_washout": jsonable(qw),        # 追補09 F11（観察専用）
+        "pullback_watch": jsonable(pbw),    # 追補11 F14（押し目待ち。観察専用）
         "tech_leaders": sorted(tech_leaders, key=lambda x: -x["rs_rank"]),
         "tech_watch": sorted(tech_watch, key=lambda x: -(x["rs_rank"] or 0))[:25],
         "setups": sorted(setups, key=lambda s: ({"ready": 0, "watch": 1, "forming": 2}.get(s["status"], 3), -(s.get("rs_rank") or 0))),

@@ -11,7 +11,7 @@ signals.key_events_today をすべて書く。
   例「上がりすぎの強い注意（climax_alert、5件）：PANW、ZS（買収される側。値動きは CRWD の株価に連動）、NET、FTNT、IBM。持っていれば売りを検討する合図」
 - 下の「種類ごとの扱い」にある数字や添え書きのうち、1節に書くのは次の種類だけ（めったに出ず、判断に直結するため。各2行まで）：
   regime_change、index_breakdown_guard、breadth_label_change、breakout_stalling、hedge_setup、hedge_cover、spy_model_signal、qqq_washout_lit、qqq_washout_broken、
-  new_ready、breakout、pocket_pivot、stage_change、sector_stage_shift、leadership_shift。
+  new_ready、breakout、pocket_pivot、pullback_reversal、stage_change、sector_stage_shift、leadership_shift。
   ほかの種類の数字と添え書きは、該当の節の項目に書く（「候補であり買いではない」などの決まった一言は、読み方の一覧にあるので毎日は書かない）。
 - key_events に無い補足（「key_events 外」）は2行まで。値動きの材料は4節の「材料」の行に書き、ここに繰り返さない。
 会社イベントの控え（reports/events/corporate_actions.yaml。追補10 F13）で、買収される側（status が pending の件の target）になっている銘柄も、種類の行から外さない（銘柄は削らない。件数もエンジンの値のまま）。
@@ -83,4 +83,9 @@ signals.key_events_today をすべて書く。
   件数が多い日は同じ変化をまとめて1行に
   （例「下落入り（4A）に変わった：NVDA、TSM、MU、ASML（いずれも30週線と直近13週の安値を割った）」）。
 - sector_stage_shift（v4.6b E6.3。週が完了した日だけ）：業種の調子のラベルが変わった（05の2節の言葉。ステージ2・4の割合と4週前）。
+- pullback_reversal（追補11 F14。観察専用）：押し目待ちの銘柄が、押し目から切り返した（参考の合図）。
+  銘柄、型（rules_ja と記号 R1〜R3）、終値、損切りの目安（stop）、リスク幅（risk_pct）。basis が pinned_high なら「指名。検証の対象外」と添える。
+  「参考の合図で、買いの指示ではない。新規の可否は Tape とゲートで決める」と添える（複数の銘柄に出た日は、行の最後に1回）。
+  見出しの言葉は「押し目から切り返した（参考の合図）」。「買い」「買える」と書かない。
+  買収される側の銘柄は、印を付けて銘柄名だけ並べる（数字は書かない）。
 決算日は Yahoo の非公式データなので「要確認」と添える。
