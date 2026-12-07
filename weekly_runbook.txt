@@ -1,4 +1,4 @@
-# 週次レポート 実行手順書（流れ） weekly_runbook v2.8
+# 週次レポート 実行手順書（流れ） weekly_runbook v2.9
 # マスター仕様 v4.2 の D7「週次」の実装。週次の自動実行（定期実行）は、この手順書を上から順に進める。ユーザーがチャットで「レポートして」「Fullで」と頼んだときも同じ。
 # レポートの書き方は runbook/weekly_write.txt と runbook/weekly/（項目ごと）。欠けた週の補完は runbook/weekly_backfill.txt。読む用の保管ページへの保存は runbook/archive_page.txt。変更の履歴は runbook/CHANGELOG.txt。
 # どのファイルも、第1節でクローンした /home/claude/market-data/<パス> にある。クローンできないときは https://raw.githubusercontent.com/bakaho19920625-wq/market-data/main/<パス>、それも届かなければ保管ページ（Artifact「米国株指標チェック」）の予備コピー spec/<パス>。
@@ -16,8 +16,8 @@
 - data ブランチ：`rm -rf /home/claude/mkt && git clone -q --depth 1 -b data https://github.com/bakaho19920625-wq/market-data.git /home/claude/mkt`
   （manifest.json、signals.json、screen.csv、setups.csv、ledger.json、history_signals.csv、breadth.csv、prices_daily.csv.gz など一式）。
   クローンできないときは https://raw.githubusercontent.com/bakaho19920625-wq/market-data/data/<ファイル名> から同じファイルを /home/claude/mkt に保存する。
-- 仕様（CLAUDE.md、00〜10、runbook/）が作業用のコピーにも https://raw.githubusercontent.com/bakaho19920625-wq/market-data/main/ にも無いときは、保管ページ（Artifact「米国株指標チェック」 https://claude.ai/artifact/6NLifaXuDCqCTrWSoCojyq）の予備コピーを Artifact ツールの read（paths）で読み、/home/claude/market-data/ の同じ名前で保存する：
-  spec/instructions_v4.2.txt（＝CLAUDE.md）、spec/master_v4.2.txt、spec/source_notes.txt、spec/user_settings.txt、spec/addendum_v4.3.txt、spec/addendum_v4.4.txt、spec/addendum_v4.5.txt、spec/addendum_v4.6.txt、spec/addendum_v4.7.txt（＝08）、spec/addendum_v4.8.txt（＝09）、spec/addendum_v4.9.txt（＝10）、spec/plain_language.txt、spec/daily_runbook.txt、spec/weekly_runbook.txt、spec/runbook/〜（runbook/ と同じ並び）。
+- 仕様（CLAUDE.md、00〜11、runbook/）が作業用のコピーにも https://raw.githubusercontent.com/bakaho19920625-wq/market-data/main/ にも無いときは、保管ページ（Artifact「米国株指標チェック」 https://claude.ai/artifact/6NLifaXuDCqCTrWSoCojyq）の予備コピーを Artifact ツールの read（paths）で読み、/home/claude/market-data/ の同じ名前で保存する：
+  spec/instructions_v4.2.txt（＝CLAUDE.md）、spec/master_v4.2.txt、spec/source_notes.txt、spec/user_settings.txt、spec/addendum_v4.3.txt、spec/addendum_v4.4.txt、spec/addendum_v4.5.txt、spec/addendum_v4.6.txt、spec/addendum_v4.7.txt（＝08）、spec/addendum_v4.8.txt（＝09）、spec/addendum_v4.9.txt（＝10）、spec/addendum_v4.10.txt（＝11）、spec/plain_language.txt、spec/daily_runbook.txt、spec/weekly_runbook.txt、spec/runbook/〜（runbook/ と同じ並び）。
   どちらも読めなければ、その旨を SendUserMessage で送って終了する。
 
 ## 2. データの新しさと、リポジトリの活動

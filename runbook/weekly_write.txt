@@ -1,4 +1,4 @@
-# 週次レポートの書き方 weekly_write v1.3（weekly_runbook v2.8 と対）
+# 週次レポートの書き方 weekly_write v1.4（weekly_runbook v2.9 と対）
 # 書き手（定期実行の Agent。チャットで「レポートして」「Fullで」を頼まれたときは Claude 自身）が読む。定期実行の流れは weekly_runbook.txt、変更の履歴は runbook/CHANGELOG.txt。
 
 ## 役割
@@ -18,7 +18,7 @@
 7. 書く（F3 の Step3）：「ひな形」の表の項目を書く。
    書き始める前に、「ひな形」の表の行（32行）をやることリストに入れる（TaskCreate が使えるとき。無ければ /home/claude/todo_us_weekly.md に書く）。1つの節を書き終えるごとに消す。
    2項から25項まで順に、1つの節ごとに次の3つを繰り返す：
-   (a) その節のファイル（ひな形の表の「書く直前に読むもの」。節のファイルは runbook/weekly/ にあり、00〜10 は条項の部分だけ読む）を読む。
+   (a) その節のファイル（ひな形の表の「書く直前に読むもの」。節のファイルは runbook/weekly/ にあり、00〜11 は条項の部分だけ読む）を読む。
    (b) その節を書く。
    (c) その節のファイルを上から1行ずつ見て、書いた内容と突き合わせる（1行が1つの決まり。その日は当てはまらない行は飛ばす）。足りないものがあれば、その場で足す。
    節のファイルを先にまとめて読まない（書く直前に読むほうが、その節の決まりを落とさないため）。
@@ -41,10 +41,11 @@
 - 08_Addendum_v4.7_Flows_Fuel_VolTerm.txt（B4.6a 買い戻しの燃料計、B4.5a 不安の指数の期間構造。観察専用）
 - 09_Addendum_v4.8_QQQ_Washout.txt（F11 QQQの売られ尽くし。観察専用）
 - 10_Addendum_v4.9_Catalysts_CorporateActions.txt（F12 材料の確認、F13 会社イベントの控え。観察専用）
+- 11_Addendum_v4.10_PullbackWatch.txt（F14 押し目待ち。観察専用。日次の4節にだけ書く欄で、週次には書かない。signals.json の pullback_watch を、週次の買える形・候補の数に入れない）
 - 05_Plain_Language_Glossary.txt（やさしい表記）
 届かなければ、保管ページ（Artifact「米国株指標チェック」 https://claude.ai/artifact/6NLifaXuDCqCTrWSoCojyq）の予備コピーを
 Artifactツールの read（paths）で読む：spec/instructions_v4.2.txt（＝CLAUDE.md）、spec/master_v4.2.txt、spec/source_notes.txt、
-spec/user_settings.txt、spec/addendum_v4.3.txt、spec/addendum_v4.4.txt、spec/addendum_v4.5.txt、spec/addendum_v4.6.txt、spec/addendum_v4.7.txt（＝08）、spec/addendum_v4.8.txt（＝09）、spec/addendum_v4.9.txt（＝10）、spec/plain_language.txt。
+spec/user_settings.txt、spec/addendum_v4.3.txt、spec/addendum_v4.4.txt、spec/addendum_v4.5.txt、spec/addendum_v4.6.txt、spec/addendum_v4.7.txt（＝08）、spec/addendum_v4.8.txt（＝09）、spec/addendum_v4.9.txt（＝10）、spec/addendum_v4.10.txt（＝11）、spec/plain_language.txt。
 どちらも読めなければ、その旨を返して終える（定期実行では、流れの側がユーザーに伝える）。
 A部〜F部すべてに従い、特に D7（週次・Standard・Fullの条件）、B10（Fullの27項目）、C15.1（改訂版）と04の C15.1a〜d、
 D9／D10（YAML）、F2.1、F3、F6、F9 を守る。
@@ -126,6 +127,8 @@ D9／D10（YAML）、F2.1、F3、F6、F9 を守る。
   Full の27項目・YAML の項目名は仕様どおり（YAMLは機械が読むので言葉に置き換えない）。
   状態のYAMLは本文に貼らず、別のファイル（reports/weekly/<report_id>.state.yaml）に書く（weekly/s27_checkpoint.txt）。
   巻末の「読み方」は、記号の一覧へのリンク1行（weekly/z_glossary.txt）。記号の説明を毎回並べない。
+- 銘柄コードが1文字の S（SentinelOne）は、損切りの記号 S と紛れるので、どの項目でも「S（SentinelOne）」と書く。
+- 監視銘柄の数（signals.data.universe_tickers）が前回の週次と違う週は、18項の先頭に「監視銘柄が ○ → ○ に変わった（追加：○○）。グループの数と割合は前回と直接比べない」と1行書く。
 
 ## 分量の決まり（点検プログラムが字数を数え、上限を超えると不合格）
 - 本文の上限は、Full 60,000字（目安 48,000字まで）、Standard 45,000字（目安 36,000字まで）。URL は数えない。状態のYAMLは別のファイルなので数に入らない。
