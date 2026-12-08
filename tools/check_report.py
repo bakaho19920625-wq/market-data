@@ -706,8 +706,12 @@ def text_len(s):
     return len(re.sub(r"https?://[^\s）)」>]+", "", s))
 
 
+# 監査の結果の行（runbook/audit.txt 1.6・1.7）。書き終えたあとに足すので、字数に数えない
+AUDIT_LINE = re.compile(r"^[ \t]*[-*・][ \t]*別のAIの監査[^\n]*\n?", re.M)
+
+
 def check_length(doc, r, pos, cap, kind, guide, guide_over=None, block=(), soft=None):
-    n = text_len(doc.text)
+    n = text_len(AUDIT_LINE.sub("", doc.text))
     r.check(n <= cap, "分量", "本文が %d 字あります（%sの上限は %d 字。前と同じ説明・同じ数字の2回目・日付や銘柄の長い並びを削る）" % (n, kind, cap))
     if soft and n <= cap:
         r.check(n <= soft, "分量", "本文が %d 字あります（目安は %d 字まで）" % (n, soft), WARN)
@@ -715,7 +719,7 @@ def check_length(doc, r, pos, cap, kind, guide, guide_over=None, block=(), soft=
         limit = (guide_over or {}).get(sid, limit)
         k = pos.get(sid)
         if k is not None:
-            m = text_len(doc.block(k) if sid in block else doc.body(k))
+            m = text_len(AUDIT_LINE.sub("", doc.block(k) if sid in block else doc.body(k)))
             r.check(m <= limit, "分量", "%s が %d 字あります（目安 %d 字）" % (sid, m, limit), WARN)
 
 
