@@ -1,4 +1,4 @@
-# 日次レポートの書き方 daily_write v1.9（daily_runbook v2.13 と対）
+# 日次レポートの書き方 daily_write v1.9（daily_runbook v2.15 と対）
 # 書き手（定期実行の Agent。チャットで「日次レポート」を頼まれたときは Claude 自身）が読む。定期実行の流れは daily_runbook.txt、変更の履歴は runbook/CHANGELOG.txt。
 
 ## 役割
