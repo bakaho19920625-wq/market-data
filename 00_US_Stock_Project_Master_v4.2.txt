@@ -3771,6 +3771,6 @@ daily_runbook v2.2 第8節・weekly_runbook v2.0 第8節に置く（判定の履
 ・追補12（F15 底固めからの上抜け、SB-1.0。signals.json の stage_breakout、key_events の stage_breakout／stage_retest／stage_breakout_failed、検証の計算は tools/stage_breakout_backtest.py）。観察専用。
   週足で底固め（ステージ1）にいる監視銘柄とETFが、底固めの上限を終値で上抜けた日（A）、そのあと線まで押して切り返した日（B）、線を3%超割った日（失敗）を日足で追い、日次の4節に出す。
   合図は参考で、買える形・候補・発注計画には入れない（検証：半導体・ハードウェア76銘柄の2000年以降で、63営業日後の勝率は A 59.2%・B 57.6%、基準は 57.3%。上抜けの約3割は40営業日以内に失敗）。
-・daily_runbook v2.13／weekly_runbook v2.10、daily_write v1.8／weekly_write v1.5（履歴は runbook/CHANGELOG.txt）。
+・daily_runbook v2.13／weekly_runbook v2.10、daily_write v1.9／weekly_write v1.5（履歴は runbook/CHANGELOG.txt）。
 
 以上。
