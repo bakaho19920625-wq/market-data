@@ -18,3 +18,4 @@
 - 押し目待ち（追補11 F14）で、指名した銘柄の足がまだ無いとき（signals.pullback_watch.pinned_no_data）は「押し目待ちの指名の銘柄で足が無い：○○」と1行書く。
   signals.json に pullback_watch が無い日は「押し目待ち：未取得（エンジン更新前のデータ）」と1行書く。
 - signals.json に stage_breakout（追補12 F15）が無い日は「底固めからの上抜け：未取得（エンジン更新前のデータ）」と1行書く。
+- 「別のAIの監査（Gemini）：…」の行は、書き手は書かない。書き終えたあとの監査（daily_runbook 7b 節、runbook/audit.txt 1.6・1.7）で、節の最後に足される（点検プログラムは、この行を字数に数えない）。

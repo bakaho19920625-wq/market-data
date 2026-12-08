@@ -1,4 +1,4 @@
-# 日次レポート 実行手順書（流れ） daily_runbook v2.13
+# 日次レポート 実行手順書（流れ） daily_runbook v2.14
 # マスター仕様 v4.2 の D7「Daily」の実装。日次の自動実行（定期実行）は、この手順書を上から順に進める。
 # 定期実行の本文には手順を書かず、この手順書を読む指示だけを置く。手順を変えるときはこのファイルを直す。
 # レポートの書き方は runbook/daily_write.txt と runbook/daily/（節ごと）。欠けた日の補完は runbook/daily_backfill.txt。読む用の保管ページへの保存は runbook/archive_page.txt。変更の履歴は runbook/CHANGELOG.txt（本文には履歴を書かない）。
@@ -82,13 +82,23 @@
 - 点検プログラムそのものが動かない・途中で止まるときは、点検を飛ばして先へ進み、配信の同じ場所に「点検プログラムが動かなかった」と1行で書く。
 - 「注意」の行は不合格ではない。読んで、直す必要があるものだけ直させる。
 
+## 7b. 別のAIによる監査（Gemini）
+- 道具の一覧に、名前の終わりが audit_with_gemini のツールがあるときだけ行う（見当たらなければ ToolSearch で「audit_with_gemini」を1回探す）。
+  無ければ、この節を飛ばして第8節へ進む（レポートにも配信にも何も書かない）。
+- あるときは runbook/audit.txt の第1節を読み、そのとおりに進める
+  （下書きを reports/audit/ に push → 絞った監査とニュースの確認 → 指摘を自分で確かめて直す → 6節に1行と、記録のファイル）。
+  この作業は自分で行う（書き手には出さない）。
+- 1か所でも直したら、第7節の点検プログラムをもう一度実行する。
+- 監査で配信を止めない。動かなかったときは runbook/audit.txt 1.7 の1行を書いて、第8節へ進む。
+
 ## 8. 配信
 - SendUserMessage は**1画面**（日本語でおよそ600〜900字。重要な変化が多い日でも1,200字まで）。
   全文は添付の本文で読めるので、配信には判断に要るものだけを書く：
   1. 冒頭ブロック（レポートの冒頭と同じ文：今日のひとこと4行（やることが最初）＋なぜその判断か3行。長く持つ分の目安は4行目に入っている）
   2. 重要ポイント（レポートの1節。前日から変わったこと。なければ「本日の重要イベントなし」）
   3. 1行ずつ：Daily Plan の候補数（候補があれば銘柄とピボット）／買い戻しの燃料（Broad の節の1行）／押し目待ち（4節の「押し目待ち」の最初の1行。追補11 F14。合図は 2 の重要ポイントに出る）／底固めからの上抜け（4節の「底固めからの上抜け」の最初の1行。追補12 F15。上抜け・切り返し・失敗は 2 の重要ポイントに出る。該当なしの日は書かない）
-  4. 今夜〜明日のイベント（当日と翌営業日のものだけ）と、データ状態で伝えるべきこと（未更新・取得失敗・補完・週次未作成。なければ書かない）
+  4. 今夜〜明日のイベント（当日と翌営業日のものだけ）と、データ状態で伝えるべきこと（未更新・取得失敗・補完・週次未作成。なければ書かない）。
+     7b 節の監査で直した項目・残った項目があった日と、監査が動かなかった日は、その1行（問題なしの日は書かない）
   Tape の表、先導セクター、テック内部の内訳、ステージ、RSライン、セットアップの一覧は配信に書かない（本文にある。その日に変わったものは 2 に入っている）。
   最後に「全文は添付のファイルと、保管ページ（これまでの日次が並ぶ）：https://claude.ai/artifact/DLehq35r7icxPU4odqs13R」と1行（このリンクは毎回出す）。
   すべて05の言葉で、記号は括弧。
@@ -98,7 +108,7 @@
 ## 9. 保存
 - report_id：YYYYMMDD-DAILY（基準日）。
 - GitHubへの保存（全履歴の置き場。F9）：第1節で用意した /home/claude/market-data で `git pull -q --ff-only`。
-  書き手が書いた reports/daily/YYYYMMDD-DAILY.md を確かめ（同じIDは上書き）、`git add reports/daily/YYYYMMDD-DAILY.md`（書き手が reports/flows/fuel_latest.yaml や reports/events/corporate_actions.yaml を更新した日はそれも）→
+  書き手が書いた reports/daily/YYYYMMDD-DAILY.md を確かめ（同じIDは上書き）、`git add reports/daily/YYYYMMDD-DAILY.md`（書き手が reports/flows/fuel_latest.yaml や reports/events/corporate_actions.yaml を更新した日はそれも。7b 節の記録 reports/audit/YYYYMMDD-DAILY.audit.md があればそれも）→
   `git -c user.name=claude -c user.email=noreply@anthropic.com commit -m "report YYYYMMDD-DAILY"` → `git push origin main`。
   push が断られたら下の「push が断られたとき」に従う。
   reports/ 以外のファイルは変更しない。
@@ -134,8 +144,9 @@
 - 保管ページへの書き込みが version の食い違いで断られたときは、get で version を読み直して、もう一度書く。
 - GitHubのリポジトリのファイルは変更しない。
   例外は、データが古いときのワークフロー起動（daily_runbook.txt 第2節）、レポート本文の reports/ への保存（同 第9節）、買い戻しの燃料の控え reports/flows/fuel_latest.yaml の更新（Broad の節。週の最初の日次と、控えが古い間の日次）、
-  買収・合併の発表を確かめた日の reports/events/corporate_actions.yaml の更新（半導体・テクノロジーの節）だけ。
+  買収・合併の発表を確かめた日の reports/events/corporate_actions.yaml の更新（半導体・テクノロジーの節）、
+  監査の下書きと記録（reports/audit/。7b 節）だけ。
   data ブランチには書かない。口座・保有・売買ログは扱わない（未提供として扱う）。
-- GitHub への書き込みは git の push だけで行う（第2節のデータ更新の起動と、第9節の保存）。
+- GitHub への書き込みは git の push だけで行う（第2節のデータ更新の起動、7b 節の監査の下書き、第9節の保存）。
   add_repo と gh は、第9節の「push が断られたとき」以外では使わない。
   `gh auth status` も実行しない（gh が使えるときでも「The token in GH_TOKEN is invalid.」と出るので、判断材料にならない。2026-11-10 に確認）。

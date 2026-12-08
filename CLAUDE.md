@@ -17,13 +17,15 @@
   ・レポートを書く作業は書き手（Agent）に任せ、深さ（effort）は手順書の「0. 設定」の1行で決める（2026-11-10 から xhigh）。書き上がったレポートは tools/check_report.py で点検してから保存・配信する。
   ・レポートの言葉づかい（状態をやさしい日本語で書き、記号は括弧）：05_Plain_Language_Glossary.txt。4本のレポート共通。
   ・レポートの長さ（2026-12-04）：冒頭は「やること」が最初で1行ごとに字数の上限、日次の本文は上限つき（ふつうの日 9,500字・変化の大きい日 12,500字）。決まりは runbook/daily_write.txt の「分量の決まり」と各 a_opening.txt、数えるのは tools/check_report.py（超えると不合格）。
+  ・別のAI（Gemini）による監査：runbook/audit.txt。日次は、点検のあと・配信の前に、絞った監査（点検項目は runbook/audit/daily_checklist.txt）とニュースの確認を毎日行う（道具がつながっているときだけ。監査で配信は止めない）。頼まれたときだけ行う「全文調査」も同じファイルの第2節。記録は reports/audit/。Gemini の指摘は、データと決まりで確かめてから直す。
   ・定期実行（スケジュールタスク）の本文：手順書を読む指示と実行環境の前提だけ。手順を変えるときは手順書を直し、定期実行の本文は変えない。
   ・保管ページ（Artifact）の spec/ は予備コピー。仕様・手順書を変えたら同じ内容に差し替える（F9）。
 - data ブランチ：GitHub Actionsが毎朝自動で作る最新データ（manifest.json、signals.json、screen.csv、setups.csv、ledger.json、history_signals.csv＝判定結果の日次履歴、prices_daily.csv.gz、prices_sp500.csv.gz、prices_ndx100_extra.csv.gz、sp500_constituents.csv、breadth.csv、events.csv）。
   チャットでは `git fetch origin data && git show origin/data:signals.json` などで読むか、下の【データ取得先】のURLから取得する。
 - このリポジトリは公開（Public）。口座残高・保有数量・取得単価・売買明細などの個人情報は、ファイルに書かずチャット内でだけ扱う。
-- プログラムや仕様ファイルの変更・コミットは、ユーザーが明示的に頼んだときだけ行う（reports/ へのレポート保存と控えのファイル（reports/flows/fuel_latest.yaml、reports/events/corporate_actions.yaml）の更新、データ更新を起動するための refresh/request.txt の push だけは定期実行が手順書どおり行う）。data ブランチには書き込まない（Actionsが上書きする）。
+- プログラムや仕様ファイルの変更・コミットは、ユーザーが明示的に頼んだときだけ行う（reports/ へのレポート保存と控えのファイル（reports/flows/fuel_latest.yaml、reports/events/corporate_actions.yaml）の更新、監査の下書きと記録（reports/audit/）、データ更新を起動するための refresh/request.txt の push だけは定期実行が手順書どおり行う）。data ブランチには書き込まない（Actionsが上書きする）。
 - 「レポートして」は週次Standard、「Fullで」は全27項目、「日次レポート」はdaily_runbook.txtの日次、「デイリー」「明日のプラン」「発注プラン」はDaily Plan（D7・F4）。
+- 「全文調査して」「全文渡して調査して」「Gemini に全部見せて調べて」は、runbook/audit.txt 第2節の全文調査（レポートの全文とデータを Gemini に渡して調べる。毎日の監査とは別で、頼まれたときだけ。レポートは直さず、確かめた結果を示す）。
 
 
 【適用範囲】
