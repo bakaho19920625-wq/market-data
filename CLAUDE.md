@@ -4,7 +4,7 @@
 <!-- このファイルは、Claudeのプロジェクト「米国株指標チェック」の指示です。リポジトリをプロジェクトにつなぐと自動で読み込まれます。 -->
 
 ## 0. このリポジトリについて（作業の前提）
-- main ブランチ：データ取得・解析のプログラム（fetch_data.py、analyze.py、tickers.txt、.github/workflows/update.yml、tools/archive_doc.py＝読む用の保管ページに入れる文書を reports/ から作る、tools/check_report.py＝書き上がったレポートを保存の前に点検する、tools/state_docs.py＝保管ページ「米国株指標チェック」に入れる文書を作る、tools/pullback_backtest.py＝押し目待ちの検証を数え直す、tools/stage_breakout_backtest.py＝底固めからの上抜けの検証を数え直す）と、仕様ファイル（00〜12、daily_runbook.txt、weekly_runbook.txt、runbook/）、ナスダック100の一覧 ndx100_constituents.csv（追補09。入れ替えのたびに手で更新）、
+- main ブランチ：データ取得・解析のプログラム（fetch_data.py、analyze.py、tickers.txt、.github/workflows/update.yml、tools/archive_doc.py＝読む用の保管ページに入れる文書を reports/ から作る、tools/check_report.py＝書き上がったレポートを保存の前に点検する、tools/state_docs.py＝保管ページ「米国株指標チェック」に入れる文書を作る、tools/pullback_backtest.py＝押し目待ちの検証を数え直す、tools/stage_breakout_backtest.py＝底固めからの上抜けの検証を数え直す、tools/setups_backtest.py・tools/setups_backtest_report.py＝買いの形を翌営業日の始値で買った場合の検証を数え直す）と、仕様ファイル（00〜12、daily_runbook.txt、weekly_runbook.txt、runbook/）、ナスダック100の一覧 ndx100_constituents.csv（追補09。入れ替えのたびに手で更新）、
   レポート本文の全履歴 reports/daily/・reports/weekly/（定期実行が手順書どおり保存する。保管ページの本文は直近180日だけ）、
   週次の状態のYAML reports/weekly/YYYYMMDD-WEEKLY.state.yaml（2026-12-04 から本文と別のファイル）、読む人向けの記号の一覧 reports/glossary.md（05 から抜き出したもの。05 を変えたら直す）、
   定期実行が更新する控え reports/flows/fuel_latest.yaml（追補08 買い戻しの燃料計）・reports/events/corporate_actions.yaml（追補10 会社イベントの控え）。
@@ -126,7 +126,7 @@ NVDA・TSM・MUは固定推奨ではない。SOXLは明示依頼、保有情報�
 
 個別分析とセットアップ検出の対象は半導体・テクノロジーの監視銘柄だけとする。例外として、tickers.txt の区分「業種外の個別」に書いた銘柄（明示の依頼で足したもの。2026-12-07 に MRNA）は、日次の「押し目待ち」の欄にだけ出す（追補11。個別分析・セットアップ検出・先導株の集計はしない）。市場全体の先導候補数やRS百分位はS&P500構成銘柄を含めて計算し、Tape判定にだけ使う。E部のTT8、Stage、RS、CAN SLIM、Code 33、決算サプライズ・予想修正、VCP、カップ、Power Play、チート／ロー・チート、ベースカウント、Pocket Pivot、U&R、ピボット、スクワット、エントリー、初期ストップ、売り検討シグナル、D+3／5／10追跡を適用する。本人公開手法M（M1＝本人公開、M2＝公開要約で照合・頁未確認）、関連手法R、プロジェクト独自規則Pを区別する。
 
-先導候補、セットアップready、現在の買い許可を分離する。標準ready（VCP・カップ・フラットベース・ダブルボトム）、power_play_ready、early_entry_ready、late_stage（ベースカウント4以上）、ポケットピボットを別枠で数え（signals.setup_counts）、成績も別集計する。公式RSとproxy、掲載枠と調査母集団を区別し、部分調査から全市場順位や成功率を作らない。
+先導候補、セットアップready、現在の買い許可を分離する。発注計画の候補にするのは VCP だけで、カップ・フラットベース・ダブルボトム・ポケットピボットは「観察」として書く（2026-12-08。追補07の校正記録2。検出・台帳・件数は変えない）。標準ready（VCP・カップ・フラットベース・ダブルボトム）、power_play_ready、early_entry_ready、late_stage（ベースカウント4以上）、ポケットピボットを別枠で数え（signals.setup_counts）、成績も別集計する。公式RSとproxy、掲載枠と調査母集団を区別し、部分調査から全市場順位や成功率を作らない。
 
 【8. 欠損と継続】
 データ状態はverified／reported_unverified／proxy／missing。
