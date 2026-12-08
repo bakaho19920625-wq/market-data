@@ -12,6 +12,12 @@
 - analyze.py（qw_plan）：signals.qqq_washout.plan に、2回目の買い・損切りの線・半分売る線（QQQの50日線）・期限（126営業日）の現在位置を出す。損切りの線は −7% から −10% に変えた。定義と検証は追補09。
 - runbook/daily/s2_tape.txt：QQQの売られ尽くしの行の下に「決めごと」1行（plan.status が none 以外の日だけ）。05 の8節に文の形。週次・点検（tools/check_report.py）・key_events の種類は変えていない。
 
+## 2026-12-08 QQQの決めごとの数え方を検証とそろえた（QW-1.2）
+- きっかけ：全体の見直しで Gemini に実装と定義を照らしてもらい、こちらで検証のプログラムと1日ずつ比べた。
+- analyze.py：plan を、検証と同じ順で1日ずつたどる plan_walk で数える。保有中に次の起点が出た日は「付け替え」（買い足さない）。同じ日に条件が重なったときの順を決めた。
+  今日のデータでは、signals.json の違いは qqq_washout の版の番号だけ。screen.csv・setups.csv・ledger.json は同じ。定義と確かめは追補09。
+- runbook/daily/s2_tape.txt：出来事に reanchor（付け替え）を足し、損切りの線を割った当日の書き方を決めた。daily_write の版は上げていない（この1節だけの変更）。
+
 ## 2026-12-08 別のAI（Gemini）による監査と全文調査：daily_runbook v2.14、audit v1.0、audit_daily_checklist v1.0
 - きっかけ：ユーザーが、Claude の書いた日次レポートを配信の前に別のAI（Gemini）に見せ、売買の判断を誤らせる誤りを見つける仕組みを依頼した（毎日は絞った監査とニュースの確認、頼んだときは全文調査）。
 - runbook/audit.txt（新規）：第1節＝毎日の監査（下書きを reports/audit/draft_us_daily.md に push して URL で渡す → 点検13項目とニュースの確認 → 指摘を自分で確かめて直す → 6節に1行と記録のファイル）。第2節＝全文調査。
