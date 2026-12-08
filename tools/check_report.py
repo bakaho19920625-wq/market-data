@@ -557,6 +557,7 @@ def check_us_daily(doc, r, a):
             what = "、".join(["グループ（%s）" % "・".join(g[:3]) for g in trig[0]] + (["単独（%s）" % "・".join(trig[1][:3])] if trig[1] else []))
             r.check(bool(mat), "4節", "材料を確かめる条件に当たった日なのに「材料」の行がありません（追補10 F12。分からなければ「材料：未確認」）：%s" % what)
         check_pullback_watch(body, sig, r)
+        check_stage_breakout(body, sig, r)
     check_corporate_flags(doc, r, as_of)
     for sid, where in (("5. Daily Plan", "5節"), ("6. データ状態", "6節")):
         k = pos.get(sid)
@@ -569,14 +570,14 @@ def check_us_daily(doc, r, a):
     common_wording(doc, r)
     big = us_big_day(sig)
     check_length(doc, r, pos, US_DAILY_CAP[big], "変化の大きい日" if big else "ふつうの日",
-                 US_SECTION_GUIDE, {"4. 半導体・テクノロジー": 5400} if big else {})
+                 US_SECTION_GUIDE, {"4. 半導体・テクノロジー": 5700} if big else {})
 
 
 # 分量（2026-12-04）：上限は不合格、節ごとの目安は注意。決まりの文は runbook/daily_write.txt の「分量の決まり」と runbook/daily/a_opening.txt。
 US_OPENING_LIMITS = {"やること": 140, "相場": 120, "半導体・テクノロジー": 140, "長く持つ分の目安": 60}
 US_WHY_LIMIT = 160
 US_DAILY_CAP = {False: 9500, True: 12500}
-US_SECTION_GUIDE = {"1. 重要ポイント": 1500, "2. Tape": 2400, "3. Broad": 1300, "4. 半導体・テクノロジー": 3600, "5. Daily Plan": 1500, "6. データ状態": 700, "読み方": 300}
+US_SECTION_GUIDE = {"1. 重要ポイント": 1500, "2. Tape": 2400, "3. Broad": 1300, "4. 半導体・テクノロジー": 3900, "5. Daily Plan": 1500, "6. データ状態": 700, "読み方": 300}
 US_BIG_EVENTS = {"regime_change", "index_breakdown_guard", "breadth_label_change", "breakout_stalling", "hedge_setup", "hedge_cover", "spy_model_signal",
                  "qqq_washout_lit", "qqq_washout_broken", "new_ready", "breakout", "stage_change", "sector_stage_shift", "leadership_shift"}
 
@@ -599,6 +600,23 @@ def check_pullback_watch(body, sig, r):
         r.check("買いの指示ではない" in body, "4節", "押し目待ちの合図が出た日は、決まった一言（「参考の合図で、買いの指示ではない…」）が要ります（追補11 F14）")
     mm = re.search(r"買いの合図|エントリーの合図", body)
     r.check(mm is None, "4節", "押し目待ちの合図を「買いの合図」と書いていないか確かめる（合図は参考。追補11 F14）：%s" % (mm.group(0) if mm else ""), WARN)
+
+
+def check_stage_breakout(body, sig, r):
+    """追補12 F15：signals に stage_breakout がある日は、4節に「底固めからの上抜け」の項目が要る。
+    上抜けから40営業日以内の銘柄（上抜け待ち以外の行）と、きょう合図が出た銘柄は名前が要る。
+    上抜け・切り返しの合図が出た日は、決まった一言（「…いつ買っても同じ…」）が要る。エンジンを更新する前のデータ（stage_breakout が無い）では何も見ない。"""
+    sb = sig.get("stage_breakout")
+    if not isinstance(sb, dict):
+        return
+    r.check("底固めからの上抜け" in body, "4節", "「底固めからの上抜け」の項目がありません（追補12 F15。欄に出る銘柄が無い日は「底固めからの上抜け：該当なし」）")
+    rows = sb.get("rows") or []
+    need = [x["ticker"] for x in rows if x.get("ticker") and (x.get("state") != "waiting" or x.get("signals_today"))]
+    miss = [t for t in need if not any(n in body for n in US_NAME.get(t, [t]))]
+    r.check(not miss, "4節", "底固めからの上抜けの欄に、上抜けから40営業日以内の銘柄・合図が出た銘柄が載っていません：%s" % "、".join(miss))
+    if any(x.get("type") in ("breakout", "retest") for x in sb.get("signals_today") or []):
+        r.check("いつ買っても同じ" in body, "4節",
+                "底固めからの上抜け・切り返しの合図が出た日は、決まった一言（「参考の合図で、買いの指示ではない（検証では63営業日後の勝率が6割弱で、いつ買っても同じ。新規の可否は5節）」）が要ります（追補12 F15）")
 
 
 def f12_triggers(data_dir):

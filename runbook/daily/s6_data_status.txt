@@ -17,3 +17,4 @@
 - 会社イベントの控え（reports/events/corporate_actions.yaml）を更新した日は「会社イベントの控えに1件足した（○○）」、読めなかった日は「会社イベントの控え：未取得」と1行書く。
 - 押し目待ち（追補11 F14）で、指名した銘柄の足がまだ無いとき（signals.pullback_watch.pinned_no_data）は「押し目待ちの指名の銘柄で足が無い：○○」と1行書く。
   signals.json に pullback_watch が無い日は「押し目待ち：未取得（エンジン更新前のデータ）」と1行書く。
+- signals.json に stage_breakout（追補12 F15）が無い日は「底固めからの上抜け：未取得（エンジン更新前のデータ）」と1行書く。

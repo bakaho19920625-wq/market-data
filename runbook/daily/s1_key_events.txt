@@ -11,7 +11,7 @@ signals.key_events_today をすべて書く。
   例「上がりすぎの強い注意（climax_alert、5件）：PANW、ZS（買収される側。値動きは CRWD の株価に連動）、NET、FTNT、IBM。持っていれば売りを検討する合図」
 - 下の「種類ごとの扱い」にある数字や添え書きのうち、1節に書くのは次の種類だけ（めったに出ず、判断に直結するため。各2行まで）：
   regime_change、index_breakdown_guard、breadth_label_change、breakout_stalling、hedge_setup、hedge_cover、spy_model_signal、qqq_washout_lit、qqq_washout_broken、
-  new_ready、breakout、pocket_pivot、pullback_reversal、stage_change、sector_stage_shift、leadership_shift。
+  new_ready、breakout、pocket_pivot、pullback_reversal、stage_breakout、stage_retest、stage_breakout_failed、stage_change、sector_stage_shift、leadership_shift。
   ほかの種類の数字と添え書きは、該当の節の項目に書く（「候補であり買いではない」などの決まった一言は、読み方の一覧にあるので毎日は書かない）。
 - key_events に無い補足（「key_events 外」）は2行まで。値動きの材料は4節の「材料」の行に書き、ここに繰り返さない。
 会社イベントの控え（reports/events/corporate_actions.yaml。追補10 F13）で、買収される側（status が pending の件の target）になっている銘柄も、種類の行から外さない（銘柄は削らない。件数もエンジンの値のまま）。
@@ -88,4 +88,20 @@ signals.key_events_today をすべて書く。
   「参考の合図で、買いの指示ではない。新規の可否は Tape とゲートで決める」と添える（複数の銘柄に出た日は、行の最後に1回）。
   見出しの言葉は「押し目から切り返した（参考の合図）」。「買い」「買える」と書かない。
   買収される側の銘柄は、印を付けて銘柄名だけ並べる（数字は書かない）。
+- stage_breakout（追補12 F15。観察専用）：週足で底固めにいた監視銘柄・ETFが、底固めの上限（上抜けた線）を終値で上抜けた（参考の合図）。
+  銘柄、上抜けた線（level）、終値（close）、損切りの目安（stop）、リスク幅（risk_pct）、出来高の倍率（rvol）、印（marks_ja を短い言葉で）。
+  weekly_confirmed が null なら「週足は未確定（確定は金曜の足）」と添える。
+  例「底固めから上抜けた（参考の合図。stage_breakout、1件）：VRSN（線 324.63、終値 327.87、損切りの目安 314.89、リスク幅 4.1%、出来高は50日平均の1.58倍）。週足は未確定」
+  見出しの言葉は「底固めから上抜けた（参考の合図）」。「買い」「買える」と書かない。
+  銘柄が4つまでは数字を書く。5つ以上の日は銘柄だけ並べ、「数字は4節」と添える。
+- stage_retest（追補12 F15。観察専用）：上抜けたあと、上抜けた線まで押してから切り返した（参考の合図）。
+  銘柄、上抜けた日（breakout_date）、線（level）、終値、損切りの目安（stop＝押しの安値の1%下）、リスク幅。
+  例「上抜けた線まで押して切り返した（参考の合図。stage_retest、1件）：VRSN（12/1 に上抜け。線 324.63、終値 337.42、損切りの目安 322.91、リスク幅 4.5%）」
+  stage_breakout・stage_retest が出た日は、どちらかの行の最後に1回：「参考の合図で、買いの指示ではない。新規の可否は Tape とゲートで決める」。
+- stage_breakout_failed（追補12 F15。観察専用）：上抜けのあと、切り返しが出る前に、終値が線を3%超下回った。
+  銘柄、上抜けた日、線、終値、線から（pct_vs_level）。事実だけを書く（「売り」「もう上がらない」と書かない。損切りの目安に達した印で、その後の予測ではない）。
+  例「上抜け失敗（stage_breakout_failed、1件）：XLY（11/4 に上抜け。線 122.19、終値 117.64＝線の 3.7% 下）」
+- stage_breakout・stage_retest・stage_breakout_failed の銘柄が、買収される側（会社イベントの印）なら、印を付けて銘柄名だけ並べる（数字は書かない）。
+- 週の最後の取引日の足が入った日に、同じ銘柄で stage_change（1→2）と、その週の stage_breakout（4節の欄の breakout_date がその週）があれば、
+  stage_change の行に「（○日に上抜け、週足で確定）」と添え、同じ説明を2回書かない。
 決算日は Yahoo の非公式データなので「要確認」と添える。
