@@ -18,6 +18,7 @@
 - 個別表（E15）の Stage 列は stages.rows の label（言葉と記号）、ベースカウント列は setups の base_count（無ければ stages の current_base。ステージ2以外は「対象外」）、
   setup_type 列は setups の setup_type から転記する。
   セットアップは型（pattern_ja）ごとに数え（setup_counts）、late_stage は別枠。
+  VCP 以外の型（カップ・フラットベース・ダブルボトム）の ready とポケットピボットには「観察（検証では、合図なしで買った場合と成績が変わらない。07の校正記録2）」と添え、買い候補として書かない（日次の runbook/daily/s4_tech.txt・s5_daily_plan.txt と同じ扱い）。
 - 会社イベントの控え（reports/events/corporate_actions.yaml。書き方は runbook/weekly_write.txt の「会社イベントの控え」）で買収される側になっている銘柄は、個別分析の対象に選ばない。
   先導株やセクター表に出るときは「（買収される側）」と付け、最初に出た場所に控えの1文を添える。
 
