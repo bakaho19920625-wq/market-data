@@ -46,7 +46,7 @@ v4.6 追補（07_Addendum_v4.6_Setups_PocketPivot_Stage.txt）。Tape・Broad・
   E13.2 利益確定の目安（+20〜25%）と8週ルール、E14.1a setup_type。
   signals.json の stages／setup_counts／pocket_pivots／profit_tracking、setups の stage・base_count・setup_type、
   screen.csv の stage 等の列、key_events の pocket_pivot／profit_zone／eight_week_hold／eight_week_end／stage_change／sector_stage_shift。
-追補09（09_Addendum_v4.8_QQQ_Washout.txt、F11、QW-1.1）：QQQの売られ尽くし。観察専用で、Tape・Broad・L/H・買い判定は変えない。
+追補09（09_Addendum_v4.8_QQQ_Washout.txt、F11、QW-1.2）：QQQの売られ尽くし。観察専用で、Tape・Broad・L/H・買い判定は変えない。
   breadth.csv の ndx100_ 系列（fetch_data.py がナスダック100の一覧で計算）から、点灯・局面・損切りの線を出す。
   signals.json の qqq_washout、key_events の qqq_washout_lit／qqq_washout_broken、history_signals.csv の qw_ 4列。
 追補11（11_Addendum_v4.10_PullbackWatch.txt、F14、PB-1.0）：押し目待ち。観察専用で、Tape・Broad・L/H・新規許容度・買える形の件数・台帳は変えない。
@@ -2242,6 +2242,7 @@ def vol_term(P, i):
 
 
 # ---------- 追補09 F11：QQQの売られ尽くし（QW-1.1）。観察専用（Tape・Broad・L/H・買い判定には使わない） ----------
+# QW-1.2（2026-12-08）：plan を plan_walk（検証と同じ順で1日ずつ）で数える。保有中に次の起点が出たら付け替え（買い足さない）。
 # QW-1.1（2026-12-08）：損切りの線を −7% から −10% に変え、買ったあとの決めごと（plan：2回目の買い・半分売る線・期限）を足した。検証は追補09。
 QW = {"pct50_lt": 5.0, "pct150_lt": 15.0, "gap_bars": 40, "stop_pct": -10.0, "min_coverage": 0.8,
       "plan": {"etfs": ["TQQQ", "QLD"], "half_sell_ma": 50, "second_buy_window": 30, "deadline_bars": 126}}
@@ -2259,41 +2260,75 @@ QW_STATE_JA = {"none": "点いていない", "active": "点灯のあと（損切
                "handed_over": "200日線の見方に引き継いだ（QQQが200日線の上で、線が上向き）"}
 
 
-def qw_plan(c, ma, start, i):
-    """QQQの売られ尽くしの起点から買った場合の決めごと（QW-1.1）の現在位置。c＝QQQの終値、ma＝QQQの50日線、start＝起点の位置。
+def plan_walk(c, ma, starts, i, stop_pct, window, deadline):
+    """決めごとを、検証（追補09）と同じ順で1日ずつたどり、いちばん新しい局面の状態を返す（起点が無ければ None）。
+    c＝終値、ma＝半分売る線（移動平均）、starts＝起点の位置、i＝きょうの位置。
+    同じ日に条件が重なったときは、付け替え → 損切り → 期限 → 半分売る → 2回目の買い の順に見て、先に当たった1つだけを数える。
+    保有中（損切り・期限の前）に次の起点が出たら「付け替え」：線と日数だけを新しい起点に合わせ、買い足さない。
+    2回目の買いと半分売りの「済み／取り消し」は引き継ぐ。損切り・期限のあとの起点は、新しい局面として最初から数える。
+    semis-data の build_health.py にも同じ関数がある（決めごとが同じため）。直すときは両方。"""
+    c, ma = np.asarray(c, dtype=float), np.asarray(ma, dtype=float)
+    sset = {int(x) for x in starts if 0 <= int(x) <= i and not np.isnan(c[int(x)])}
+    if not sset:
+        return None
+    ep = None
+    for t in range(min(sset), i + 1):
+        if t in sset:
+            if ep is None or ep["exit"] is not None:                              # 新しい局面
+                ep = {"first": t, "anchor": t, "ref": c[t], "second": "waiting", "dip": None, "half": None,
+                      "stop": None, "deadline": None, "exit": None, "reanchors": []}
+                continue
+            ep["anchor"], ep["ref"] = t, c[t]                                      # 付け替え（保有中に次の起点）
+            ep["reanchors"].append(t)
+        if ep is None or ep["exit"] is not None or np.isnan(c[t]):
+            continue
+        bars = t - ep["anchor"]
+        if c[t] <= ep["ref"] * (1 + stop_pct / 100):
+            ep["stop"] = ep["exit"] = t
+        elif bars >= deadline:
+            ep["deadline"] = ep["exit"] = t
+        elif ep["half"] is None and not np.isnan(ma[t]) and c[t] > ma[t]:
+            ep["half"] = t
+        elif ep["second"] == "waiting" and c[t] <= ep["ref"] and bars <= window:
+            ep["dip"], ep["second"] = t, "met"
+        if ep["second"] == "waiting" and (ep["exit"] is not None or ep["half"] is not None or bars >= window):
+            ep["second"] = "cancelled"                                             # 損切り・期限・半分売りが先、または期間の最後の日まで条件がそろわなかった
+    return ep
+
+
+def qw_plan(c, ma, starts, i):
+    """QQQの売られ尽くしの起点から買った場合の決めごと（QW-1.2）の現在位置。c＝QQQの終値、ma＝QQQの50日線、starts＝起点の位置の一覧。
     ①半分は起点の翌営業日 ②残り半分は終値が起点の終値以下になった日の翌営業日（30営業日以内。半分売る条件が先に成立したら買わない）
-    ③終値が起点の終値の−10%以下で全部売る ④終値が50日線を上回ったら半分売る ⑤起点から126営業日で残りを売る。
+    ③終値が起点の終値の−10%以下で全部売る ④終値が50日線を上回ったら半分売る ⑤起点から126営業日で残りを売る
+    ⑥保有中に次の起点が出たら、線と日数だけを新しい起点に付け替える（買い足さない）。日ごとのたどり方と、条件が重なった日の順は plan_walk。
     本人が決めた線と日付を出すだけで、買いの指示ではない。"""
     rp = QW["plan"]
-    if start is None or i - start > rp["deadline_bars"]:
-        return {"status": "none", "status_ja": QW_PLAN_JA["none"], "anchor_date": None, "rule": {**rp, "stop_pct": QW["stop_pct"]}}
-    a, c0, ci = start, float(c.iloc[start]), float(c.iloc[i])
+    none = {"status": "none", "status_ja": QW_PLAN_JA["none"], "anchor_date": None, "rule": {**rp, "stop_pct": QW["stop_pct"]}}
+    ep = plan_walk(c.values, ma.values, starts or [], i, QW["stop_pct"], rp["second_buy_window"], rp["deadline_bars"])
+    if ep is None or i - ep["anchor"] > rp["deadline_bars"] or pd.isna(c.iloc[i]):
+        return none
+    a, c0, ci = ep["anchor"], float(ep["ref"]), float(c.iloc[i])
+    stop, half, dip, sb = ep["stop"], ep["half"], ep["dip"], ep["second"]
     line = c0 * (1 + QW["stop_pct"] / 100)
     d = lambda j: str(c.index[j].date())
-    stop = next((j for j in range(a + 1, i + 1) if c.iloc[j] <= line), None)
-    end = i if stop is None else stop
-    half = next((j for j in range(a + 1, end + 1) if not pd.isna(ma.iloc[j]) and c.iloc[j] > ma.iloc[j]), None)
-    lim = min(end, a + rp["second_buy_window"], half if half is not None else end)
-    dip = next((j for j in range(a + 1, lim + 1) if c.iloc[j] <= c0), None)
     bars = i - a
     if stop is not None:
         status = "stopped"
-    elif bars >= rp["deadline_bars"]:
+    elif ep["deadline"] is not None:
         status = "deadline"
     else:
         status = "active_half_sold" if half is not None else "active"
     nxt = lambda j: None if j is None else (d(j + 1) if j + 1 <= i else "翌営業日")
-    events = [k for k, j in (("second_buy_condition", dip), ("half_sell_condition", half), ("stop_condition", stop)) if j == i]
-    if a == i:
+    events = [k for k, j in (("second_buy_condition", dip), ("half_sell_condition", half), ("stop_condition", stop), ("deadline", ep["deadline"])) if j == i]
+    if ep["first"] == i:
         events.append("anchor")
-    if status == "deadline":
-        events.append("deadline")
-    sb = "met" if dip is not None else ("cancelled" if (stop is not None or half is not None or bars > rp["second_buy_window"]) else "waiting")
+    if ep["reanchors"] and ep["reanchors"][-1] == i:
+        events.append("reanchor")
     mn = None if pd.isna(ma.iloc[i]) else float(ma.iloc[i])
     return {
         "status": status, "status_ja": QW_PLAN_JA[status], "etfs": rp["etfs"],
-        "anchor_date": d(a), "anchor_close": round(c0, 2), "bars_since_anchor": bars, "close": round(ci, 2), "close_vs_anchor_pct": round(100 * (ci / c0 - 1), 2),
-        "first_buy": {"date": nxt(a), "ja": "予定額の半分。起点の翌営業日"},
+        "anchor_date": d(a), "first_anchor_date": d(ep["first"]), "reanchor_dates": [d(x) for x in ep["reanchors"]], "anchor_close": round(c0, 2), "bars_since_anchor": bars, "close": round(ci, 2), "close_vs_anchor_pct": round(100 * (ci / c0 - 1), 2),
+        "first_buy": {"date": nxt(ep["first"]), "ja": "予定額の半分。最初の起点の翌営業日（付け替えでは買い足さない）"},
         "second_buy": {"state": sb, "condition_ja": f"QQQの終値が起点の終値（{c0:.2f}）以下。起点から{rp['second_buy_window']}営業日以内",
                        "condition_met_date": None if dip is None else d(dip), "date": nxt(dip), "ja": "残りの半分。条件がそろった日の翌営業日"},
         "stop": {"line": round(line, 2), "close_vs_line_pct": round(100 * (ci / line - 1), 2), "hit_date": None if stop is None else d(stop),
@@ -2316,7 +2351,7 @@ def qqq_washout(bw, P, i, ndx_meta=None):
     plan＝買ったあとの決めごと（qw_plan）。state とは別に、起点から126営業日まで追う。"""
     meta = ndx_meta or {}
     listed = meta.get("members_listed")
-    out = {"definition_version": "QW-1.1", "as_of": str(P.dates[i].date()), "pct50": None, "pct150": None,
+    out = {"definition_version": "QW-1.2", "as_of": str(P.dates[i].date()), "note": None, "pct50": None, "pct150": None,
            "members_listed": listed, "members_with_data": None, "coverage_low": None, "list_as_of": meta.get("list_as_of"),
            "lit_today": None, "last_lit_date": None, "state": None, "state_ja": None, "episode_start": None, "bars_since_start": None,
            "qqq_close_at_start": None, "stop_line": None, "qqq_pct_vs_stop": None, "ended_date": None, "plan": None, "status": "missing",
@@ -2347,34 +2382,38 @@ def qqq_washout(bw, P, i, ndx_meta=None):
         cov_ok = nmem >= QW["min_coverage"] * nmem.max()
     lit = (p50 < QW["pct50_lt"]) & (p150 < QW["pct150_lt"]) & cov_ok
     pos = {d: k for k, d in enumerate(c.index)}
-    start, last = None, None
+    start, last, starts = None, None, []
     for d in lit[lit].index:
         k = pos[d]
         if last is None or k - last >= QW["gap_bars"]:
             start = k
+            starts.append(k)
         last = k
     v = lambda x: None if pd.isna(x) else round(float(x), 2)
     out.update({"status": "ok", "pct50": v(p50.iloc[-1]), "pct150": v(p150.iloc[-1]),
                 "members_with_data": int(nmem.iloc[-1]) if not pd.isna(nmem.iloc[-1]) else None,
                 "coverage_low": bool(not cov_ok.iloc[-1]), "lit_today": bool(lit.iloc[-1]),
                 "last_lit_date": str(c.index[last].date()) if last is not None else None})
-    out["plan"] = qw_plan(c, P.s50["QQQ"].iloc[:i + 1], start, i)
+    out["plan"] = qw_plan(c, P.s50["QQQ"].iloc[:i + 1], starts, i)
+    if out["pct50"] is None or out["pct150"] is None:
+        out["note"] = "基準日の ndx100_ 系列に欠けた値がある"
     if start is None:
         out.update({"state": "none", "state_ja": QW_STATE_JA["none"]})
         return out
     c0 = float(c.iloc[start])
-    stop = round(c0 * (1 + QW["stop_pct"] / 100), 2)
+    line = c0 * (1 + QW["stop_pct"] / 100)                                       # 比べるのは丸めない値（決めごとの線 plan.stop と同じ）
+    stop = round(line, 2)
     state, ended = "active", None
     for k in range(start + 1, i + 1):
         ck, sk, sp = c.iloc[k], s200.iloc[k], (s200.iloc[k - 21] if k >= 21 else np.nan)
-        if ck <= stop:
+        if ck <= line:
             state, ended = "broken", k
             break
         if not pd.isna(sk) and not pd.isna(sp) and ck > sk and sk > sp:
             state, ended = "handed_over", k
             break
     out.update({"state": state, "state_ja": QW_STATE_JA[state], "episode_start": str(c.index[start].date()), "bars_since_start": i - start,
-                "qqq_close_at_start": round(c0, 2), "stop_line": stop, "qqq_pct_vs_stop": round(100 * (float(c.iloc[-1]) / stop - 1), 1),
+                "qqq_close_at_start": round(c0, 2), "stop_line": stop, "qqq_pct_vs_stop": round(100 * (float(c.iloc[-1]) / line - 1), 1),
                 "ended_date": str(c.index[ended].date()) if ended is not None else None})
     return out
 
