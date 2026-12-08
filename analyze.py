@@ -53,6 +53,11 @@ v4.6 追補（07_Addendum_v4.6_Setups_PocketPivot_Stage.txt）。Tape・Broad・
   急騰した監視銘柄を30営業日だけ追い、押し目から切り返した日を「参考の合図」として出す。tickers.txt のメモに「押し目待ち」と書いた銘柄（指名）と、
   区分「業種外の個別」の銘柄は、急騰の条件に当たらない日も毎日1行出す。signals.json の pullback_watch、key_events の pullback_reversal。
   検証の計算は tools/pullback_backtest.py（この pb_scan をそのまま使う）。
+追補12（12_Addendum_v4.11_StageBreakout.txt、F15、SB-1.0）：底固めからの上抜け。観察専用で、Tape・Broad・L/H・新規許容度・買える形の件数・台帳は変えない。
+  週足で底固め（ステージ1）にいる監視銘柄とETFが、底固めの上限（上抜けた線）を終値で上抜けた日（A）、そのあと線まで押して切り返した日（B）、
+  線を3%超割った日（失敗）を日足で毎日追い、「参考の合図」として出す。A の条件は E6.2 の「1→2」を進行中の週にその日の終値で当てはめたもの。
+  signals.json の stage_breakout、key_events の stage_breakout／stage_retest／stage_breakout_failed。
+  検証の計算は tools/stage_breakout_backtest.py（この sb_scan をそのまま使う）。
 """
 import argparse
 import json
@@ -2542,6 +2547,280 @@ def pullback_watch(P, i, tickers, groups, pins=()):
                     "合図は参考で、買いの指示ではない（検証では勝率が5割台）。新規の可否は Tape とゲートで決める。観察専用"}
 
 
+# ---------- 追補12 F15：底固めからの上抜け（SB-1.0）。観察専用（Tape・Broad・L/H・新規許容度・買える形の件数・Daily Plan の発注計画には使わない） ----------
+# 週足で底固め（ステージ1）にいる銘柄・ETFが、底固めの上限（上抜けた線）を終値で上抜けた日（A）と、
+# そのあと線まで押してから切り返した日（B）、線を割り込んだ日（失敗）を、日足で毎日追う。
+# A の条件は E6.2 の「1→2」を進行中の週にその日の終値で当てはめたもの（weekly_stage の provisional と同じ計算）。
+# 閾値はすべてP。検証（買った成績は「いつ買っても」と区別できないので、買いの合図にはしない理由）は
+# 12_Addendum_v4.11_StageBreakout.txt の「検証」、計算は tools/stage_breakout_backtest.py。
+SB = {"window": 40,             # A の翌日から何営業日追うか（8週。上昇の初期 2A と同じ長さ）
+      "touch": 0.03,            # 線まで押した＝安値が線の +3% 以内
+      "fail": 0.03,             # 上抜け失敗＝終値が線を 3% 超下回る（B が出る前）
+      "min_days": 2,            # A から何営業日たてば切り返しを数えるか
+      "max_risk": 0.12,         # 終値から損切りの目安までがこの割合を超える切り返しは合図にしない
+      "stop_buffer": 0.01,      # B の損切りの目安＝押しの安値のこの割合だけ下
+      "a_stop": 0.03,           # A の損切りの目安＝線のこの割合だけ下（失敗の条件と同じ線）
+      "near": 0.05,             # 上抜け待ち＝終値が線の下 5% 以内（線の上にいて、ほかの条件が足りない場合も含む）
+      "short_base_weeks": 6,    # 印「底固めが短い」＝ステージ1に入ってこの週数に満たない
+      "show_after_end": 5,      # 失敗・損切りの目安に触れた日から何営業日、行を残すか
+      "min_weeks": 40}          # 週足がこの本数に満たない銘柄は見ない
+SB_STATE_JA = {"breakout": "きょう上抜けた（参考の合図）", "retest": "きょう線まで押して切り返した（参考の合図）",
+               "failed": "上抜け失敗（終値が線を3%超割った）", "stopped": "切り返しのあと、損切りの目安に触れた",
+               "after_retest": "切り返しのあと（損切りの目安の上）", "pulling_back": "線まで押している（切り返し待ち）",
+               "above_line": "線の上（まだ押していない）", "waiting": "上抜け待ち（線まで5%以内）"}
+SB_STATE_ORDER = ["breakout", "retest", "failed", "stopped", "after_retest", "pulling_back", "above_line", "waiting"]
+SB_STATE_SHORT_JA = {"breakout": "きょう上抜け（参考）", "retest": "きょう切り返し（参考）", "failed": "上抜け失敗", "stopped": "損切りの目安に触れた",
+                     "after_retest": "切り返しのあと", "pulling_back": "線まで押している", "above_line": "線の上", "waiting": "上抜け待ち"}   # レポートの表のセル用
+SB_MARK_JA = {"short_base": "底固めが短い（6週未満）", "rs_not_improving": "市場より弱いまま（市場比の強さが4週前より改善していない）",
+              "weekly_unconfirmed": "週足は未確定（確定は金曜の足）", "weekly_not_confirmed": "週足では確定せず（週の終値で条件を満たさなかった）",
+              "below_ma30": "30週線の下（上抜けには30週線超えも要る）", "ma30_falling": "30週線がまだ下向き（4週で−0.5%未満）"}
+# 検証の要約（2026-12-08 に tools/stage_breakout_backtest.py で計算。数字を直すときは 12 追補の「検証」も同じ数字にする）。
+# long＝半導体・ハードウェアの個別株76銘柄（semis-data の history ブランチ、2000-01-03〜2026-11-09）、
+# short＝S&P500 のいまの構成銘柄＋監視銘柄の524銘柄（2024-08-05〜2026-12-07）、etf＝ETF 20本（2000-01-03〜2026-11-09）。生存者バイアスあり。
+# x63＝63営業日後の「同じ日の全銘柄平均」との差（pt）、ci＝その95%の幅（月でまとめた並べ替え）。
+SB_VALIDATION = {
+    "computed": "2026-12-08",
+    "long": {"stocks": 76, "period": ["2000-01-03", "2026-11-09"], "breakouts": 1381, "retests": 826,
+             "baseline": {"n": 406413, "d21_mean_pct": 1.95, "d21_win_pct": 54.5, "d63_mean_pct": 5.84, "d63_win_pct": 57.3},
+             "weekly_confirm": {"n": 1022, "d21_mean_pct": 1.66, "d21_win_pct": 54.4, "d63_mean_pct": 5.74, "d63_win_pct": 58.2, "x63": -0.53, "x63_ci95": [-1.72, 0.71]},
+             "A": {"n": 1381, "d21_mean_pct": 1.99, "d21_win_pct": 56.3, "d63_mean_pct": 6.29, "d63_win_pct": 59.2, "x63": -0.57, "x63_ci95": [-1.73, 0.66], "sim_mean_R": 0.06},
+             "A_base_6w_plus": {"n": 711, "d21_mean_pct": 3.34, "d21_win_pct": 61.5, "d63_mean_pct": 7.38, "d63_win_pct": 61.1},
+             "A_short_base": {"n": 670, "d21_mean_pct": 0.55, "d21_win_pct": 50.7, "d63_mean_pct": 5.12, "d63_win_pct": 57.2},
+             "A_rs_improving": {"n": 1157, "d21_mean_pct": 2.32, "d21_win_pct": 57.0},
+             "A_rs_not_improving": {"n": 224, "d21_mean_pct": 0.27, "d21_win_pct": 52.2, "d63_mean_pct": 4.35, "d63_win_pct": 57.0},
+             "A_volume_2x": {"n": 360, "d21_mean_pct": 2.39, "d21_win_pct": 54.7, "d63_mean_pct": 7.19, "d63_win_pct": 58.3, "x63": 0.74, "x63_ci95": [-1.46, 2.96]},
+             "A_failed": {"n": 416, "d21_mean_pct": -4.80, "d21_win_pct": 29.3, "d63_mean_pct": -1.29, "d63_win_pct": 44.2},
+             "B": {"n": 826, "d21_mean_pct": 1.84, "d21_win_pct": 52.8, "d63_mean_pct": 5.96, "d63_win_pct": 57.6, "x63": -0.48, "x63_ci95": [-1.68, 0.83], "sim_mean_R": 0.06},
+             "after_A_40d_pct": {"retest": 59.8, "failed": 30.1, "no_pullback": 4.1, "superseded": 4.0, "touched_no_signal": 2.0},
+             "A_before_last_day_of_week_pct": 84.1, "early_A_not_confirmed_pct": 30.9, "early_A_not_confirmed_d5_mean_pct": -4.34},
+    "short": {"stocks": 524, "period": ["2024-08-05", "2026-12-07"], "breakouts": 657, "retests": 410,
+              "baseline": {"n": 173225, "d21_mean_pct": 1.62, "d21_win_pct": 53.9, "d63_mean_pct": 5.30, "d63_win_pct": 55.3},
+              "A": {"n": 633, "d21_mean_pct": 2.64, "d21_win_pct": 58.5, "d63_mean_pct": 5.56, "d63_win_pct": 58.1, "x63": 0.66, "x63_ci95": [-0.78, 2.01], "sim_mean_R": 0.10},
+              "B": {"n": 379, "d21_mean_pct": 1.84, "d21_win_pct": 57.0, "d63_mean_pct": 4.59, "d63_win_pct": 55.8, "x63": -0.50, "x63_ci95": [-2.24, 1.59], "sim_mean_R": 0.11},
+              "note_ja": "A の73%（482回）が2026年に集中。1つの局面の結果"},
+    "etf": {"etfs": 20, "period": ["2000-01-03", "2026-11-09"], "breakouts": 443, "retests": 342,
+            "baseline": {"n": 121625, "d63_mean_pct": 2.46, "d63_win_pct": 65.2},
+            "A": {"n": 441, "d63_mean_pct": 3.55, "d63_win_pct": 69.3, "sim_mean_R": 0.16},
+            "B": {"n": 342, "d63_mean_pct": 2.95, "d63_win_pct": 69.0, "sim_mean_R": 0.08},
+            "A_by_etf_d63": {"SOXX": {"n": 19, "mean_pct": 7.91, "plus": 15, "baseline_mean_pct": 4.57, "baseline_win_pct": 65.9},
+                             "SMH": {"n": 26, "mean_pct": 7.13, "plus": 19, "baseline_mean_pct": 4.22, "baseline_win_pct": 65.4},
+                             "QQQ": {"n": 16, "mean_pct": 7.30, "plus": 12, "baseline_mean_pct": 2.54, "baseline_win_pct": 67.4},
+                             "SPY": {"n": 22, "mean_pct": 4.94, "plus": 21, "baseline_mean_pct": 1.90, "baseline_win_pct": 67.3},
+                             "XLK": {"n": 22, "mean_pct": 5.03, "plus": 17, "baseline_mean_pct": 2.45, "baseline_win_pct": 66.2}}},
+    "note_ja": "上抜けた日（A）・切り返した日（B）に買った63営業日後の勝率は、半導体・ハードウェア76銘柄の2000年以降で A 59.2%・B 57.6%、いつ買っても 57.3%。"
+               "同じ日の全銘柄平均との差の幅は0をまたぐ。上抜けの約3割は40営業日以内に失敗する。ETFは基準より良いが1本あたり16〜26回で、偶然と区別できない。"
+               "買いの合図にはしない（参考）"}
+
+
+def sb_scan(df, spy_w):
+    """1銘柄の日足（古い順。列 o・h・l・c・v、日付が索引）を先頭からたどり、底固めからの上抜け（A）と、そのあとを見つける（追補12 F15、SB-1.0）。
+    上抜けた線＝週足で底固め（ステージ1）にいる銘柄の底固めの上限（下落の安値の週から前週までの週足の最高値。E6.2 と同じ）。
+    A＝前週末のステージが1で、その日の終値が (1) 線を上回り (2) その日までの30週線を上回り (3) 30週線の4週変化が −0.5% 以上、をその週で最初に満たした日。
+      E6.2 の「1→2」を進行中の週にその日の終値で当てはめたもの。週の最後の取引日なら、公式の確定と同じになる。
+    監視期間＝A の翌日から40営業日。途中でまた A が出たら、そこで止める（新しい線で数え直す）。
+    線まで押した＝A の翌日以降、安値が線の +3% 以内。
+    B（切り返し）＝A から2営業日以上、線まで押した、終値が前日の高値を上回る、終値がその日の値幅の上半分、終値が線以上、
+      終値から損切りの目安（押しの安値の1%下）までが12%以内、を全部満たす最初の日。1回の A につき1回だけ。
+    失敗＝B が出る前に、終値が線を3%超下回った日。
+    戻り値：episodes（A ごとの記録）、wait（いま底固めにいるときの次の線）、res（stage_machine の結果）、wk（各日の週番号）、partial。週足が足りなければ None。"""
+    n = len(df)
+    if n < 2:
+        return None
+    key = df.index.to_period("W-FRI")
+    g = df.groupby(key)
+    W = pd.DataFrame({"c": g["c"].last(), "h": g["h"].max(), "l": g["l"].min(), "v": g["v"].sum(min_count=1)})
+    nw = len(W)
+    if nw < SB["min_weeks"]:
+        return None
+    wk = pd.Series(np.arange(nw), index=W.index).reindex(key).values
+    partial = df.index[-1].weekday() != 4                  # 金曜で終わっていない最後の週は未完了（weekly_bars と同じ）
+    res = stage_machine(W, spy_w)
+    h, l, c, v = (df[x].values.astype(float) for x in "hlcv")
+    cw, hw = W["c"].values, W["h"].values
+    maw = W["c"].rolling(30).mean().values
+    v50 = pd.Series(v).rolling(50).mean().shift(1).values
+    episodes = []
+    for w in range(34, nw):
+        p = res[w - 1]
+        if not p or p["stage"] != 1:
+            continue
+        R = float(np.nanmax([p["resistance"], hw[w - 1]]))                 # 底固めの上限（前週までの最高値）
+        s29 = cw[w - 29: w].sum()
+        lo, hi = int(np.searchsorted(wk, w, "left")), int(np.searchsorted(wk, w, "right"))
+        complete = w < nw - 1 or not partial
+        conf = None
+        if complete:
+            conf = bool(res[w] and res[w]["stage"] == 2 and res[w]["change"] and res[w]["change"]["week"] == w and res[w]["change"]["from"] == 1)
+        for j in range(lo, hi):
+            pm = (s29 + c[j]) / 30                                         # その日までの30週線
+            s4 = (pm / maw[w - 4] - 1) * 100
+            if c[j] > R and c[j] > pm and s4 >= -STG["bo_min_slope"]:
+                episodes.append({"j": j, "week": w, "level": R, "ma30": float(pm), "slope": float(s4), "sub": p["sub"], "base_weeks": int(p["weeks"]),
+                                 "mrs": p["mrs"], "rs_up": bool(p["mrs"] is not None and p["mrs_4w"] is not None and p["mrs"] > p["mrs_4w"]),
+                                 "rvol": float(v[j] / v50[j]) if v50[j] and not np.isnan(v50[j]) and v50[j] > 0 else None,
+                                 "over_pct": 100 * (c[j] / R - 1), "week_complete": bool(complete), "last_day_of_week": bool(complete and j == hi - 1),
+                                 "confirmed": conf})
+                break
+    for e_i, ep in enumerate(episodes):                                    # A のあとをたどる
+        j, R = ep["j"], ep["level"]
+        nxt = episodes[e_i + 1]["j"] if e_i + 1 < len(episodes) else n
+        low, touched, retest, failed_k, superseded, last_k = np.inf, False, None, None, False, j
+        for q in range(j + 1, min(n, j + 1 + SB["window"])):
+            if q >= nxt:
+                superseded = True
+                break
+            last_k = q
+            low = min(low, l[q])
+            if l[q] <= R * (1 + SB["touch"]):
+                touched = True
+            if touched and q - j >= SB["min_days"] and c[q] > h[q - 1] and c[q] >= (h[q] + l[q]) / 2 and c[q] >= R:
+                stop = low * (1 - SB["stop_buffer"])
+                if c[q] / stop - 1 <= SB["max_risk"]:
+                    retest = {"k": q, "stop": float(stop), "risk": float(c[q] / stop - 1), "low": float(low)}
+                    break
+            if c[q] < R * (1 - SB["fail"]):
+                failed_k = q
+                break
+        ep.update({"retest": retest, "failed_k": failed_k, "superseded": superseded, "touched": touched,
+                   "low": None if low == np.inf else float(low), "last_k": last_k, "end": j + SB["window"]})
+    k = nw - 2 if partial else nw - 1                                      # 公式＝最後の完了週
+    wait = None
+    p = res[k] if k >= 33 else None
+    if p and p["stage"] == 1:
+        R = float(np.nanmax([p["resistance"], hw[k]]))
+        if partial:                                                        # 進行中の週：きょうの終値で30週線を作る
+            pm = (cw[k - 28: k + 1].sum() + c[-1]) / 30
+            s4 = (pm / maw[k - 3] - 1) * 100
+        else:                                                              # 週が終わった日：公式の30週線
+            pm, s4 = p["ma"], p["s4"]
+        wait = {"level": R, "ma30": float(pm), "slope": float(s4), "sub": p["sub"], "weeks": int(p["weeks"]), "mrs": p["mrs"],
+                "rs_up": bool(p["mrs"] is not None and p["mrs_4w"] is not None and p["mrs"] > p["mrs_4w"])}
+    return {"episodes": episodes, "wait": wait, "res": res, "wk": wk, "partial": partial, "official_week": k}
+
+
+def stage_breakout(P, i, tickers, groups, spy_w, etfs=()):
+    """底固めからの上抜け（追補12 F15、SB-1.0）。監視銘柄の個別株と、ステージを出しているETFを1行ずつ出す。
+    出すのは、(1) A（上抜けた日）から40営業日以内の銘柄と、(2) いま週足で底固め（ステージ1）にいて終値が線の下5%以内の銘柄（上抜け待ち）。
+    状態（上から順）：breakout（きょうが A）／retest（きょうが B）／failed（失敗の日から5営業日）／stopped（B のあと、損切りの目安に触れた日から5営業日）／
+          after_retest（B のあと、損切りの目安に触れていない）／pulling_back（線まで押した。B も失敗もまだ）／above_line（線まで押していない）／waiting（上抜け待ち）。
+    印（marks）：short_base（底固め6週未満）、rs_not_improving（市場比の強さが4週前より改善していない）、weekly_unconfirmed（週の途中の A で週が終わっていない）、
+          weekly_not_confirmed（週の終値で条件を満たさなかった）、below_ma30・ma30_falling（上抜け待ちの行で、線のほかに足りない条件）。
+    観察専用：Tape・Broad・L/H・新規許容度・買える形（setups）・setup_counts・台帳には入れない。合図は「参考」で、買いの指示ではない。"""
+    today = P.dates[i]
+    etfs = set(etfs)
+    rows, scanned = [], 0
+    for t in tickers:
+        if t not in P.C.columns:
+            continue
+        df = pd.DataFrame({"o": P.O[t], "h": P.H[t], "l": P.L[t], "c": P.C[t], "v": P.V[t]}).iloc[:i + 1].dropna(subset=["h", "l", "c"])
+        if df.empty or df.index[-1] != today:
+            continue
+        sc = sb_scan(df, spy_w)
+        if sc is None:
+            continue
+        scanned += 1
+        h, l, c = (df[x].values.astype(float) for x in "hlc")
+        k = len(c) - 1
+        day = lambda q: str(df.index[q].date())
+        ep = sc["episodes"][-1] if sc["episodes"] and k - sc["episodes"][-1]["j"] <= SB["window"] else None
+        state, sig, stop, stop_touch_k = None, [], None, None
+        if ep:
+            rt = ep["retest"]
+            if rt:
+                hit = np.nonzero(l[rt["k"] + 1: k + 1] <= rt["stop"])[0]
+                stop_touch_k = rt["k"] + 1 + int(hit[0]) if len(hit) else None
+            if ep["j"] == k:
+                state = "breakout"
+            elif rt and rt["k"] == k:
+                state = "retest"
+            elif ep["failed_k"] is not None:
+                state = "failed" if k - ep["failed_k"] <= SB["show_after_end"] else None
+            elif rt and stop_touch_k is not None:
+                state = "stopped" if k - stop_touch_k <= SB["show_after_end"] else None
+            elif rt:
+                state = "after_retest"
+            elif ep["touched"]:
+                state = "pulling_back"
+            else:
+                state = "above_line"
+            if state is None:
+                ep = None                                   # 失敗・損切りの目安に触れてから日がたった：行を外す（底固めに戻っていれば、下の上抜け待ちに出る）
+        wt = sc["wait"]
+        if ep is None:
+            if not (wt and c[k] >= wt["level"] * (1 - SB["near"])):
+                continue
+            state = "waiting"
+        level = ep["level"] if ep else wt["level"]
+        marks = []
+        if ep:
+            if ep["base_weeks"] < SB["short_base_weeks"]:
+                marks.append("short_base")
+            if not ep["rs_up"]:
+                marks.append("rs_not_improving")
+            if ep["confirmed"] is None:
+                marks.append("weekly_unconfirmed")
+            elif ep["confirmed"] is False:
+                marks.append("weekly_not_confirmed")
+            rt = ep["retest"]
+            stop = rt["stop"] if rt else level * (1 - SB["a_stop"])
+            if state == "breakout":
+                sig.append({"type": "breakout", "level": round(level, 2), "close": round(float(c[k]), 2), "over_pct": round(ep["over_pct"], 1),
+                            "stop": round(stop, 2), "risk_pct": round(100 * (c[k] / stop - 1), 1), "rvol": round(ep["rvol"], 2) if ep["rvol"] is not None else None})
+            elif state == "retest":
+                sig.append({"type": "retest", "level": round(level, 2), "close": round(float(c[k]), 2), "stop": round(rt["stop"], 2),
+                            "risk_pct": round(100 * rt["risk"], 1), "pullback_low": round(rt["low"], 2), "days_from_breakout": k - ep["j"]})
+            elif state == "failed" and ep["failed_k"] == k:
+                sig.append({"type": "failed", "level": round(level, 2), "close": round(float(c[k]), 2), "pct_vs_level": round(100 * (c[k] / level - 1), 1),
+                            "days_from_breakout": k - ep["j"]})
+        else:
+            if wt["weeks"] < SB["short_base_weeks"]:
+                marks.append("short_base")
+            if not wt["rs_up"]:
+                marks.append("rs_not_improving")
+            if not c[k] > wt["ma30"]:
+                marks.append("below_ma30")
+            if wt["slope"] < -STG["bo_min_slope"]:
+                marks.append("ma30_falling")
+        src = ep if ep else wt
+        rt = ep["retest"] if ep else None
+        show_stop = state in ("breakout", "above_line", "pulling_back", "retest", "after_retest")
+        rows.append({
+            "ticker": t, "group": groups.get(t, "ETF"), "kind": "etf" if t in etfs else "stock",
+            "state": state, "state_ja": SB_STATE_JA[state], "state_short_ja": SB_STATE_SHORT_JA[state],
+            "close": round(float(c[k]), 2), "chg_1d_pct": pct(float(c[k]), float(c[k - 1])),
+            "level": round(level, 2), "pct_vs_level": round(100 * (c[k] / level - 1), 1),
+            "ma30": round(src["ma30"], 2) if not ep else None,            # 上抜け待ちの行だけ（きょうの終値で作った30週線。週が終わった日は公式の30週線）
+            "above_ma30": bool(c[k] > wt["ma30"]) if not ep else None,
+            "ma30_slope_4w_pct": round(wt["slope"], 2) if not ep else None,
+            "stage1_sub": src["sub"], "base_weeks": ep["base_weeks"] if ep else wt["weeks"],
+            "stop": round(stop, 2) if (ep and show_stop) else None,
+            "risk_pct": round(100 * (c[k] / stop - 1), 1) if (ep and show_stop) else None,
+            "breakout_date": day(ep["j"]) if ep else None, "days_since_breakout": k - ep["j"] if ep else None,
+            "days_left": ep["j"] + SB["window"] - k if ep else None,
+            "breakout_close": round(float(c[ep["j"]]), 2) if ep else None, "breakout_over_pct": round(ep["over_pct"], 1) if ep else None,
+            "breakout_rvol": (round(ep["rvol"], 2) if ep["rvol"] is not None else None) if ep else None,
+            "weekly_confirmed": ep["confirmed"] if ep else None,
+            "touched_line": bool(ep["touched"]) if ep else None, "pullback_low": round(ep["low"], 2) if ep and ep["low"] is not None else None,
+            "retest": ({"date": day(rt["k"]), "close": round(float(c[rt["k"]]), 2), "stop": round(rt["stop"], 2), "risk_pct": round(100 * rt["risk"], 1),
+                        "pullback_low": round(rt["low"], 2), "pct_since": pct(float(c[k]), float(c[rt["k"]])),
+                        "stop_touched_date": day(stop_touch_k) if stop_touch_k is not None else None} if rt else None),
+            "failed_date": day(ep["failed_k"]) if ep and ep["failed_k"] is not None else None,
+            "marks": marks, "marks_ja": [SB_MARK_JA[m] for m in marks],
+            "signals_today": sig,
+        })
+    rows.sort(key=lambda r: (SB_STATE_ORDER.index(r["state"]), 0 if r["kind"] == "etf" else 1, abs(r["pct_vs_level"])))
+    return {"definition_version": "SB-1.0", "as_of": str(today.date()), "status": "ok", "scanned": scanned,
+            "counts": {s: sum(1 for r in rows if r["state"] == s) for s in SB_STATE_ORDER},
+            "rows": rows,
+            "signals_today": [{"ticker": r["ticker"], "kind": r["kind"], **s} for r in rows for s in r["signals_today"]],
+            "thresholds": dict(SB), "state_ja": SB_STATE_JA, "state_short_ja": SB_STATE_SHORT_JA, "mark_ja": SB_MARK_JA, "validation": SB_VALIDATION,
+            "note": "追補12 F15。level＝上抜けた線（週足で底固めにいる銘柄の、底固めの上限）。A（上抜けた日）＝前週末のステージが1で、終値が線と30週線を上回り、30週線の4週変化が−0.5%以上の、その週で最初の日。"
+                    "A の翌日から40営業日だけ追う。B（切り返し）＝安値が線の+3%以内まで押したあと、終値が前日の高値を上回り、値幅の上半分で、線以上で引けた最初の日（A から2営業日以上、リスク幅12%以内）。"
+                    "失敗＝B の前に終値が線を3%超下回った。stop＝損切りの目安（A：線の3%下、B：押しの安値の1%下）。waiting＝いま底固めにいて、終値が線の下5%以内。"
+                    "breakout_rvol＝A の日の出来高÷50日平均（表示だけで、条件には使わない）。weekly_confirmed＝その週の最後の取引日でも条件を満たしたか（null＝週の途中）。"
+                    "合図は参考で、買いの指示ではない（検証では、買った成績は「いつ買っても」と区別できない）。新規の可否は Tape とゲートで決める。観察専用"}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="out")
@@ -2893,6 +3172,22 @@ def main():
             key_events.append({"type": "pullback_reversal", "ticker": r["ticker"], "rules": [s["rule"] for s in r["signals_today"]],
                                "rules_ja": [s["rule_ja"] for s in r["signals_today"]], "basis": r["basis"], "close": r["close"], "stop": s0["stop"],
                                "risk_pct": s0["risk_pct"], "depth_pct": s0["depth_pct"], "reference_only": True})
+    # 追補12 F15：底固めからの上抜け（観察専用）。きょう上抜けた・切り返した・失敗した銘柄を重要ポイントに出す（買いの指示ではない）
+    sbw = stage_breakout(P, i, list(uni_stocks) + [t for t in stage_etfs if t not in uni_stocks], groups, spy_w["c"], stage_etfs)
+    for r in sbw["rows"]:
+        for s in r["signals_today"]:
+            base = {"ticker": r["ticker"], "group": r["group"], "kind": r["kind"], "level": s["level"], "close": s["close"]}
+            if s["type"] == "breakout":
+                key_events.append({"type": "stage_breakout", **base, "over_pct": s["over_pct"], "stop": s["stop"], "risk_pct": s["risk_pct"], "rvol": s["rvol"],
+                                   "base_weeks": r["base_weeks"], "weekly_confirmed": r["weekly_confirmed"], "marks": r["marks"], "marks_ja": r["marks_ja"],
+                                   "reference_only": True})
+            elif s["type"] == "retest":
+                key_events.append({"type": "stage_retest", **base, "stop": s["stop"], "risk_pct": s["risk_pct"], "pullback_low": s["pullback_low"],
+                                   "breakout_date": r["breakout_date"], "days_from_breakout": s["days_from_breakout"], "weekly_confirmed": r["weekly_confirmed"],
+                                   "marks": r["marks"], "marks_ja": r["marks_ja"], "reference_only": True})
+            elif s["type"] == "failed":
+                key_events.append({"type": "stage_breakout_failed", **base, "pct_vs_level": s["pct_vs_level"], "breakout_date": r["breakout_date"],
+                                   "days_from_breakout": s["days_from_breakout"]})
     # v4.6b: ステージの変化（監視母集団と主要ETF）と業種の調子の変化。週の最後の取引日の足が入った日の実行だけで出す
     # （通常は金曜。金曜が休場の週は、その週が完了する次の営業日に出す＝直近の完了週の最終日が前営業日で、それが金曜でないとき）
     wk_end = stages.get(BENCH, {}).get("week_end")
@@ -3117,6 +3412,7 @@ def main():
         "spy_model": jsonable(spym),        # v4.5 (C)
         "qqq_washout": jsonable(qw),        # 追補09 F11（観察専用）
         "pullback_watch": jsonable(pbw),    # 追補11 F14（押し目待ち。観察専用）
+        "stage_breakout": jsonable(sbw),    # 追補12 F15（底固めからの上抜け。観察専用）
         "tech_leaders": sorted(tech_leaders, key=lambda x: -x["rs_rank"]),
         "tech_watch": sorted(tech_watch, key=lambda x: -(x["rs_rank"] or 0))[:25],
         "setups": sorted(setups, key=lambda s: ({"ready": 0, "watch": 1, "forming": 2}.get(s["status"], 3), -(s.get("rs_rank") or 0))),

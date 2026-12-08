@@ -1,4 +1,4 @@
-# 週次レポートの書き方 weekly_write v1.4（weekly_runbook v2.9 と対）
+# 週次レポートの書き方 weekly_write v1.5（weekly_runbook v2.10 と対）
 # 書き手（定期実行の Agent。チャットで「レポートして」「Fullで」を頼まれたときは Claude 自身）が読む。定期実行の流れは weekly_runbook.txt、変更の履歴は runbook/CHANGELOG.txt。
 
 ## 役割
@@ -42,10 +42,11 @@
 - 09_Addendum_v4.8_QQQ_Washout.txt（F11 QQQの売られ尽くし。観察専用）
 - 10_Addendum_v4.9_Catalysts_CorporateActions.txt（F12 材料の確認、F13 会社イベントの控え。観察専用）
 - 11_Addendum_v4.10_PullbackWatch.txt（F14 押し目待ち。観察専用。日次の4節にだけ書く欄で、週次には書かない。signals.json の pullback_watch を、週次の買える形・候補の数に入れない）
+- 12_Addendum_v4.11_StageBreakout.txt（F15 底固めからの上抜け。観察専用。日次の4節にだけ書く欄で、週次には書かない。週次のステージ分析は、これまでどおり週足の確定した値（signals.json の stages）で書き、stage_breakout を週次の買える形・候補の数に入れない）
 - 05_Plain_Language_Glossary.txt（やさしい表記）
 届かなければ、保管ページ（Artifact「米国株指標チェック」 https://claude.ai/artifact/6NLifaXuDCqCTrWSoCojyq）の予備コピーを
 Artifactツールの read（paths）で読む：spec/instructions_v4.2.txt（＝CLAUDE.md）、spec/master_v4.2.txt、spec/source_notes.txt、
-spec/user_settings.txt、spec/addendum_v4.3.txt、spec/addendum_v4.4.txt、spec/addendum_v4.5.txt、spec/addendum_v4.6.txt、spec/addendum_v4.7.txt（＝08）、spec/addendum_v4.8.txt（＝09）、spec/addendum_v4.9.txt（＝10）、spec/addendum_v4.10.txt（＝11）、spec/plain_language.txt。
+spec/user_settings.txt、spec/addendum_v4.3.txt、spec/addendum_v4.4.txt、spec/addendum_v4.5.txt、spec/addendum_v4.6.txt、spec/addendum_v4.7.txt（＝08）、spec/addendum_v4.8.txt（＝09）、spec/addendum_v4.9.txt（＝10）、spec/addendum_v4.10.txt（＝11）、spec/addendum_v4.11.txt（＝12）、spec/plain_language.txt。
 どちらも読めなければ、その旨を返して終える（定期実行では、流れの側がユーザーに伝える）。
 A部〜F部すべてに従い、特に D7（週次・Standard・Fullの条件）、B10（Fullの27項目）、C15.1（改訂版）と04の C15.1a〜d、
 D9／D10（YAML）、F2.1、F3、F6、F9 を守る。
