@@ -1,4 +1,4 @@
-# 別のAI（Gemini）による監査と全文調査 手順書 audit v1.0
+# 別のAI（Gemini）による監査と全文調査 手順書 audit v1.1
 # 第1節＝毎日の監査（日次の定期実行が、点検のあと・配信の前に行う。daily_runbook.txt の 7b 節から読む）。
 # 第2節＝全文調査（ユーザーに頼まれたときだけ、チャットで行う）。
 # Gemini に渡す点検項目は runbook/audit/daily_checklist.txt。変更の履歴は runbook/CHANGELOG.txt（本文には履歴を書かない）。
@@ -24,12 +24,19 @@
 ### 1.2 下書きを URL で渡せるようにする
 - 書き写すと食い違いが起きるので、レポートは URL で渡す。配信前のレポートを reports/daily/ に push すると「配信済み」と見なされる（daily_runbook 第3節）ので、下書き専用の場所に置く：
   `cd /home/claude/market-data && mkdir -p reports/audit && cp reports/daily/YYYYMMDD-DAILY.md reports/audit/draft_us_daily.md`
-  `git add reports/audit/draft_us_daily.md && git -c user.name=claude -c user.email=noreply@anthropic.com commit -q -m "audit draft YYYYMMDD-DAILY" && git push -q origin main`
+  `git add reports/audit/draft_us_daily.md && (git diff --cached --quiet || git -c user.name=claude -c user.email=noreply@anthropic.com commit -q -m "audit draft YYYYMMDD-DAILY") && git push -q origin main`
+  （`git diff --cached --quiet ||` は、前の回と中身が同じで commit するものが無いときに止まらないため。その場合も、そのまま先へ進む）
   （書き手が reports/events/corporate_actions.yaml・reports/flows/fuel_latest.yaml を更新した日は、それも一緒に add する。第9節で保存するものと同じ）
   push が断られたら daily_runbook 第9節の「push が断られたとき」に従う。それでも駄目なら 1.7 の「未実施」にする。
 - 2つの版の番号を控える（番号つきの URL は、数分古い内容が返ることがない）：
   `DRAFT=$(git -C /home/claude/market-data rev-parse HEAD)`
-  `DATA=$(git -C /home/claude/mkt rev-parse HEAD 2>/dev/null || git ls-remote https://github.com/bakaho19920625-wq/market-data.git refs/heads/data | cut -f1)`
+  `git -C /home/claude/market-data fetch -q origin data && DATA=$(git -C /home/claude/market-data rev-parse FETCH_HEAD)`
+- 監査に渡すデータが、書き手の使ったデータと同じかを確かめる（違うと、正しい数字が全部「不一致」になる）：
+  `git -C /home/claude/market-data show FETCH_HEAD:signals.json | cmp -s - /home/claude/mkt/signals.json && echo same || echo differ`
+  ・same → その DATA を使う。
+  ・differ（書いている間に data ブランチが作り直された、など）→ `git -C /home/claude/mkt show HEAD:signals.json | cmp -s - /home/claude/mkt/signals.json && git -C /home/claude/mkt rev-parse HEAD` を試し、
+    版の番号が返ればそれを DATA にする。返らなければ監査はせず、1.7 の「未実施（データが書いたときと違う）」にする。
+- 下書きを置いたあとに本文を直しても、下書きは置き直さない（監査は1回だけ）。
 - 以下、BASE＝`https://raw.githubusercontent.com/bakaho19920625-wq/market-data`。
 
 ### 1.3 絞った監査（audit_with_gemini を1回）
@@ -44,7 +51,8 @@
 - focus（そのまま渡す）：
   「判定基準の最初のファイル（audit_daily_checklist）の「判定の決まり」に従い、「点検項目」の1〜13だけを、番号を付けて判定してください。項目にないことは取り上げないでください。資料の1つ目が signals.json、2つ目が前日のレポート、3つ目が corporate_actions.yaml です。」
 
-### 1.4 ニュースの確認（fact_check_with_gemini を1回。1.3 と同じ返答の中で呼んでよい）
+### 1.4 ニュースの確認（fact_check_with_gemini を1回。待ち時間を減らすため、1.3 と同じ返答の中で同時に呼ぶ）
+- compact という引数は受け付けられない、と断られたら、compact を外してもう一度呼ぶ（やり直しの回数には数えない。コネクタが古い版のとき）。
 - source_url：`BASE/$DRAFT/reports/audit/draft_us_daily.md` ／ max_claims：8 ／ compact：true ／ model：neon ／ thinking：medium
 - context（〔 〕だけ埋めて渡す）：
   「この文書は、米国株の日次レポート（基準日は米国東部時間 〔YYYY-MM-DD〕 の終値。作成は日本時間 〔YYYY-MM-DD〕 の朝）。抜き出す対象には、ニュース（値動きの背景）、経済指標や FOMC などの予定の日時、企業の決算日を含めてください。指数・個別銘柄の騰落率や終値、移動平均などの数字は対象にしません。
@@ -62,6 +70,8 @@
   誤りと分かれば、日付・数字・固有名詞を直す。確かめられなければ、その記述に「要確認」と添える。
 - (a) 予定の抜け：相場全体に効く予定（FOMC、雇用統計、CPI、PCE、GDP）と、監視銘柄（tickers.txt）の決算だけ、3節の予定の行に足す（合わせて1行まで）。監視していない会社の決算は足さない。
 - (b) 参考：本文は変えない。記録にだけ残す（裏が取れていない報道が混じるため）。
+- 直した箇所の値が /home/claude/out/YYYYMMDD-DAILY.save.json（保管ページに入れる状態の控え）にもあるときは、そこも同じ値に直す（本文と状態を食い違わせない）。
+  配信の文（第8節）は、直したあとの本文から書く。
 - 1か所でも直したら、点検プログラム（daily_runbook 第7節）をもう一度実行する。不合格が出たら、その行だけ直す。
 
 ### 1.6 レポートと配信への書き方
@@ -71,6 +81,8 @@
   ・残った項目があるときだけ、次の行に「- 別のAIの監査で残った項目：○○（どの節の、何が、どう食い違うか）」を足す（2行まで）。
 - 配信（daily_runbook 第8節の4）：毎日1行（40字まで。動いたかどうかが配信だけで分かるように）。
   「監査（Gemini）：指摘なし」／「監査（Gemini）：○件直した（○○）」／「監査（Gemini）：残り○件（○○）」／「監査（Gemini）：未実施（理由）」のどれか。
+  直した項目と残った項目の両方がある日は「監査（Gemini）：○件直した・残り○件（残りの中身）」。Gemini の読み違いだけだった日は「指摘なし」と書く（件数は記録のファイルに）。
+- 6節に行を足したあと、点検プログラムを最後にもう一度実行する（不合格が出たら、その行だけ直す）。
 - 記録のファイル reports/audit/YYYYMMDD-DAILY.audit.md を書く（第9節でレポートと一緒に保存する）。長くしない（ふつうの日は30行まで）：
   ・1行目に、基準日、監査した時刻（日本時間）、モデル、道具の結果の最後にある「利用量の目安」（費用と時間）。
   ・絞った監査：件数（不一致・確認不能・一致）。「不一致」は1件ずつ、項目の番号、Gemini の指摘（短く）、確かめた結果（データの値や決まりの文）、対応（直した／読み違い／残り）。「確認不能」は項目の番号と理由を1行ずつ。
@@ -86,9 +98,9 @@
 - 記録のファイルは、何か1つでも動いた日だけ書く。
 
 ### 1.8 費用の目安（2026-12-08 の試し。12/7 の日次）
-- 絞った監査：試しでは、signals.json を省略なしで渡して 0.7ドル・約2分。1.3 のとおり項目を省くと入力が半分ほどになるので、0.5ドル前後の見込み（まだ測っていない）。
-  ニュースの確認：0.24ドル・約2分。合わせて、試しの値のままなら1日 0.95ドル、項目を省けば 0.7ドル前後の見込み。
-  費用は、見る項目の数ではなく、渡すデータの量（入力）と Gemini が考える量（出力）で決まる。試しでは、絞った監査も全文調査の1回分も、入力 0.45〜0.5ドル＋出力 0.2〜0.3ドルでほぼ同じだった。
+- 絞った監査：1.3 のとおりの設定で 0.38ドル・約1分半（入力は約5.3万トークン）。signals.json を省略なしで渡すと 0.7ドル。
+  ニュースの確認：0.20〜0.24ドル・約2分。合わせて1日およそ 0.6ドル（同時に呼べば、待ち時間は約2分）。
+  費用は、見る項目の数ではなく、渡すデータの量（入力）と Gemini が考える量（出力）で決まる。
 - 試しの結果：元のレポートでは、点検13項目のうち指摘は2件（どちらも、朝のあとで出来高が確定して数が変わった「大口が売った日」）、読み違いは0件。
   わざと誤りを9か所入れた写しでは、9か所すべてを指摘した。ニュースは10件を確認して誤り0件。
 
@@ -107,7 +119,7 @@
 | Gemini の意見 | 求めない（合っているかだけ） | 求める（独立した見立て。事実と意見を分けさせる） |
 | 検索 | ニュースと予定だけ | 相場の背景、材料、今後1週間の予定まで |
 | 直すか | 確かめて、その場で直す | 直さない。確かめた結果をユーザーに示し、対応はユーザーが決める |
-| 費用・時間 | 約0.7〜1.0ドル・約4分 | 約1.7ドル・約7分（米国株の日次） |
+| 費用・時間 | 約0.6ドル・約2分 | 約1.7ドル・約7分（米国株の日次） |
 
 ### 2.3 手順（3回呼ぶ。たがいに独立なので、同じ返答の中で呼んでよい）
 1. 全項目の照合（audit_with_gemini）：点検項目のファイルは渡さない（渡すと13項目に絞られる）。

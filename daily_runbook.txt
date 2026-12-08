@@ -1,4 +1,4 @@
-# 日次レポート 実行手順書（流れ） daily_runbook v2.14
+# 日次レポート 実行手順書（流れ） daily_runbook v2.15
 # マスター仕様 v4.2 の D7「Daily」の実装。日次の自動実行（定期実行）は、この手順書を上から順に進める。
 # 定期実行の本文には手順を書かず、この手順書を読む指示だけを置く。手順を変えるときはこのファイルを直す。
 # レポートの書き方は runbook/daily_write.txt と runbook/daily/（節ごと）。欠けた日の補完は runbook/daily_backfill.txt。読む用の保管ページへの保存は runbook/archive_page.txt。変更の履歴は runbook/CHANGELOG.txt（本文には履歴を書かない）。
@@ -33,6 +33,8 @@
     完了は git で確かめる：30秒おきに `git -C /home/claude/market-data fetch -q origin data && git -C /home/claude/market-data show FETCH_HEAD:manifest.json` の prices.as_of を見て、
     直近の取引日になるまで最大12分待つ（raw.githubusercontent.com は数分古い値を返すことがあるので待ち合わせには使わない）。
     （ワークフローは前営業日の足が入るまで10分おきに最大6回取り直すので、Yahooが未確定なら12分では終わらない。その場合は次へ）
+    新しくなったのを確かめたら、/home/claude/mkt を取り直す（第1節の data ブランチのコマンドをもう一度実行する）。
+    書き手・点検・監査（7b 節）は、取り直したあとの /home/claude/mkt を使う。
   ・それでも古く、日本時間9時より前の実行（7:07の1回目）→ ユーザーには何も送らず終了（保存しない）。
    9:07の再試行に任せる。
   ・それでも古く、日本時間9時以降の実行（9:07・12:07の再試行）→ 「GitHubのデータが更新されていません（基準日○○、生成○○）」と送って終了（保存しない。12:07 は 9:07 が利用上限で動けなかった日のためのもので、同じ文が2回届くことがある）。
