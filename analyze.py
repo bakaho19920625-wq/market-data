@@ -46,7 +46,7 @@ v4.6 追補（07_Addendum_v4.6_Setups_PocketPivot_Stage.txt）。Tape・Broad・
   E13.2 利益確定の目安（+20〜25%）と8週ルール、E14.1a setup_type。
   signals.json の stages／setup_counts／pocket_pivots／profit_tracking、setups の stage・base_count・setup_type、
   screen.csv の stage 等の列、key_events の pocket_pivot／profit_zone／eight_week_hold／eight_week_end／stage_change／sector_stage_shift。
-追補09（09_Addendum_v4.8_QQQ_Washout.txt、F11、QW-1.0）：QQQの売られ尽くし。観察専用で、Tape・Broad・L/H・買い判定は変えない。
+追補09（09_Addendum_v4.8_QQQ_Washout.txt、F11、QW-1.1）：QQQの売られ尽くし。観察専用で、Tape・Broad・L/H・買い判定は変えない。
   breadth.csv の ndx100_ 系列（fetch_data.py がナスダック100の一覧で計算）から、点灯・局面・損切りの線を出す。
   signals.json の qqq_washout、key_events の qqq_washout_lit／qqq_washout_broken、history_signals.csv の qw_ 4列。
 追補11（11_Addendum_v4.10_PullbackWatch.txt、F14、PB-1.0）：押し目待ち。観察専用で、Tape・Broad・L/H・新規許容度・買える形の件数・台帳は変えない。
@@ -2241,28 +2241,89 @@ def vol_term(P, i):
     return out
 
 
-# ---------- 追補09 F11：QQQの売られ尽くし（QW-1.0）。観察専用（Tape・Broad・L/H・買い判定には使わない） ----------
-QW = {"pct50_lt": 5.0, "pct150_lt": 15.0, "gap_bars": 40, "stop_pct": -7.0, "min_coverage": 0.8}
+# ---------- 追補09 F11：QQQの売られ尽くし（QW-1.1）。観察専用（Tape・Broad・L/H・買い判定には使わない） ----------
+# QW-1.1（2026-12-08）：損切りの線を −7% から −10% に変え、買ったあとの決めごと（plan：2回目の買い・半分売る線・期限）を足した。検証は追補09。
+QW = {"pct50_lt": 5.0, "pct150_lt": 15.0, "gap_bars": 40, "stop_pct": -10.0, "min_coverage": 0.8,
+      "plan": {"etfs": ["TQQQ", "QLD"], "half_sell_ma": 50, "second_buy_window": 30, "deadline_bars": 126}}
+QW_PLAN_JA = {"none": "該当なし（起点から126営業日以内の決めごとなし）", "active": "決めごとの期間中", "active_half_sold": "決めごとの期間中（半分売る線を上回った）",
+              "stopped": "損切りの線を割った（次の起点まで買わない）", "deadline": "期限の日（残りを売る日）"}
+# 決めごとを過去の10回の起点に当てはめた結果（2026-12-08 の検証。追補09）。読み方の目安として添える（再計算しない）
+QW_PLAN_REF = {
+    "as_of": "2026-12-08", "basis": "TQQQ相当・QLD相当＝QQQの日々の騰落率を3倍・2倍にして保有コストを引いた計算値。売買は翌営業日の始値。損益は予定額に対する割合。2016-01 の起点は 2015-08 の保有中で、付け替えとして数えた",
+    "episodes": 9, "period": "2001-09〜2025-04",
+    "tqqq": {"win_rate_pct": 78, "avg_pct": 38, "median_pct": 35, "worst_pct": -18, "best_pct": 109, "avg_ex_top2_pct": 20, "to_2010": {"n": 3, "avg_pct": 5}, "from_2011": {"n": 6, "avg_pct": 55}},
+    "qld": {"win_rate_pct": 89, "avg_pct": 26, "median_pct": 29, "worst_pct": -12, "best_pct": 70, "avg_ex_top2_pct": 15, "to_2010": {"n": 3, "avg_pct": 6}, "from_2011": {"n": 6, "avg_pct": 36}},
+    "summary_ja": "過去9回に当てはめると、TQQQ相当は勝率78%・平均+38%・最悪−18%、QLD相当は勝率89%・平均+26%・最悪−12%。2010年までの3回は平均+5%・+6%",
+}
 QW_STATE_JA = {"none": "点いていない", "active": "点灯のあと（損切りの線の上）", "broken": "底割れ（損切りの線を終値で割った）",
                "handed_over": "200日線の見方に引き継いだ（QQQが200日線の上で、線が上向き）"}
+
+
+def qw_plan(c, ma, start, i):
+    """QQQの売られ尽くしの起点から買った場合の決めごと（QW-1.1）の現在位置。c＝QQQの終値、ma＝QQQの50日線、start＝起点の位置。
+    ①半分は起点の翌営業日 ②残り半分は終値が起点の終値以下になった日の翌営業日（30営業日以内。半分売る条件が先に成立したら買わない）
+    ③終値が起点の終値の−10%以下で全部売る ④終値が50日線を上回ったら半分売る ⑤起点から126営業日で残りを売る。
+    本人が決めた線と日付を出すだけで、買いの指示ではない。"""
+    rp = QW["plan"]
+    if start is None or i - start > rp["deadline_bars"]:
+        return {"status": "none", "status_ja": QW_PLAN_JA["none"], "anchor_date": None, "rule": {**rp, "stop_pct": QW["stop_pct"]}}
+    a, c0, ci = start, float(c.iloc[start]), float(c.iloc[i])
+    line = c0 * (1 + QW["stop_pct"] / 100)
+    d = lambda j: str(c.index[j].date())
+    stop = next((j for j in range(a + 1, i + 1) if c.iloc[j] <= line), None)
+    end = i if stop is None else stop
+    half = next((j for j in range(a + 1, end + 1) if not pd.isna(ma.iloc[j]) and c.iloc[j] > ma.iloc[j]), None)
+    lim = min(end, a + rp["second_buy_window"], half if half is not None else end)
+    dip = next((j for j in range(a + 1, lim + 1) if c.iloc[j] <= c0), None)
+    bars = i - a
+    if stop is not None:
+        status = "stopped"
+    elif bars >= rp["deadline_bars"]:
+        status = "deadline"
+    else:
+        status = "active_half_sold" if half is not None else "active"
+    nxt = lambda j: None if j is None else (d(j + 1) if j + 1 <= i else "翌営業日")
+    events = [k for k, j in (("second_buy_condition", dip), ("half_sell_condition", half), ("stop_condition", stop)) if j == i]
+    if a == i:
+        events.append("anchor")
+    if status == "deadline":
+        events.append("deadline")
+    sb = "met" if dip is not None else ("cancelled" if (stop is not None or half is not None or bars > rp["second_buy_window"]) else "waiting")
+    mn = None if pd.isna(ma.iloc[i]) else float(ma.iloc[i])
+    return {
+        "status": status, "status_ja": QW_PLAN_JA[status], "etfs": rp["etfs"],
+        "anchor_date": d(a), "anchor_close": round(c0, 2), "bars_since_anchor": bars, "close": round(ci, 2), "close_vs_anchor_pct": round(100 * (ci / c0 - 1), 2),
+        "first_buy": {"date": nxt(a), "ja": "予定額の半分。起点の翌営業日"},
+        "second_buy": {"state": sb, "condition_ja": f"QQQの終値が起点の終値（{c0:.2f}）以下。起点から{rp['second_buy_window']}営業日以内",
+                       "condition_met_date": None if dip is None else d(dip), "date": nxt(dip), "ja": "残りの半分。条件がそろった日の翌営業日"},
+        "stop": {"line": round(line, 2), "close_vs_line_pct": round(100 * (ci / line - 1), 2), "hit_date": None if stop is None else d(stop),
+                 "ja": "QQQの終値が起点の終値の−10%以下で、翌営業日にすべて売る。次の起点まで買わない"},
+        "half_sell": {"line_ma": rp["half_sell_ma"], "line": None if mn is None else round(mn, 2), "close_vs_line_pct": None if mn is None else round(100 * (ci / mn - 1), 2),
+                      "condition_met_date": None if half is None else d(half), "date": nxt(half), "ja": "QQQの終値が50日線を上回ったら、翌営業日に持ち高の半分を売る（1回だけ）"},
+        "deadline": {"bars": rp["deadline_bars"], "bars_left": max(0, rp["deadline_bars"] - bars), "ja": "起点から126営業日で、翌営業日に残りを売る"},
+        "events_today": events, "rule": {**rp, "stop_pct": QW["stop_pct"]}, "reference": QW_PLAN_REF,
+        "note": "本人が決めた売買の決めごと（P）の線と日付を、きょうの終値に当てはめた現在位置。予測でも買いの指示でもない。件数は9回で、閾値も決めごとも同じ10回の起点から決めている。"
+                "買う・売るは翌営業日の始値を想定しており、始値が大きく飛ぶと結果は変わる",
+    }
 
 
 def qqq_washout(bw, P, i, ndx_meta=None):
     """ナスダック100の中身で見た売られ尽くし（F11）。
     点灯＝50日線の上にいる銘柄が5%未満、かつ150日線の上が15%未満（データのある銘柄が一覧の8割未満の日は判定しない）。
-    局面の起点＝点灯日のうち、直前の点灯日から40営業日以上あいた最初の日。損切りの線＝起点の日のQQQ終値×0.93（終値で判定）。
+    局面の起点＝点灯日のうち、直前の点灯日から40営業日以上あいた最初の日。損切りの線＝起点の日のQQQ終値×0.90（終値で判定。QW-1.1）。
     状態：none（起点が無い）／active（起点のあと、線の上）／broken（終値が線以下になった）／handed_over（QQQが200日線の上で線が上向き）。
-    broken・handed_over は、なった日で確定し、次の起点まで変えない。判定は起点の翌日から見る。"""
+    broken・handed_over は、なった日で確定し、次の起点まで変えない。判定は起点の翌日から見る。
+    plan＝買ったあとの決めごと（qw_plan）。state とは別に、起点から126営業日まで追う。"""
     meta = ndx_meta or {}
     listed = meta.get("members_listed")
-    out = {"definition_version": "QW-1.0", "as_of": str(P.dates[i].date()), "pct50": None, "pct150": None,
+    out = {"definition_version": "QW-1.1", "as_of": str(P.dates[i].date()), "pct50": None, "pct150": None,
            "members_listed": listed, "members_with_data": None, "coverage_low": None, "list_as_of": meta.get("list_as_of"),
            "lit_today": None, "last_lit_date": None, "state": None, "state_ja": None, "episode_start": None, "bars_since_start": None,
-           "qqq_close_at_start": None, "stop_line": None, "qqq_pct_vs_stop": None, "ended_date": None, "status": "missing",
+           "qqq_close_at_start": None, "stop_line": None, "qqq_pct_vs_stop": None, "ended_date": None, "plan": None, "status": "missing",
            "thresholds": dict(QW),
            "definition": "pct50／pct150＝ナスダック100のいまの構成銘柄のうち、終値が50日／150日単純移動平均より上の割合（%。proxy、生存者バイアスあり）。"
                          "点灯＝pct50が5%未満かつpct150が15%未満。局面の起点＝直前の点灯日から40営業日以上あいた最初の点灯日。"
-                         "損切りの線＝起点の日のQQQ終値の−7%（終値で判定）。handed_over＝QQQが200日線の上で、線が21営業日前より上。"
+                         "損切りの線＝起点の日のQQQ終値の−10%（終値で判定）。handed_over＝QQQが200日線の上で、線が21営業日前より上。"
                          "2000-08〜2026-11の検証で点灯は10回、うち9回は6か月後にQQQが上（追補09）。観察専用で、買いの指示ではない"}
     cols = ("ndx100_pct_above_50sma", "ndx100_pct_above_150sma", "ndx100_members_with_data")
     if bw is None or any(c not in bw.columns for c in cols) or "QQQ" not in P.C.columns:
@@ -2297,6 +2358,7 @@ def qqq_washout(bw, P, i, ndx_meta=None):
                 "members_with_data": int(nmem.iloc[-1]) if not pd.isna(nmem.iloc[-1]) else None,
                 "coverage_low": bool(not cov_ok.iloc[-1]), "lit_today": bool(lit.iloc[-1]),
                 "last_lit_date": str(c.index[last].date()) if last is not None else None})
+    out["plan"] = qw_plan(c, P.s50["QQQ"].iloc[:i + 1], start, i)
     if start is None:
         out.update({"state": "none", "state_ja": QW_STATE_JA["none"]})
         return out
