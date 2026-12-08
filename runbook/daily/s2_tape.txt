@@ -52,6 +52,13 @@
   ・status が missing か pct50 が null：「未確認（理由＝note）」。coverage_low が真：「判定していない日」の一言を添える。
   ・list_as_of が基準日から400日より前：「銘柄の一覧が古い（○年○月時点）」と添える。
   QQQ の200日線の位置と向きは tape.checklist の QQQ（above_200、ma200_rising）をそのまま書き、再計算しない。
+- 続けて「決めごと」1行（signals.qqq_washout.plan。09追補 F11 の「買ったあとの決めごと」）。plan が無い日、status が none か null の日は書かない。
+  本人が決めた決めごとの現在位置で、買いの指示ではない。「買え」「売れ」と書かず、「決めごとでは○○」と条件と水準で書く。文の形は 05 の8節。
+  書くもの：状態（status_ja）、起点（anchor_date）から何営業日目か、損切りの線（stop.line、stop.close_vs_line_pct）、半分売る線（half_sell.line＝QQQの50日線、half_sell.close_vs_line_pct）、期限まで（deadline.bars_left）。
+  second_buy.state が waiting の間は「2回目の買いの条件（QQQの終値が起点の終値 ○○ 以下）はまだ」を足す。half_sell.condition_met_date がある日は「半分売る条件は ○/○ に成立済み」と書く。
+  events_today が空でない日は、その出来事を行の先頭に書く：anchor＝起点の日（決めごとでは翌営業日に予定額の半分）／second_buy_condition＝終値が起点の終値以下になった（翌営業日に残りの半分）／
+  half_sell_condition＝50日線を終値で上回った（翌営業日に持ち高の半分）／stop_condition＝損切りの線を終値で割った（翌営業日にすべて。次の起点まで買わない）／deadline＝期限の日（翌営業日に残り）。
+  status が stopped の日は「損切りの線を割った（stop.hit_date）。次の起点まで決めごとの買いはない」だけにする。起点の日と出来事のあった日は、過去に当てはめた結果（reference.summary_ja）を添える。
   「買いの合図」と書かない。
 - 市場内部とFB1は現在のS&P500構成銘柄からのproxy（生存者バイアス）と注記する（1行。40字ほど）。
 - レジームの定義はマスター仕様C15.1（改訂版）と04追補のC15.1a〜d。
