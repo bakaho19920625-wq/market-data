@@ -1,86 +1,87 @@
 # 買い戻しの燃料計の控え（追補08 B4.6a、FG-1.0）。定期実行（週次と、その週の最初の日次）が更新する。
 # 数字は公表・報道されたものの転記（reported_unverified）。4本のレポートがこのファイルを読む。項目名は変えない。
 schema: FG-1.0
-updated_jst: "2026-11-22 09:22 JST"
-week_ending: 2026-11-13
+updated_jst: "2026-12-11 07:18 JST"
+week_ending: 2026-12-04
 inputs:
   hf_net:
-    percentile: 2
-    window: "5年"
-    value_pct: 45.4
-    chg_pt: 2.1
+    percentile: null
+    window: "不明（記事は「26th percentile」とだけ書き、1年か5年かを書いていない）"
+    value_pct: 49.7
+    chg_pt: 3.0
     publisher: "Goldman Sachs プライムブック（米国株ファンダメンタル・ロングショートのネット・レバレッジ）"
-    via: "TheStreet Pro「The Week Ahead – Have We Seen the Q4 Bottom?」2026-11-15"
-    as_of: 2026-11-12
-    url: "https://pro.thestreet.com/market-commentary/the-week-ahead-have-we-seen-the-q4-bottom"
+    via: "TheStreet Pro「The Week Ahead – The Bounce and the Chop Came on Schedule. Now the Fed, Broadcom and CPI Get Their Say」2026-12-06"
+    as_of: 2026-12-03
+    url: "https://pro.thestreet.com/market-commentary/the-week-ahead-the-bounce-and-the-chop-came-on-schedule-now-the-fed-broadcom-and-cpi-get-their-say"
     status: reported_unverified
   discretionary:
-    percentile: 13
-    z: null
+    percentile: 32
+    z: -0.23
     publisher: "Deutsche Bank（discretionary investor positioning）"
-    via: "TheStreet Pro「The Week Ahead – Have We Seen the Q4 Bottom?」2026-11-15"
-    as_of: 2026-11-13
-    url: "https://pro.thestreet.com/market-commentary/the-week-ahead-have-we-seen-the-q4-bottom"
+    via: "TheStreet Pro「The Week Ahead – The Bounce and the Chop Came on Schedule. Now the Fed, Broadcom and CPI Get Their Say」2026-12-06"
+    as_of: 2026-12-04
+    url: "https://pro.thestreet.com/market-commentary/the-week-ahead-the-bounce-and-the-chop-came-on-schedule-now-the-fed-broadcom-and-cpi-get-their-say"
     status: reported_unverified
   systematic:
-    percentile: 37
-    z: null
+    percentile: 18
+    z: -0.72
     publisher: "Deutsche Bank（systematic strategies positioning）"
-    via: "TheStreet Pro「The Week Ahead – Have We Seen the Q4 Bottom?」2026-11-15"
-    as_of: 2026-11-13
-    url: "https://pro.thestreet.com/market-commentary/the-week-ahead-have-we-seen-the-q4-bottom"
+    via: "TheStreet Pro「The Week Ahead – The Bounce and the Chop Came on Schedule. Now the Fed, Broadcom and CPI Get Their Say」2026-12-06"
+    as_of: 2026-12-04
+    url: "https://pro.thestreet.com/market-commentary/the-week-ahead-the-bounce-and-the-chop-came-on-schedule-now-the-fed-broadcom-and-cpi-get-their-say"
     status: reported_unverified
 fuel:
-  inputs_used: 3
-  position_avg_pct: 17.3
+  inputs_used: 2
+  position_avg_pct: 25.0
   remaining_pct: 80
   level: "多い"
   bar: "■■■■■■■■□□"
-  prev: {week_ending: 2026-11-06, remaining_pct: 80}
+  prev: {week_ending: 2026-11-13, remaining_pct: 80}
 flows:
   cta_next_week_usd_bn:
-    flat: 28
-    up: 26
-    down: -22
-    scope: "世界のシステマティック勢（CTA等）の株式。11/16 の週の見込み（上昇＝5日で約+3.8%、下落＝約−5.9%の場合）"
+    flat: 8
+    up: 17
+    down: -12
+    scope: "世界のシステマティック勢（CTA等）の株式。12/7 の週の見込み（BofA。CTA だけでは上昇で約+100億ドル、下落で約−170億ドル）"
     publisher: "BofA"
-    via: "TheStreet Pro「The Week Ahead – Have We Seen the Q4 Bottom?」2026-11-15"
-    as_of: 2026-11-13
-    url: "https://pro.thestreet.com/market-commentary/the-week-ahead-have-we-seen-the-q4-bottom"
+    via: "TheStreet Pro「The Week Ahead – The Bounce and the Chop Came on Schedule. Now the Fed, Broadcom and CPI Get Their Say」2026-12-06"
+    as_of: 2026-12-04
+    url: "https://pro.thestreet.com/market-commentary/the-week-ahead-the-bounce-and-the-chop-came-on-schedule-now-the-fed-broadcom-and-cpi-get-their-say"
   cta_next_month_usd_bn:
-    flat: null
+    flat: 23
     up: null
     down: null
-    scope: "今週の記事に1か月の見込みはなし（前回 11/6 時点の Goldman の基本想定 −450億ドルは週が違うので外した）"
-    publisher: null
-    via: null
-    as_of: null
-    url: null
+    scope: "CTA の S&P500 の売買見込み（横ばいの場合、今後1か月。1週間では100億ドル超の買い）。Goldman はシステマティック・マクロ全体（世界）で1か月に約950億ドルの買いとも見込む"
+    publisher: "Goldman Sachs"
+    via: "TheStreet Pro「The Week Ahead – The Bounce and the Chop Came on Schedule. Now the Fed, Broadcom and CPI Get Their Say」2026-12-06"
+    as_of: 2026-12-04
+    url: "https://pro.thestreet.com/market-commentary/the-week-ahead-the-bounce-and-the-chop-came-on-schedule-now-the-fed-broadcom-and-cpi-get-their-say"
   cta_percentile:
-    sp500: 48
-    nasdaq100: 14
-    publisher: "Deutsche Bank"
-    via: "TheStreet Pro「The Week Ahead – Have We Seen the Q4 Bottom?」2026-11-15"
-    as_of: 2026-11-13
+    sp500: 10
+    nasdaq100: 6
+    publisher: "Citadel Securities（S&P500。過去1年の百分位、−2.9標準偏差、12/1 時点）、Deutsche Bank（ナスダック100）"
+    via: "TheStreet Pro「The Week Ahead – The Bounce and the Chop Came on Schedule. Now the Fed, Broadcom and CPI Get Their Say」2026-12-06"
+    as_of: 2026-12-04
   buyback_open_window_pct:
-    value: 82
-    publisher: "Citadel Securities（S&P500 の時価総額比。11/23 に約91%、12月中旬に約97%の見込み）"
-    via: "TheStreet Pro「The Week Ahead – Have We Seen the Q4 Bottom?」2026-11-15"
-    as_of: 2026-11-16
-    url: "https://pro.thestreet.com/market-commentary/the-week-ahead-have-we-seen-the-q4-bottom"
+    value: 93
+    publisher: "Citadel Securities（S&P500 の時価総額比。12/14 に約97%で最大の見込み）"
+    via: "TheStreet Pro「The Week Ahead – The Bounce and the Chop Came on Schedule. Now the Fed, Broadcom and CPI Get Their Say」2026-12-06"
+    as_of: 2026-12-01
+    url: "https://pro.thestreet.com/market-commentary/the-week-ahead-the-bounce-and-the-chop-came-on-schedule-now-the-fed-broadcom-and-cpi-get-their-say"
   retail:
-    note: "個人は前週に株式ETFを1日約200億ドル買い、11/9 は約300億ドル。NVDA を 11/5〜11 に純16億ドル買い（JPM）。QQQ の空売り残は発行済みの約11%（2023年以来の高さ、JPM）"
-    publisher: "JPMorgan、Vanda"
-    via: "TheStreet Pro「The Week Ahead – Have We Seen the Q4 Bottom?」2026-11-15"
-    as_of: 2026-11-12
+    note: "Citadel の個人顧客は11月の20営業日のうち17日で米国株を買い越し（203億ドル）。新規のプット買いの代金は1日平均6.15億ドルで、2020年以降の月で最大"
+    publisher: "Citadel Securities"
+    via: "TheStreet Pro「The Week Ahead – The Bounce and the Chop Came on Schedule. Now the Fed, Broadcom and CPI Get Their Say」2026-12-06"
+    as_of: 2026-11-30
   leveraged_etf:
-    note: "急落後にレバレッジETFの新規設定が100%点（Nomura）、水曜の引けまでに約265億ドルの買い（うち半導体149億）。残高1,515億ドル（前1,420億）、相場1%の動きで約76億ドルの売買が出る計算（McElligott）"
-    publisher: "Nomura、McElligott"
-    via: "TheStreet Pro「The Week Ahead – Have We Seen the Q4 Bottom?」2026-11-15"
-    as_of: 2026-11-12
-sector_note: "Deutsche Bank：テックの持ち高は26%点（前週7%点）。Goldman：プライムブックの IT のロング／ショート比は1.5で2016年以降の最低、半導体は6月から S&P500 を30pt 超下回る"
-line_ja: "買い戻しの燃料：残り約8割（多い。11/13 週のデータで、今週の急落の前）。プロの買い持ちは過去5年で下から2%の位置（Goldman Sachs）。機械的な売買の見込みは今週 横ばいなら約280億ドルの買い・下げれば約220億ドルの売り（BofA）、自社株買いは11/23 に約9割が解禁"
+    note: "相場1%の動きで、S&P500 連動の分が約9.33億ドル、ナスダック100連動の分が約22億ドルの売買を引けにかけて出す計算（合計約31億ドル）。NVDA のレバレッジETFは金曜の下げで4.17億ドル減り約24億ドル"
+    publisher: "BofA"
+    via: "TheStreet Pro「The Week Ahead – The Bounce and the Chop Came on Schedule. Now the Fed, Broadcom and CPI Get Their Say」2026-12-06"
+    as_of: 2026-12-04
+sector_note: "Goldman：米国のネットの持ち高に占める TMT の割合は28.3%で過去1年の下から8%の位置（TMT は約3か月ぶりの大きな買い越し）。半導体ETFは過去1年で最悪級の資金流出の週。Deutsche Bank：大型グロース・テックの持ち高はわずかに多め（0.14標準偏差、38%点）"
+line_ja: "買い戻しの燃料：残り約8割（多い。12/4 週のデータで、12/10 の急落の前）。自分の判断で売買する投資家は下から32%、機械的に売買するファンドは18%の位置（Deutsche Bank）。プロ（ヘッジファンド）の買い持ちは百分位の期間が書かれておらず計算から外した。機械的な売買の見込みは今週 横ばいなら約80億ドルの買い・下げれば約120億ドルの売り（BofA）、自社株買いは12/1 に約93%が解禁（Citadel）"
 notes:
-  - "2026-11-22 の週次で更新（week_ending 11/13。prev は 11/6 週の約8割）"
-  - "位置の平均 17.3%（2・13・37 の平均）→ 残り 82.7% → 残り約8割。11/13 週の数字で、11/16〜20 の急落（S&P500 −8.6%）の後の持ち高は未取得"
-  - "hf_net は5年の百分位（1年では4%点）。cta_next_week は BofA の世界のシステマティック勢の見込みで、前回（Goldman の S&P500 先物）と出典・範囲が違う"
+  - "2026-12-11 の日次（基準日 12/10）で更新（week_ending 12/4。prev は 11/13 週の約8割。11/20・11/27 の週は取れていない）"
+  - "位置の平均 25.0%（32・18 の平均。hf_net は期間不明で外した）→ 残り 75.0% → 10%刻みの四捨五入で残り約8割"
+  - "hf_net の 26%点は、記事がグロスについてだけ「過去1年」と書いており、ネットの百分位の期間は書かれていない（08 の決まりで percentile を入れない）"
+  - "取得したのは記事の前半（約10万字）だけ。後半に別の数字がある可能性は未確認"
