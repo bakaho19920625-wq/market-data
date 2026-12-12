@@ -1,0 +1,314 @@
+{
+ "setups": [
+  {
+   "setup_id": "AAPL-flat_base-2026-11-20",
+   "ticker": "AAPL",
+   "pattern": "flat_base",
+   "registered": "2026-11-20",
+   "pivot": 360.83,
+   "stop": 338.86,
+   "risk_pct": 6.2,
+   "status": "registered",
+   "breakout_date": null,
+   "setup_type": "standard",
+   "base_count": 3,
+   "invalidation": 323.7,
+   "definition_version": "ST-1.5b / engine 1.4b"
+  },
+  {
+   "setup_id": "VRSN-pocket_pivot-2026-12-08",
+   "ticker": "VRSN",
+   "pattern": "pocket_pivot",
+   "kind": "continuation",
+   "registered": "2026-12-08",
+   "pivot": 326.47,
+   "stop": 324.84,
+   "risk_pct": 1.9,
+   "status": "breakout",
+   "breakout_date": "2026-12-08",
+   "breakout_close": 331.19,
+   "rvol50": 0.99,
+   "volume_confirmed": true,
+   "weak_breakout": false,
+   "with_breakout": false,
+   "observation": "same_day",
+   "setup_type": "pocket_pivot",
+   "base_count": null,
+   "definition_version": "ST-1.5b / engine 1.4b",
+   "note": "D＝シグナル当日。pivot＝当日安値（終値がこれを割ればピボット失敗）、基準リターンは当日終値から",
+   "stop_touched": true,
+   "stop_touched_day": 1,
+   "pivot_failed": true,
+   "pivot_failed_day": 2,
+   "d3": {
+    "close": 324.75,
+    "end_pivot_held": false,
+    "close_profitable": false,
+    "ret_pct": -1.94,
+    "stop_touched": true,
+    "pivot_failed": true
+   }
+  }
+ ],
+ "folded_counts": {},
+ "regime_history": [
+  {
+   "date": "2026-10-23",
+   "checklist_regime": "E",
+   "confirmed_regime": "E",
+   "hysteresis": "initial",
+   "provisional": false
+  },
+  {
+   "date": "2026-10-23",
+   "checklist_regime": "E",
+   "confirmed_regime": "E",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-10-26",
+   "checklist_regime": "E",
+   "confirmed_regime": "E",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-10-27",
+   "checklist_regime": "E",
+   "confirmed_regime": "E",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-10-28",
+   "checklist_regime": "B",
+   "confirmed_regime": "E",
+   "hysteresis": "provisional→B（2日連続の確認待ち）",
+   "provisional": false
+  },
+  {
+   "date": "2026-10-29",
+   "checklist_regime": "E",
+   "confirmed_regime": "E",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-10-30",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-02",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-03",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-04",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-05",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-06",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-09",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-10",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-11",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-12",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-13",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-16",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-17",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-18",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-19",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-20",
+   "checklist_regime": "D",
+   "confirmed_regime": "D",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-23",
+   "checklist_regime": "C",
+   "confirmed_regime": "D",
+   "hysteresis": "provisional→C（2日連続の確認待ち）",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-24",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-25",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-27",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-30",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-01",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-02",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-03",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-04",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-07",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-08",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-09",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-10",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-11",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  }
+ ],
+ "updated": "2026-12-11",
+ "definition_version": "ST-1.5b / engine 1.4b",
+ "day_events": {
+  "date": "2026-12-11",
+  "events": []
+ }
+}
