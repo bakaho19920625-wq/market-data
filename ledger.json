@@ -1,0 +1,564 @@
+{
+ "setups": [
+  {
+   "setup_id": "AAPL-flat_base-2026-11-20",
+   "ticker": "AAPL",
+   "pattern": "flat_base",
+   "registered": "2026-11-20",
+   "pivot": 360.83,
+   "stop": 338.86,
+   "risk_pct": 6.2,
+   "status": "failed",
+   "breakout_date": null,
+   "setup_type": "standard",
+   "base_count": 3,
+   "invalidation": 323.7,
+   "definition_version": "ST-1.5b / engine 1.4b"
+  },
+  {
+   "setup_id": "VRSN-pocket_pivot-2026-12-08",
+   "ticker": "VRSN",
+   "pattern": "pocket_pivot",
+   "kind": "continuation",
+   "registered": "2026-12-08",
+   "pivot": 326.47,
+   "stop": 324.84,
+   "risk_pct": 1.9,
+   "status": "breakout",
+   "breakout_date": "2026-12-08",
+   "breakout_close": 331.19,
+   "rvol50": 0.99,
+   "volume_confirmed": true,
+   "weak_breakout": false,
+   "with_breakout": false,
+   "observation": "same_day",
+   "setup_type": "pocket_pivot",
+   "base_count": null,
+   "definition_version": "ST-1.5b / engine 1.4b",
+   "note": "D＝シグナル当日。pivot＝当日安値（終値がこれを割ればピボット失敗）、基準リターンは当日終値から",
+   "stop_touched": true,
+   "stop_touched_day": 1,
+   "pivot_failed": true,
+   "pivot_failed_day": 2,
+   "d3": {
+    "close": 324.75,
+    "end_pivot_held": false,
+    "close_profitable": false,
+    "ret_pct": -1.94,
+    "stop_touched": true,
+    "pivot_failed": true
+   },
+   "d5": {
+    "close": 324.29,
+    "end_pivot_held": false,
+    "close_profitable": false,
+    "ret_pct": -2.08,
+    "stop_touched": true,
+    "pivot_failed": true
+   }
+  },
+  {
+   "setup_id": "ANET-pocket_pivot-2026-12-15",
+   "ticker": "ANET",
+   "pattern": "pocket_pivot",
+   "kind": "ma50",
+   "registered": "2026-12-15",
+   "pivot": 187.54,
+   "stop": 186.6,
+   "risk_pct": 2.0,
+   "status": "breakout",
+   "breakout_date": "2026-12-15",
+   "breakout_close": 190.48,
+   "rvol50": 1.12,
+   "volume_confirmed": true,
+   "weak_breakout": false,
+   "with_breakout": false,
+   "observation": "same_day",
+   "setup_type": "pocket_pivot",
+   "base_count": null,
+   "definition_version": "ST-1.5b / engine 1.4b",
+   "note": "D＝シグナル当日。pivot＝当日安値（終値がこれを割ればピボット失敗）、基準リターンは当日終値から",
+   "d3": {
+    "close": 226.2,
+    "end_pivot_held": true,
+    "close_profitable": true,
+    "ret_pct": 18.75,
+    "stop_touched": false,
+    "pivot_failed": false
+   }
+  },
+  {
+   "setup_id": "MPWR-pocket_pivot-2026-12-16",
+   "ticker": "MPWR",
+   "pattern": "pocket_pivot",
+   "kind": "in_base",
+   "registered": "2026-12-16",
+   "pivot": 1323.62,
+   "stop": 1317.01,
+   "risk_pct": 4.7,
+   "status": "breakout",
+   "breakout_date": "2026-12-16",
+   "breakout_close": 1382.66,
+   "rvol50": 1.09,
+   "volume_confirmed": true,
+   "weak_breakout": false,
+   "with_breakout": false,
+   "observation": "same_day",
+   "setup_type": "pocket_pivot",
+   "base_count": null,
+   "definition_version": "ST-1.5b / engine 1.4b",
+   "note": "D＝シグナル当日。pivot＝当日安値（終値がこれを割ればピボット失敗）、基準リターンは当日終値から"
+  },
+  {
+   "setup_id": "AMZN-pocket_pivot-2026-12-18",
+   "ticker": "AMZN",
+   "pattern": "pocket_pivot",
+   "kind": "ma50",
+   "registered": "2026-12-18",
+   "pivot": 258.89,
+   "stop": 257.6,
+   "risk_pct": 2.6,
+   "status": "breakout",
+   "breakout_date": "2026-12-18",
+   "breakout_close": 264.38,
+   "rvol50": 2.0,
+   "volume_confirmed": true,
+   "weak_breakout": false,
+   "with_breakout": false,
+   "observation": "same_day",
+   "setup_type": "pocket_pivot",
+   "base_count": null,
+   "definition_version": "ST-1.5b / engine 1.4b",
+   "note": "D＝シグナル当日。pivot＝当日安値（終値がこれを割ればピボット失敗）、基準リターンは当日終値から"
+  },
+  {
+   "setup_id": "GEN-pocket_pivot-2026-12-18",
+   "ticker": "GEN",
+   "pattern": "pocket_pivot",
+   "kind": "in_base",
+   "registered": "2026-12-18",
+   "pivot": 31.17,
+   "stop": 31.01,
+   "risk_pct": 3.1,
+   "status": "breakout",
+   "breakout_date": "2026-12-18",
+   "breakout_close": 32.0,
+   "rvol50": 2.54,
+   "volume_confirmed": true,
+   "weak_breakout": false,
+   "with_breakout": false,
+   "observation": "same_day",
+   "setup_type": "pocket_pivot",
+   "base_count": 1,
+   "definition_version": "ST-1.5b / engine 1.4b",
+   "note": "D＝シグナル当日。pivot＝当日安値（終値がこれを割ればピボット失敗）、基準リターンは当日終値から"
+  },
+  {
+   "setup_id": "VRSN-pocket_pivot-2026-12-18",
+   "ticker": "VRSN",
+   "pattern": "pocket_pivot",
+   "kind": "continuation",
+   "registered": "2026-12-18",
+   "pivot": 325.5,
+   "stop": 323.87,
+   "risk_pct": 2.1,
+   "status": "breakout",
+   "breakout_date": "2026-12-18",
+   "breakout_close": 330.67,
+   "rvol50": 2.39,
+   "volume_confirmed": true,
+   "weak_breakout": false,
+   "with_breakout": false,
+   "observation": "same_day",
+   "setup_type": "pocket_pivot",
+   "base_count": null,
+   "definition_version": "ST-1.5b / engine 1.4b",
+   "note": "D＝シグナル当日。pivot＝当日安値（終値がこれを割ればピボット失敗）、基準リターンは当日終値から"
+  }
+ ],
+ "folded_counts": {},
+ "regime_history": [
+  {
+   "date": "2026-10-23",
+   "checklist_regime": "E",
+   "confirmed_regime": "E",
+   "hysteresis": "initial",
+   "provisional": false
+  },
+  {
+   "date": "2026-10-23",
+   "checklist_regime": "E",
+   "confirmed_regime": "E",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-10-26",
+   "checklist_regime": "E",
+   "confirmed_regime": "E",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-10-27",
+   "checklist_regime": "E",
+   "confirmed_regime": "E",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-10-28",
+   "checklist_regime": "B",
+   "confirmed_regime": "E",
+   "hysteresis": "provisional→B（2日連続の確認待ち）",
+   "provisional": false
+  },
+  {
+   "date": "2026-10-29",
+   "checklist_regime": "E",
+   "confirmed_regime": "E",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-10-30",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-02",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-03",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-04",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-05",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-06",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-09",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-10",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-11",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-12",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-13",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-16",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-17",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-18",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-19",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-20",
+   "checklist_regime": "D",
+   "confirmed_regime": "D",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-23",
+   "checklist_regime": "C",
+   "confirmed_regime": "D",
+   "hysteresis": "provisional→C（2日連続の確認待ち）",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-24",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-25",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-27",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-11-30",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-01",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-02",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-03",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-04",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-07",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-08",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-09",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-10",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-11",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-14",
+   "checklist_regime": "D",
+   "confirmed_regime": "D",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-15",
+   "checklist_regime": "D",
+   "confirmed_regime": "D",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-16",
+   "checklist_regime": "D",
+   "confirmed_regime": "D",
+   "hysteresis": "confirmed",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-17",
+   "checklist_regime": "C",
+   "confirmed_regime": "D",
+   "hysteresis": "provisional→C（2日連続の確認待ち）",
+   "provisional": false
+  },
+  {
+   "date": "2026-12-18",
+   "checklist_regime": "C",
+   "confirmed_regime": "C",
+   "hysteresis": "confirmed",
+   "provisional": false
+  }
+ ],
+ "updated": "2026-12-18",
+ "definition_version": "ST-1.5b / engine 1.4b",
+ "day_events": {
+  "date": "2026-12-18",
+  "events": [
+   {
+    "type": "next_candidate_new",
+    "ticker": "FTNT",
+    "tier": "C",
+    "bench": "IGV",
+    "held_class": "崩れた",
+    "rebound_class": "先行"
+   },
+   {
+    "type": "next_candidate_new",
+    "ticker": "PLTR",
+    "tier": "C",
+    "bench": "IGV",
+    "held_class": "崩れた",
+    "rebound_class": "先行"
+   },
+   {
+    "type": "next_candidate_new",
+    "ticker": "ZS",
+    "tier": "C",
+    "bench": "IGV",
+    "held_class": "崩れた",
+    "rebound_class": "先行"
+   },
+   {
+    "type": "pocket_pivot",
+    "ticker": "AMZN",
+    "kind": "ma50",
+    "kind_ja": "50日線での反発",
+    "support_ma": "50",
+    "close": 264.38,
+    "stop": 257.6,
+    "risk_pct": 2.6,
+    "vol_vs_max_down": 1.8,
+    "rvol50": 2.0,
+    "with_breakout": false,
+    "gap_up": false,
+    "base_count": null,
+    "repeat_within_5d": false
+   },
+   {
+    "type": "pocket_pivot",
+    "ticker": "AMZN",
+    "kind": "ma50",
+    "kind_ja": "50日線での反発",
+    "support_ma": "50",
+    "close": 264.38,
+    "stop": 257.6,
+    "risk_pct": 2.6,
+    "vol_vs_max_down": 1.81,
+    "rvol50": 2.0,
+    "with_breakout": false,
+    "gap_up": false,
+    "base_count": null,
+    "repeat_within_5d": false
+   },
+   {
+    "type": "pocket_pivot",
+    "ticker": "GEN",
+    "kind": "in_base",
+    "kind_ja": "ベースの中",
+    "support_ma": "10",
+    "close": 32.0,
+    "stop": 31.01,
+    "risk_pct": 3.1,
+    "vol_vs_max_down": 2.82,
+    "rvol50": 2.54,
+    "with_breakout": false,
+    "gap_up": false,
+    "base_count": 1,
+    "repeat_within_5d": false
+   },
+   {
+    "type": "pocket_pivot",
+    "ticker": "VRSN",
+    "kind": "continuation",
+    "kind_ja": "ブレイク後の10日線沿い",
+    "support_ma": "10",
+    "close": 330.67,
+    "stop": 323.87,
+    "risk_pct": 2.1,
+    "vol_vs_max_down": 2.49,
+    "rvol50": 2.39,
+    "with_breakout": false,
+    "gap_up": false,
+    "base_count": null,
+    "repeat_within_5d": false
+   }
+  ]
+ }
+}
