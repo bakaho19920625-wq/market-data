@@ -2,7 +2,7 @@
 # 定期実行（日次・週次）が、発表を確かめられたときに足す・直す。レポートはこのファイルを読んで、銘柄に印を付ける。項目名は変えない。
 # 噂・観測・交渉中の報道は書かない。条件の数字は出典にあるものだけを書く。
 schema: CA-1.0
-updated_jst: "2026-12-13 09:40 JST"
+updated_jst: "2026-12-20 09:30 JST"
 items:
   - id: CRWD-ZS-20261123
     status: pending
@@ -23,7 +23,7 @@ items:
       acquirer: "CRWD は ZS を株式交換で買収する予定"
     added_by: "手動（追補10 の導入時）"
     added_jst: "2026-12-04"
-    checked_jst: "2026-12-13"
+    checked_jst: "2026-12-20"
   - id: MRVL-LITE-20261102
     status: pending
     announced: 2026-11-02
@@ -32,15 +32,16 @@ items:
     consideration: stock
     ratio: 4.5
     terms: "LITE 1株につき MRVL 4.500株（固定比率）。発表時の企業価値は約1,150億ドル"
-    expected_close: "2028年前半の見込み"
+    expected_close: "発表時の見込みは2028年前半。2026-12-01 の Marvell の SEC 提出書類では、CEO が2027年末までの完了を目標とし楽観を強めていると説明。株主の承認と当局の審査が残っている"
     data_status: verified
     sources:
       - {publisher: "Marvell・Lumentum（共同の発表。HPCwire 掲載）", url: "https://hpcwire.com/off-the-wire/marvell-to-acquire-lumentum-in-all-stock-transaction", date: 2026-11-02}
       - {publisher: "Light Reading（発表文の掲載）", url: "https://lightreading.com/ai-machine-learning/marvell-strikes-115b-deal-for-lumentum", date: 2026-11-02}
       - {publisher: "Bloomberg", url: "https://news.bgov.com/mergers-and-acquisitions/marvell-reaches-115-billion-deal-for-lumentum-holdings", date: 2026-11-02}
+      - {publisher: "Marvell（決算の発表。SEC 8-K／425）", url: "https://www.sec.gov/Archives/edgar/data/0001633978/000110465926133342/tm2630233d4_425.htm", date: 2026-12-01}
     note_ja:
-      target: "LITE は Marvell に買収される側（株式交換、1株＝MRVL 4.500株）。値動きは MRVL の株価に連動する（完了は2028年前半の見込みで、株価は交換比率より1〜2割低い）"
+      target: "LITE は Marvell に買収される側（株式交換、1株＝MRVL 4.500株）。値動きは MRVL の株価に連動する（完了は会社の目標で2027年末まで、発表時の見込みは2028年前半）"
       acquirer: "MRVL は LITE を株式交換で買収する予定"
     added_by: "手動（追補10 の導入時）"
     added_jst: "2026-12-04"
-    checked_jst: "2026-12-13"
+    checked_jst: "2026-12-20"
