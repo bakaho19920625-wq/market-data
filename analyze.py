@@ -1409,9 +1409,10 @@ def hedge_rules(P, chk, regime, idx_state, i):
 SPYM = {"breadth_min": 50.0, "vix_max": 25.0, "buy_min": 60, "sell_max": 20, "confirm_days": 3, "hist_days": 300}
 
 
-def spy_model(P, sectors, i):
+def spy_model(P, sectors, i, hyg_adj=None):
     """5項目（各0/1、合計×20＝配分%）：(1) SPY終値>200SMA、(2) 200SMAが21日前より上、(3) S&P500構成銘柄の200SMA上比率>=50%、
     (4) 52週新高値−新安値の5日平均>0、(5) VIX<25 かつ HYG>50SMA。
+    HYG は毎月の分配金の分だけ価格が下がるので、hyg_adj（配当込みの終値 adj_close）で比べる（SM-1.1、2026-12-22。検証は06追補）。無い日は配当を含まない終値で比べ、basis に残す。
     シグナル：60%以上が3日続けば buy、20%以下が3日続けば sell（ヒステリシス。過去1年の試算で往復を減らすため）。配分%は合計点そのもの。"""
     C = P.C
     if "SPY" not in C.columns:
@@ -1433,8 +1434,14 @@ def spy_model(P, sectors, i):
     nhnl = (nh - nl).where(h252.notna().sum(axis=1) >= 0.8 * len(mem)).rolling(5).mean()
     c4 = nhnl > 0
     vix = C["^VIX"].loc[idx] if "^VIX" in C.columns else pd.Series(np.nan, index=idx)
-    hyg = C["HYG"].loc[idx] if "HYG" in C.columns else pd.Series(np.nan, index=idx)
-    hyg50 = P.s50["HYG"].loc[idx] if "HYG" in C.columns else pd.Series(np.nan, index=idx)
+    hyg_px = C["HYG"].loc[idx] if "HYG" in C.columns else pd.Series(np.nan, index=idx)
+    hyg_px50 = P.s50["HYG"].loc[idx] if "HYG" in C.columns else pd.Series(np.nan, index=idx)
+    total = hyg_adj is not None and hyg_adj.reindex(C.index).loc[idx].notna().sum() >= C["HYG"].loc[idx].notna().sum() if "HYG" in C.columns else False
+    if total:
+        full = hyg_adj.reindex(C.index)
+        hyg, hyg50 = full.loc[idx], full.rolling(50).mean().loc[idx]
+    else:
+        hyg, hyg50 = hyg_px, hyg_px50
     c5 = (vix < SPYM["vix_max"]) & (hyg > hyg50)
     comps = pd.DataFrame({"spy_above_200": c1, "sma200_rising": c2, "breadth_200_ok": c3, "nhnl_positive": c4, "vix_credit_ok": c5})
     ok = pd.concat([s200, pct200, nhnl, vix, hyg50], axis=1).notna().all(axis=1)
@@ -1459,10 +1466,11 @@ def spy_model(P, sectors, i):
     cur = {k: bool(comps.loc[last, k]) for k in comps.columns}
     prev_score = int(score.iloc[-2]) if len(score) >= 2 else None
     s20 = int(score.iloc[-21]) if len(score) >= 21 else None
-    return {"definition_version": "SM-1.0", "status": "ok", "as_of": str(last.date()), "composite": int(score.iloc[-1]), "composite_1d_ago": prev_score,
+    return {"definition_version": "SM-1.1", "status": "ok", "as_of": str(last.date()), "composite": int(score.iloc[-1]), "composite_1d_ago": prev_score,
             "composite_4w_ago": s20, "allocation_pct": int(score.iloc[-1]), "components": cur,
             "inputs": {"pct_above_200sma": fnum(pct200.loc[last]), "nhnl_5d": fnum(nhnl.loc[last]), "vix": fnum(vix.loc[last]),
-                       "hyg_vs_50sma_pct": fnum(100 * (hyg.loc[last] / hyg50.loc[last] - 1))},
+                       "hyg_vs_50sma_pct": fnum(100 * (hyg.loc[last] / hyg50.loc[last] - 1), 2), "hyg_basis": "配当込み" if total else "配当を含まない",
+                       "hyg_price_vs_50sma_pct": fnum(100 * (hyg_px.loc[last] / hyg_px50.loc[last] - 1), 2)},
             "signal": sig, "signal_since": changes[-1]["date"], "signal_changes_recent": changes[-8:],
             "history_days": int(len(score)), "history_from": str(comps.index[0].date()),
             "note": "F10（P）。本人の長期SPYモデルの代替として独自に定義。観察専用で、Tapeレジーム・L/H・買い判定には使わない。"}
@@ -3220,7 +3228,8 @@ def main():
     lead_rot, lead_events = leadership_rotation(P, uni_stocks, groups, sector_of, leaders_now, leaders_4w, l_y, l_y4, rank_now, rs_now, rs_4w, i)
     hedge = hedge_rules(P, chk_today, eff_regime, idx_state, i)
     hedge_y = hedge_rules(P, chk_y, prev_conf or chk_y["regime"], idx_y, i - 1)
-    spym = spy_model(P, sectors, i)
+    hyg_adj = px[px["ticker"] == "HYG"].drop_duplicates("date").set_index("date")["adj_close"].astype(float).sort_index() if "adj_close" in px.columns else None
+    spym = spy_model(P, sectors, i, hyg_adj)
     qw = qqq_washout(bw, P, i, (manifest.get("breadth") or {}).get("ndx100"))   # 追補09 F11（観察専用）
 
     # --- セットアップ（テック・半導体のみ） ---
