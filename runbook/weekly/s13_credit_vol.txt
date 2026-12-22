@@ -2,6 +2,7 @@
 # runbook/weekly_write.txt の「ひな形」の表から、この項目を書く直前に読む。
 
 - 見出し：`## 13. クレジット・VIX・オプション`
+- HY OAS の警戒の目安（3.8%）は signals.credit_watch（above・since・days_above）で確かめる。目安の上にあるだけではゲートにせず、D4 の「値動きの悪化と同時」に当たるかを書く。
 - 13節（クレジット・VIX・オプション）：VIX3M、VIX÷VIX3M（状態と続いている日数）、VIX9D、VVIX、SKEW を signals.vol_term から転記する
   （missing と書くのは vol_term.missing にある指数だけ。vol_term が無い古いデータなら従来どおり missing）。
   解釈に「逆転は○/○に最大、いまは○○」を1行。

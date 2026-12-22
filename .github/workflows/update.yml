@@ -67,6 +67,8 @@ jobs:
             git show data-prev:manifest.json > out/prev/manifest.json || echo "no previous manifest"
             git show data-prev:screen.csv > out/prev/screen.csv || echo "no previous screen"
             git show data-prev:history_signals.csv > out/prev/history_signals.csv || echo "no previous history"
+            # 金利・信用（FRED）は、取れなかった回に前回の値を残すため、out/ に直接戻す
+            git show data-prev:macro_daily.csv > out/macro_daily.csv 2>/dev/null || rm -f out/macro_daily.csv
           else
             echo "no data branch yet"
           fi
@@ -110,6 +112,12 @@ jobs:
           print(f"previous as_of={old} new as_of={new}")
           sys.exit(1 if old and new < old else 0)
           PY
+
+      - name: Fetch macro (FRED)
+        # 金利・信用の水準（2026-12-22）。以前は semis-data が作ったファイルを読んでいたため、米国株の日次（7:07）はいつも前の回の値だった。
+        # 失敗しても判定は止めない（前回の値のまま進み、macro_manifest.json に残る）
+        continue-on-error: true
+        run: python fetch_macro.py --out out
 
       - name: Analyze
         run: python analyze.py --out out --prev-ledger out/prev/ledger.json --prev-screen out/prev/screen.csv --prev-history out/prev/history_signals.csv --history-seed history_seed.csv

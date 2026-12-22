@@ -1,4 +1,4 @@
-# 週次レポート 実行手順書（流れ） weekly_runbook v2.10
+# 週次レポート 実行手順書（流れ） weekly_runbook v2.11
 # マスター仕様 v4.2 の D7「週次」の実装。週次の自動実行（定期実行）は、この手順書を上から順に進める。ユーザーがチャットで「レポートして」「Fullで」と頼んだときも同じ。
 # レポートの書き方は runbook/weekly_write.txt と runbook/weekly/（項目ごと）。欠けた週の補完は runbook/weekly_backfill.txt。読む用の保管ページへの保存は runbook/archive_page.txt。変更の履歴は runbook/CHANGELOG.txt。
 # どのファイルも、第1節でクローンした /home/claude/market-data/<パス> にある。クローンできないときは https://raw.githubusercontent.com/bakaho19920625-wq/market-data/main/<パス>、それも届かなければ保管ページ（Artifact「米国株指標チェック」）の予備コピー spec/<パス>。
@@ -30,6 +30,8 @@
     `gh workflow run update.yml --ref main -R bakaho19920625-wq/market-data` を1回試す（エラーなら起動できなかったものとして先へ進む）。
   - 完了は git で確かめる：30秒おきに `git -C /home/claude/market-data fetch -q origin data && git -C /home/claude/market-data show FETCH_HEAD:manifest.json` の prices.as_of を見て、
     直近の取引日になるまで最大12分待ってから取り直す（raw.githubusercontent.com は数分古い値を返すことがあるので待ち合わせには使わない）。
+  - 基準日が新しくても、/home/claude/mkt/macro_manifest.json の status が ok でない（FRED を取れなかった）ときは、同じ push を1回だけ行い、macro_manifest.json の generated_utc が新しくなるまで最大12分待って取り直す。
+    それでも ok にならなければそのまま進み、第4節で書き手に「金利・信用は FRED を取れず、○/○ の値」と伝える。
   - それでも古ければ、基準日を明記してレポートを作り、冒頭で「GitHubのデータが最新ではありません」と警告する。
 - リポジトリの活動：manifest.repo_last_commit_main から45日以上経過していれば、冒頭で「GitHubのリポジトリを更新してください
   （tickers.txt に1行コメントを足して保存）」と警告する。
@@ -40,7 +42,7 @@
 - 保管ページ（Artifact「米国株指標チェック」 https://claude.ai/artifact/6NLifaXuDCqCTrWSoCojyq）のデータベースから、ArtifactData の get で state/latest_weekly、state/latest_daily、state/scenarios を読む（collection: "state"）。
   out_dir: "/home/claude/state" を付けて、ファイルに保存する（書き手が読む）。state/latest_weekly と state/scenarios の version を控える（第7節の保存で使う）。
 - reports を query で新しい順に読み（order_by created_jst desc、limit 10。out_dir: "/home/claude/state"）、書き手が今週の日次レポートの判断変化を把握できるようにする。
-- 同じ基準日（直近の金曜）の週次がすでにある（state/latest_weekly の as_of_market_et が一致、または reports/weekly/YYYYMMDD-WEEKLY.md がある）なら、
+- 同じ基準日（その週の最後の取引日。通常は金曜、金曜が休場の週は木曜）の週次がすでにある（state/latest_weekly の as_of_market_et が一致、または reports/weekly/YYYYMMDD-WEEKLY.md がある）なら、
   何も送らず終了する（再試行の回が、前の回が成功した日に二重に作らないため。再試行の時刻が増えても同じ規則）。
   この回は SendUserMessage を使わない（通知を出さない）。
   runbook/archive_page.txt の手順 1〜3（種類 us_weekly）だけを行い（ページに入っていない週次があれば入れる）、

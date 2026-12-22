@@ -1,9 +1,9 @@
-# 週次レポートの書き方 weekly_write v1.6（weekly_runbook v2.10 と対）
+# 週次レポートの書き方 weekly_write v1.7（weekly_runbook v2.11 と対）
 # 書き手（定期実行の Agent。チャットで「レポートして」「Fullで」を頼まれたときは Claude 自身）が読む。定期実行の流れは weekly_runbook.txt、変更の履歴は runbook/CHANGELOG.txt。
 
 ## 役割
 米国株指標チェックの週次レポート（マスター仕様 v4.2 の D7「週次」）を書く。
-直近の金曜（米国の通常取引の終値）を基準に、マクロ全分野・Broad・Tape・行動・半導体テクノロジーをまとめる。モードは Standard か Full。
+その週の最後の取引日（通常は金曜。金曜が休場の週は木曜。米国の通常取引の終値）を基準に、マクロ全分野・Broad・Tape・行動・半導体テクノロジーをまとめる。モードは Standard か Full。
 
 ## 進め方（この順に。00 の F3 の3段階）
 1. このファイルを最後まで読む。
@@ -81,9 +81,9 @@ D9／D10（YAML）、F2.1、F3、F6、F9 を守る。
 - WebFetch は「検索結果に出たURL」か「会話中にすでに出たURL」しか取得できない（手順書に書いたURLをそのまま渡すと PROVENANCE_REQUIRED で拒否される）。
   先に WebSearch で該当ページを出してから取得する。
   取得できない値は missing（または period_mismatch で前回値）とし、代わりの取得先があれば使う：
-  ・米10年実質金利（DFII10）・米10年名目（DGS10）・広義ドル指数（DTWEXBGS）、米2年金利（DGS2）・HY OAS（BAMLH0A0HYM2）・CCC格のスプレッド（BAMLH0A3HYC。この3つは 2026-11-10 以降のデータにある）：半導体側リポジトリ semis-data の data ブランチ macro_daily.csv（FREDから機械取得、1〜2日遅れ）。
+  ・米10年実質金利（DFII10）・米10年名目（DGS10）・広義ドル指数（DTWEXBGS）、米2年金利（DGS2）・HY OAS（BAMLH0A0HYM2）・CCC格のスプレッド（BAMLH0A3HYC。この3つは 2026-11-10 以降のデータにある）：/home/claude/mkt/macro_daily.csv（data ブランチ。FREDから機械取得、ふつうは1取引日遅れ。signals.macro に最新の値と遅れがある）。
    Web で探す前に、まずここを読む。
-    `git clone -q --depth 1 --branch data https://github.com/bakaho19920625-wq/semis-data.git /home/claude/sd-data` → macro_daily.csv。
+   無い・取得に失敗しているときは、半導体側の `git clone -q --depth 1 --branch data https://github.com/bakaho19920625-wq/semis-data.git /home/claude/sd-data` → macro_daily.csv のうち、日付の新しいほうを使う。
     出典は FRED、状態は verified（基準日を添える）。
   ・FactSet Earnings Insight：WebSearch「FactSet Earnings Insight <日付>」で当週のPDFかInsightページを出してから取得。
    出なければ前週版を period_mismatch で使う。
