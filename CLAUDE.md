@@ -4,7 +4,7 @@
 <!-- このファイルは、Claudeのプロジェクト「米国株指標チェック」の指示です。リポジトリをプロジェクトにつなぐと自動で読み込まれます。 -->
 
 ## 0. このリポジトリについて（作業の前提）
-- main ブランチ：データ取得・解析のプログラム（fetch_data.py、analyze.py、tickers.txt、.github/workflows/update.yml、tools/archive_doc.py＝読む用の保管ページに入れる文書を reports/ から作る、tools/check_report.py＝書き上がったレポートを保存の前に点検する、tools/state_docs.py＝保管ページ「米国株指標チェック」に入れる文書を作る、tools/pullback_backtest.py＝押し目待ちの検証を数え直す、tools/stage_breakout_backtest.py＝底固めからの上抜けの検証を数え直す、tools/setups_backtest.py・tools/setups_backtest_report.py＝買いの形を翌営業日の始値で買った場合の検証を数え直す）と、仕様ファイル（00〜12、daily_runbook.txt、weekly_runbook.txt、runbook/）、ナスダック100の一覧 ndx100_constituents.csv（追補09。入れ替えのたびに手で更新）、
+- main ブランチ：データ取得・解析のプログラム（fetch_data.py、fetch_macro.py＝金利・信用（FRED）、nyse_calendar.py＝休場日と配当落ち日の規則（この2つは semis-data にも同じファイル）、analyze.py、tickers.txt、.github/workflows/update.yml、tools/archive_doc.py＝読む用の保管ページに入れる文書を reports/ から作る、tools/check_report.py＝書き上がったレポートを保存の前に点検する、tools/state_docs.py＝保管ページ「米国株指標チェック」に入れる文書を作る、tools/pullback_backtest.py＝押し目待ちの検証を数え直す、tools/stage_breakout_backtest.py＝底固めからの上抜けの検証を数え直す、tools/setups_backtest.py・tools/setups_backtest_report.py＝買いの形を翌営業日の始値で買った場合の検証を数え直す）と、仕様ファイル（00〜12、daily_runbook.txt、weekly_runbook.txt、runbook/）、ナスダック100の一覧 ndx100_constituents.csv（追補09。入れ替えのたびに手で更新）、
   レポート本文の全履歴 reports/daily/・reports/weekly/（定期実行が手順書どおり保存する。保管ページの本文は直近180日だけ）、
   週次の状態のYAML reports/weekly/YYYYMMDD-WEEKLY.state.yaml（2026-12-04 から本文と別のファイル）、読む人向けの記号の一覧 reports/glossary.md（05 から抜き出したもの。05 を変えたら直す）、
   定期実行が更新する控え reports/flows/fuel_latest.yaml（追補08 買い戻しの燃料計）・reports/events/corporate_actions.yaml（追補10 会社イベントの控え）。
@@ -20,7 +20,7 @@
   ・別のAI（Gemini）による監査：runbook/audit.txt。日次は、点検のあと・配信の前に、絞った監査（点検項目は runbook/audit/daily_checklist.txt）とニュースの確認を毎日行う（道具がつながっているときだけ。監査で配信は止めない）。頼まれたときだけ行う「全文調査」も同じファイルの第2節。記録は reports/audit/。Gemini の指摘は、データと決まりで確かめてから直す。
   ・定期実行（スケジュールタスク）の本文：手順書を読む指示と実行環境の前提だけ。手順を変えるときは手順書を直し、定期実行の本文は変えない。
   ・保管ページ（Artifact）の spec/ は予備コピー。仕様・手順書を変えたら同じ内容に差し替える（F9）。
-- data ブランチ：GitHub Actionsが毎朝自動で作る最新データ（manifest.json、signals.json、screen.csv、setups.csv、ledger.json、history_signals.csv＝判定結果の日次履歴、prices_daily.csv.gz、prices_sp500.csv.gz、prices_ndx100_extra.csv.gz、sp500_constituents.csv、breadth.csv、events.csv）。
+- data ブランチ：GitHub Actionsが毎朝自動で作る最新データ（manifest.json、signals.json、screen.csv、setups.csv、ledger.json、history_signals.csv＝判定結果の日次履歴、prices_daily.csv.gz、prices_sp500.csv.gz、prices_ndx100_extra.csv.gz、sp500_constituents.csv、breadth.csv、events.csv、macro_daily.csv・macro_manifest.json＝金利・信用（FRED））。
   チャットでは `git fetch origin data && git show origin/data:signals.json` などで読むか、下の【データ取得先】のURLから取得する。
 - このリポジトリは公開（Public）。口座残高・保有数量・取得単価・売買明細などの個人情報は、ファイルに書かずチャット内でだけ扱う。
 - プログラムや仕様ファイルの変更・コミットは、ユーザーが明示的に頼んだときだけ行う（reports/ へのレポート保存と控えのファイル（reports/flows/fuel_latest.yaml、reports/events/corporate_actions.yaml）の更新、監査の下書きと記録（reports/audit/）、データ更新を起動するための refresh/request.txt の push だけは定期実行が手順書どおり行う）。data ブランチには書き込まない（Actionsが上書きする）。

@@ -15,11 +15,11 @@
   ・当日の動き（基準日と同じ日）：signals.market の ^GSPC・^IXIC・^VIX と、ETF の前日比で向きを書く。
    長期金利＝TLT（上がれば金利は低下）、信用＝HYG、ドル＝UUP、原油＝USO、金＝GLD。
    「原油（USO）−4.0%」のように ETF 名を添え、先物や指数そのものの値と混ぜない。
-  ・水準（1〜2営業日遅れでよい。必ず日付を添える）：semis-data の data ブランチ macro_daily.csv（FRED。`git clone -q --depth 1 --branch data https://github.com/bakaho19920625-wq/semis-data.git /home/claude/sd-data`）から、
-    2年金利（DGS2）、10年金利（DGS10）、10年実質金利（DFII10）、HY OAS（BAMLH0A0HYM2）、ドル指数（DTWEXBGS）の最新の行。
-    状態は verified（出典 FRED）。
-    DGS2 と BAMLH0A0HYM2 は 2026-11-10 以降のデータにある（無い日は「未取得」）。
-    ドル円（USDJPY=X）と10年金利の当日値（^TNX）は同じクローンの daily_signals.json の table にある。
+  ・水準（ふつうは1取引日遅れ。必ず日付を添える）：signals.macro.series（FRED。/home/claude/mkt/macro_daily.csv と同じ値）の
+    2年金利（DGS2）、10年金利（DGS10）、10年実質金利（DFII10）、HY OAS（BAMLH0A0HYM2）、ドル指数（DTWEXBGS）。
+    状態は verified（出典 FRED）。signals.macro.behind に名前がある系列（2取引日以上遅れ）は、値の日付に「遅れ」と添え、6節に1行書く。
+    signals.macro が missing・error の日だけ、semis-data の data ブランチ macro_daily.csv（`git clone -q --depth 1 --branch data https://github.com/bakaho19920625-wq/semis-data.git /home/claude/sd-data`）の最新の行を使う。
+    ドル円（USDJPY=X）と10年金利の当日値（^TNX）は、semis-data の data ブランチの daily_signals.json の table にある（毎日、上のコマンドでクローンして確かめる。macro_daily.csv を使うかどうかとは別）。
     使うのは、semis_manifest.json の us_as_of が今日の基準日と同じで、その行の last_date も基準日と同じときだけ。
     us_as_of が前の取引日のまま（7:07 の時点ではありうる）の日と、last_date が基準日より先の行（flags に ahead_of_us_close。為替は米国の引けの後も動くので、遅い時刻の取得では翌日の足になる）は使わない。
   ・Web検索の使い方と回数の上限は、runbook/daily_write.txt の「Web検索」（通常枠は合計2回まで。検索語に日付と年を入れる、記事の日付を確かめる、などの当て方も同じ場所）。
@@ -30,6 +30,14 @@
   ・表の6項目（VIX・長期金利・信用・ドル・原油・金）のうち水準が取れない項目は、直近の週次の値を「転記（週次○/○）」と明記して使うか、水準の列を「−」にする（動きの列は ETF の前日比で書ける）。
    推測で埋めない。
    日次ではマクロ値は補助情報で、Tapeの判定には使わない。
+- 信用の警戒の目安（signals.credit_watch。週次の「下向きの条件」の HY OAS 3.8% を日次でも照らす。2026-12-22）：
+  ・above が真の日：表の「信用」の行の水準に「警戒の目安 3.8% の上（○日目）」（days_above）と添え、5節の「当たっているゲート」に「信用（警戒の目安の上。ゲートに当たるかは週次で決める）」を足す。
+  ・crossed が up・down の日：1節の「key_events 外」に1行（「HY OAS が警戒の目安 3.8% を上抜けた（3.85%、12/14 の値）」）。
+  ・目安の下の日は、crossed が down の日の1節の1行のほかは何も書かない。目安の上にあることだけで「信用・流動性ゲートに当たった」とは書かない（D4 は、値動きの悪化などが同時に起きることが条件）。
+- 配当落ちの日（signals.ex_dividend。2026-12-22）：騰落率は配当を含まない終値なので、その日は配当の分だけ低く出る。
+  ・sector_etf_day が真の日（3・6・9・12月の第3金曜の次の取引日）：値動きの背景の行に、必ず「業種ETFと QQQ は配当落ち日で、配当の分（ふつう0.1〜1%）だけ低く出ている」と1回書く。業種ETFの上げ・下げの本数は書かない。
+  ・annual_december に UUP がある日は、ドルの向きを「年1回の分配落ち日のため UUP では判断しない」と書く。
+  ・ほかの日は何も書かない。
 - Broad点は週次で確定。
   日次は「据置（前回週次：○点・○○）」を基本とし、判定帯をまたぐ明確な変化がある場合だけ暫定値と理由を書く。
 - マクロ値は state に保存しない（表示のみ。保存は週次）。

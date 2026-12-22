@@ -1,4 +1,4 @@
-# 日次レポート 実行手順書（流れ） daily_runbook v2.15
+# 日次レポート 実行手順書（流れ） daily_runbook v2.16
 # マスター仕様 v4.2 の D7「Daily」の実装。日次の自動実行（定期実行）は、この手順書を上から順に進める。
 # 定期実行の本文には手順を書かず、この手順書を読む指示だけを置く。手順を変えるときはこのファイルを直す。
 # レポートの書き方は runbook/daily_write.txt と runbook/daily/（節ごと）。欠けた日の補完は runbook/daily_backfill.txt。読む用の保管ページへの保存は runbook/archive_page.txt。変更の履歴は runbook/CHANGELOG.txt（本文には履歴を書かない）。

@@ -67,6 +67,8 @@ jobs:
             git show data-prev:manifest.json > out/prev/manifest.json || echo "no previous manifest"
             git show data-prev:screen.csv > out/prev/screen.csv || echo "no previous screen"
             git show data-prev:history_signals.csv > out/prev/history_signals.csv || echo "no previous history"
+            # 金利・信用（FRED）は、取れなかった回に前回の値を残すため、out/ に直接戻す
+            git show data-prev:macro_daily.csv > out/macro_daily.csv 2>/dev/null || rm -f out/macro_daily.csv
           else
             echo "no data branch yet"
           fi
@@ -76,18 +78,10 @@ jobs:
         # Yahooが終値を空欄で返す時間帯（東部 20:30〜21:20 ごろ）に当たった場合の対策。休場日は6回待って前回の足のまま進む。
         run: |
           python - <<'PY'
-          import json, subprocess, sys, time
-          from datetime import datetime, timedelta
-          from zoneinfo import ZoneInfo
-          def expected_session():
-              now = datetime.now(ZoneInfo("America/New_York"))
-              d = now.date()
-              if now.hour * 60 + now.minute < 16 * 60 + 20:
-                  d -= timedelta(days=1)
-              while d.weekday() >= 5:
-                  d -= timedelta(days=1)
-              return d.isoformat()
-          want = expected_session()
+          import json, os, subprocess, sys, time
+          sys.path.insert(0, os.getcwd())
+          from nyse_calendar import expected_session   # 休場日を飛ばす（金曜が休場の週に、来ない足を50分待たない）
+          want = expected_session().isoformat()
           for attempt in range(1, 7):
               subprocess.run([sys.executable, "fetch_data.py", "--out", "out"], check=True)
               got = json.load(open("out/manifest.json"))["prices"]["as_of"]
@@ -110,6 +104,12 @@ jobs:
           print(f"previous as_of={old} new as_of={new}")
           sys.exit(1 if old and new < old else 0)
           PY
+
+      - name: Fetch macro (FRED)
+        # 金利・信用の水準（2026-12-22）。以前は semis-data が作ったファイルを読んでいたため、米国株の日次（7:07）はいつも前の回の値だった。
+        # 失敗しても判定は止めない（前回の値のまま進み、macro_manifest.json に残る）
+        continue-on-error: true
+        run: python fetch_macro.py --out out
 
       - name: Analyze
         run: python analyze.py --out out --prev-ledger out/prev/ledger.json --prev-screen out/prev/screen.csv --prev-history out/prev/history_signals.csv --history-seed history_seed.csv

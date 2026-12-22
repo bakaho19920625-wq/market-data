@@ -70,6 +70,9 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # tools/ から読み込まれたときも、同じ場所の nyse_calendar.py を使う
+from nyse_calendar import quarter_exdiv_days, week_done  # noqa: E402
+
 DEF_VERSION = "ST-1.5b / engine 1.4b"
 JST = timezone(timedelta(hours=9))
 INDEX_TICKERS = {"^GSPC", "^IXIC", "^VIX"}
@@ -599,7 +602,7 @@ def weekly_bars(P, t, i):
     W = pd.DataFrame({"c": g["c"].last(), "h": g["h"].max(), "l": g["l"].min(), "v": g["v"].sum(min_count=1)})
     dates = pd.Series(df.index, index=df.index).groupby(key)
     W["first"], W["last"] = dates.first().values, dates.last().values
-    partial = pd.Timestamp(W["last"].iloc[-1]).weekday() != 4   # 金曜で終わっていない最後の週は未完了
+    partial = not week_done(W["last"].iloc[-1])   # 最後の取引日（通常は金曜。金曜が休場なら木曜）で終わっていない最後の週は未完了
     return W, partial
 
 
@@ -1463,6 +1466,69 @@ def spy_model(P, sectors, i):
             "signal": sig, "signal_since": changes[-1]["date"], "signal_changes_recent": changes[-8:],
             "history_days": int(len(score)), "history_from": str(comps.index[0].date()),
             "note": "F10（P）。本人の長期SPYモデルの代替として独自に定義。観察専用で、Tapeレジーム・L/H・買い判定には使わない。"}
+
+
+# ----------------------------------------------------------------------------
+# 表示の補助（2026-12-22）：配当落ちの日と、金利・信用の水準。どちらも判定（Tape・L/H・買い）には使わない
+# ----------------------------------------------------------------------------
+def ex_dividend_info(px, P, i):
+    """騰落率（配当を含まない終値）が、配当の分だけ低く出る日を知らせる。
+    当日の朝は配当込みの株価（adj_close）にまだ反映されていないことがあるので、当日は規則（quarter_exdiv_days）で判定し、
+    金額が分かったもの（adj_close の段差）は直近5営業日の分を known に出す。"""
+    d = P.dates[i].date()
+    etf_day = spy_day = False
+    if d.month in (3, 6, 9, 12):
+        a, b = quarter_exdiv_days(d.year, d.month)
+        spy_day, etf_day = d == a, d == b
+    names = [t for t in SECTOR_ETFS + ["QQQ"] if t in P.C.columns]
+    known = {}
+    if "adj_close" in px.columns and i >= 5:
+        w = px[px["ticker"].isin(SECTOR_ETFS + ["SPY", "QQQ", "UUP", "HYG", "LQD", "TLT"])]
+        adj = wide(w, "adj_close").reindex(P.dates[: i + 1])
+        k = adj / P.C[adj.columns].iloc[: i + 1]
+        step = (k / k.shift(1) - 1) * 100
+        for t in adj.columns:
+            s = step[t].iloc[-5:]
+            s = s[s > 0.03]                                    # 丸めの誤差を除く
+            if len(s):
+                known[t] = {"date": str(s.index[-1].date()), "pct": round(float(s.sum()), 2),
+                            "chg_1w_total_pct": pct(adj[t].iloc[-1], adj[t].iloc[-6])}
+    week = sorted({str(x.date()) for x in P.dates[max(0, i - 4): i + 1] if x.month in (3, 6, 9, 12) and x.date() == quarter_exdiv_days(x.year, x.month)[1]})
+    return {"sector_etf_day": etf_day, "spy_day": spy_day, "tickers": names if etf_day else (["SPY"] if spy_day else []),
+            "annual_december": ["UUP", "SMH"] if etf_day and d.month == 12 else [], "sector_etf_day_in_week": week[-1] if week else None, "known": known,
+            "note": "騰落率は配当を含まない。配当落ちの日は、配当の分（業種ETFはふつう0.1〜1%、UUP は年1回で数%）だけ低く出る"}
+
+
+CREDIT = {"hy_line": 3.8}   # 週次の「下向きの条件」で使っている HY OAS の警戒の目安（%）。信用・流動性ゲート（D4）の材料の1つで、これだけではゲートにしない
+MACRO_DAILY = ["DGS2", "DGS10", "DFII10", "BAMLH0A0HYM2", "BAMLH0A3HYC"]   # 毎営業日に出る系列（DTWEXBGS は週1回まとめて出るので、遅れを数えない）
+
+
+def macro_info(out, P, i):
+    """fetch_macro.py が保存した macro_daily.csv から、各系列の最新の値・基準日・何取引日遅れかと、HY OAS が警戒の目安を超えているかを出す。"""
+    p = os.path.join(out, "macro_daily.csv")
+    if not os.path.exists(p):
+        return {"status": "missing", "series": {}, "behind": []}, {"status": "missing", "line": CREDIT["hy_line"]}
+    m = pd.read_csv(p)
+    m = m[m["date"] <= str(P.dates[i].date())]
+    series, behind = {}, []
+    for sid, g in m.sort_values("date").groupby("series"):
+        last = g.iloc[-1]
+        n = int((P.dates[: i + 1] > pd.Timestamp(last["date"])).sum())
+        series[sid] = {"date": str(last["date"]), "value": round(float(last["value"]), 4), "sessions_behind": n}
+        if sid in MACRO_DAILY and n >= 2:                      # ふつうは1取引日遅れ
+            behind.append(sid)
+    hy = m[m["series"] == "BAMLH0A0HYM2"].sort_values("date")
+    if hy.empty:
+        return {"status": "ok", "series": series, "behind": behind}, {"status": "missing", "line": CREDIT["hy_line"]}
+    above = hy["value"].astype(float) > CREDIT["hy_line"]
+    now = bool(above.iloc[-1])
+    run = int((above[::-1].cumprod()).sum()) if now else 0
+    fresh = series["BAMLH0A0HYM2"]["sessions_behind"] <= 1     # 新しい値が来ていない日に、同じ上抜け・下抜けをくり返し知らせない
+    prev = bool(above.iloc[-2]) if len(above) >= 2 and fresh else now
+    credit = {"status": "ok", "line": CREDIT["hy_line"], "hy_oas": round(float(hy["value"].iloc[-1]), 2), "date": str(hy["date"].iloc[-1]), "above": now,
+              "since": str(hy["date"].iloc[-run]) if run else None, "days_above": run, "crossed": None if now == prev else ("up" if now else "down"),
+              "note": "週次の下向きの条件（HY OAS 3.8%超）を日次でも照らすための表示。信用・流動性ゲートに当たるかは、ほかの条件と合わせて週次で決める"}
+    return {"status": "ok", "series": series, "behind": behind}, credit
 
 
 # ----------------------------------------------------------------------------
@@ -2734,7 +2800,7 @@ def sb_scan(df, spy_w):
     if nw < SB["min_weeks"]:
         return None
     wk = pd.Series(np.arange(nw), index=W.index).reindex(key).values
-    partial = df.index[-1].weekday() != 4                  # 金曜で終わっていない最後の週は未完了（weekly_bars と同じ）
+    partial = not week_done(df.index[-1])                  # 最後の取引日で終わっていない最後の週は未完了（weekly_bars と同じ）
     res = stage_machine(W, spy_w)
     h, l, c, v = (df[x].values.astype(float) for x in "hlcv")
     cw, hw = W["c"].values, W["h"].values
@@ -3290,10 +3356,10 @@ def main():
                 key_events.append({"type": "stage_breakout_failed", **base, "pct_vs_level": s["pct_vs_level"], "breakout_date": r["breakout_date"],
                                    "days_from_breakout": s["days_from_breakout"]})
     # v4.6b: ステージの変化（監視母集団と主要ETF）と業種の調子の変化。週の最後の取引日の足が入った日の実行だけで出す
-    # （通常は金曜。金曜が休場の週は、その週が完了する次の営業日に出す＝直近の完了週の最終日が前営業日で、それが金曜でないとき）
+    # （通常は金曜、金曜が休場の週は木曜。規則に無い臨時の休場で週が終わったときだけ、次の営業日に出す）
     wk_end = stages.get(BENCH, {}).get("week_end")
     prev_day = P.dates[i - 1] if i >= 1 else None
-    week_closed_now = wk_end == tstr or (prev_day is not None and str(prev_day.date()) == wk_end and prev_day.weekday() != 4)
+    week_closed_now = wk_end == tstr or (prev_day is not None and str(prev_day.date()) == wk_end and not week_done(prev_day))
     if week_closed_now:
         for t in list(uni_stocks) + [x for x in ["SPY", "QQQ", "IWM", "RSP", "DIA"] + TECH_ETFS if x in stages]:
             st = stages[t]
@@ -3379,6 +3445,11 @@ def main():
             "core": [r for r in rows_rs if r["ticker"] in core],
             "rows": sorted(rows_rs, key=lambda r: (not r["rs_new_high"], -(r["rs_pct_from_52w_high"] if r["rs_pct_from_52w_high"] is not None else -999))),
         }
+
+    try:                                                       # 金利・信用の表が読めなくても、判定は止めない
+        macro_now, credit_now = macro_info(a.out, P, i)
+    except Exception as e:  # noqa: BLE001
+        macro_now, credit_now = {"status": "error", "error": str(e)[:200], "series": {}, "behind": []}, {"status": "error", "line": CREDIT["hy_line"]}
 
     # --- 市場テーブル ---
     def row(t):
@@ -3504,6 +3575,8 @@ def main():
                                                "Tapeレジームに使うのはS&P500のstealthだけ（Cの支持）。techは半導体・テクノロジー節の環境認識に使う。"}),
         "market": market, "sector_etf": sector_etf, "tech_etf": tech_etf, "theme_etf": theme_etf,
         "vol_term": jsonable(vol_term(P, i)),   # 追補08 B4.5a（観察専用）
+        "ex_dividend": jsonable(ex_dividend_info(px, P, i)),   # 2026-12-22（配当落ちの日の知らせ。表示だけ）
+        "macro": jsonable(macro_now), "credit_watch": jsonable(credit_now),   # 2026-12-22（金利・信用の水準と、HY の警戒の目安。表示だけ）
         "movers": jsonable(movers(P, i, uni_stocks, groups)),   # MV-1.0（2026-11-10。個別銘柄の騰落率の出所。観察専用）
         # tickers は全件（2026-12-04。60件で切っていたため、先導株が61以上の日は並び順の後ろの銘柄が抜けていた）。top_by_sector＝業種ごとの上位5（RS百分位の高い順。観察専用）
         "leaders_market": {"count": len(leaders_now), "count_4w_ago": len(leaders_4w), "by_sector": sec_counts, "tickers": list(leaders_now),

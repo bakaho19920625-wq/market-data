@@ -457,6 +457,16 @@ def check_qqq_washout(body, sig, r, where):
         r.check(has, where, "QQQの売られ尽くしの行がありません（値が無い日は「未確認（理由）」の1行）", WARN)
 
 
+def check_credit_exdiv(body, sig, r):
+    """2026-12-22：HY OAS が警戒の目安の上にある日と、業種ETFの配当落ちの日は、3節に決まった一言が要る（signals にその項目が無い日は見ない）。"""
+    cw = sig.get("credit_watch") or {}
+    if cw.get("above"):
+        r.check("警戒の目安" in body, "3節", "HY OAS（%s%%）が警戒の目安 %s%% の上にある日は、信用の行に「警戒の目安 %s%% の上（%s日目）」と添えます" % (cw.get("hy_oas"), cw.get("line"), cw.get("line"), cw.get("days_above")))
+    ex = sig.get("ex_dividend") or {}
+    if ex.get("sector_etf_day"):
+        r.check("配当落ち" in body, "3節", "業種ETFの配当落ちの日は、「配当落ち日で、配当の分だけ低く出ている」と1回添えます（上げ・下げの本数は書かない）")
+
+
 def any_in(text, words):
     return any(w in text for w in words)
 
@@ -532,6 +542,7 @@ def check_us_daily(doc, r, a):
         for ln in body.splitlines():
             if "買い戻しの燃料" in ln and plain_len(ln) > 120:
                 r.check(False, "3節", "「買い戻しの燃料」の行が %d 字です（120字まで。棒と、残り約○割（水準。データの週）だけを書く）" % plain_len(ln), WARN)
+        check_credit_exdiv(body, sig, r)
         r.check("据置" in body or "暫定" in body or "点" in body, "3節", "土台の点数（据置／暫定）が書かれているか確かめる", WARN)
 
     k = pos.get("4. 半導体・テクノロジー")
