@@ -65,11 +65,13 @@ import math
 import os
 import re
 import sys
-from datetime import date, datetime, timedelta, timezone
-from functools import lru_cache
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # tools/ から読み込まれたときも、同じ場所の nyse_calendar.py を使う
+from nyse_calendar import quarter_exdiv_days, week_done  # noqa: E402
 
 DEF_VERSION = "ST-1.5b / engine 1.4b"
 JST = timezone(timedelta(hours=9))
@@ -171,67 +173,6 @@ def load_sp500_sectors(out):
 
 def wide(df, col):
     return df.pivot(index="date", columns="ticker", values=col).sort_index()
-
-
-# ----------------------------------------------------------------------------
-# 米国の休場日（規則で決まるものだけ。毎年の手入れは要らない。臨時の休場は入らない）
-# ----------------------------------------------------------------------------
-def _easter(y):
-    """復活祭の日付（グレゴリオ暦）。聖金曜日（休場）を求めるために使う。"""
-    a, b, c = y % 19, y // 100, y % 100
-    d, e = b // 4, b % 4
-    g = (8 * b + 13) // 25
-    h = (19 * a + b - d - g + 15) % 30
-    i, k = c // 4, c % 4
-    m = (32 + 2 * e + 2 * i - h - k) % 7
-    n = (a + 11 * h + 22 * m) // 451
-    mo, da = divmod(h + m - 7 * n + 114, 31)
-    return date(y, mo, da + 1)
-
-
-@lru_cache(maxsize=None)
-def nyse_holidays(y):
-    """NYSE が一日休みになる平日（その年の分）。土曜に当たる祝日は前の金曜、日曜に当たる祝日は次の月曜に振り替える（元日が土曜の年だけは振り替えない）。"""
-    def nth(mo, wd, k):                                    # その月の k 回目の曜日（k=-1 は最後）
-        if k > 0:
-            f = date(y, mo, 1)
-            return f + timedelta(days=(wd - f.weekday()) % 7 + 7 * (k - 1))
-        e = (date(y, mo + 1, 1) if mo < 12 else date(y + 1, 1, 1)) - timedelta(days=1)
-        return e - timedelta(days=(e.weekday() - wd) % 7)
-
-    def observed(d):
-        return d - timedelta(days=1) if d.weekday() == 5 else d + timedelta(days=1) if d.weekday() == 6 else d
-    out = {nth(1, 0, 3), nth(2, 0, 3), _easter(y) - timedelta(days=2), nth(5, 0, -1), nth(9, 0, 1), nth(11, 3, 4),
-           observed(date(y, 7, 4)), observed(date(y, 12, 25))}
-    ny = date(y, 1, 1)
-    if ny.weekday() != 5:
-        out.add(observed(ny))
-    if y >= 2022:
-        out.add(observed(date(y, 6, 19)))
-    return frozenset(out)
-
-
-def is_session(d):
-    """米国の取引日か（規則で決まる休場日だけを見る）。"""
-    return d.weekday() < 5 and d not in nyse_holidays(d.year)
-
-
-def week_done(ts):
-    """その日が、その週（月〜金）の最後の取引日か。金曜が休場の週は木曜で True になる（2026-12-22。それまでは金曜だけを見ていた）。"""
-    d = pd.Timestamp(ts).date()
-    return not any(is_session(d + timedelta(days=k)) for k in range(1, 5 - d.weekday()))
-
-
-def quarter_exdiv_days(y, mo):
-    """3・6・9・12月の配当落ち日の規則：(SPY の日, 業種ETF・QQQ の日)＝(第3金曜。休場なら前の取引日, 第3金曜の次の取引日)。2020年以降の実績と一致。"""
-    f = date(y, mo, 1)
-    fri = f + timedelta(days=(4 - f.weekday()) % 7 + 14)
-    a, b = fri, fri + timedelta(days=1)
-    while not is_session(a):
-        a -= timedelta(days=1)
-    while not is_session(b):
-        b += timedelta(days=1)
-    return a, b
 
 
 # ----------------------------------------------------------------------------
@@ -1582,7 +1523,8 @@ def macro_info(out, P, i):
     above = hy["value"].astype(float) > CREDIT["hy_line"]
     now = bool(above.iloc[-1])
     run = int((above[::-1].cumprod()).sum()) if now else 0
-    prev = bool(above.iloc[-2]) if len(above) >= 2 else now
+    fresh = series["BAMLH0A0HYM2"]["sessions_behind"] <= 1     # 新しい値が来ていない日に、同じ上抜け・下抜けをくり返し知らせない
+    prev = bool(above.iloc[-2]) if len(above) >= 2 and fresh else now
     credit = {"status": "ok", "line": CREDIT["hy_line"], "hy_oas": round(float(hy["value"].iloc[-1]), 2), "date": str(hy["date"].iloc[-1]), "above": now,
               "since": str(hy["date"].iloc[-run]) if run else None, "days_above": run, "crossed": None if now == prev else ("up" if now else "down"),
               "note": "週次の下向きの条件（HY OAS 3.8%超）を日次でも照らすための表示。信用・流動性ゲートに当たるかは、ほかの条件と合わせて週次で決める"}

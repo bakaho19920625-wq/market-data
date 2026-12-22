@@ -106,7 +106,8 @@ def main():
     frames = [d for d in (got.get(sid, kept.get(sid)) for sid in SERIES + OPTIONAL_SERIES) if d is not None]
     latest = {d["series"].iloc[0]: str(d["date"].iloc[-1]) for d in frames}
 
-    if core_ok:  # 上の3系列が1つも取れなかった回は書かない（前回のファイルを残す。参考系列だけで上書きしない）
+    # 書くのは、上の3系列の行がそろうときだけ（今回取れたか、前回の値が残っているか）。何も取れなかった回は前回のファイルのまま
+    if core_ok or (got and set(SERIES) <= set(latest)):
         tmp = os.path.join(a.out, "macro_daily.csv.tmp")
         pd.concat(frames, ignore_index=True).to_csv(tmp, index=False)
         os.replace(tmp, os.path.join(a.out, "macro_daily.csv"))

@@ -78,18 +78,10 @@ jobs:
         # Yahooが終値を空欄で返す時間帯（東部 20:30〜21:20 ごろ）に当たった場合の対策。休場日は6回待って前回の足のまま進む。
         run: |
           python - <<'PY'
-          import json, subprocess, sys, time
-          from datetime import datetime, timedelta
-          from zoneinfo import ZoneInfo
-          def expected_session():
-              now = datetime.now(ZoneInfo("America/New_York"))
-              d = now.date()
-              if now.hour * 60 + now.minute < 16 * 60 + 20:
-                  d -= timedelta(days=1)
-              while d.weekday() >= 5:
-                  d -= timedelta(days=1)
-              return d.isoformat()
-          want = expected_session()
+          import json, os, subprocess, sys, time
+          sys.path.insert(0, os.getcwd())
+          from nyse_calendar import expected_session   # 休場日を飛ばす（金曜が休場の週に、来ない足を50分待たない）
+          want = expected_session().isoformat()
           for attempt in range(1, 7):
               subprocess.run([sys.executable, "fetch_data.py", "--out", "out"], check=True)
               got = json.load(open("out/manifest.json"))["prices"]["as_of"]

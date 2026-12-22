@@ -13,6 +13,7 @@ signals.key_events_today をすべて書く。
   regime_change、index_breakdown_guard、breadth_label_change、breakout_stalling、hedge_setup、hedge_cover、spy_model_signal、qqq_washout_lit、qqq_washout_broken、
   new_ready、breakout、pocket_pivot、pullback_reversal、stage_breakout、stage_retest、stage_breakout_failed、stage_change、sector_stage_shift、leadership_shift。
   ほかの種類の数字と添え書きは、該当の節の項目に書く（「候補であり買いではない」などの決まった一言は、読み方の一覧にあるので毎日は書かない）。
+- signals.credit_watch.crossed が up・down の日は「key_events 外」に1行（「HY OAS が警戒の目安 3.8% を上抜けた（3.85%、12/14 の値）」。down は「下抜けた」）。
 - key_events に無い補足（「key_events 外」）は2行まで。値動きの材料は4節の「材料」の行に書き、ここに繰り返さない。
 会社イベントの控え（reports/events/corporate_actions.yaml。追補10 F13）で、買収される側（status が pending の件の target）になっている銘柄も、種類の行から外さない（銘柄は削らない。件数もエンジンの値のまま）。
   銘柄名の後ろに「（買収される側）」と付け、その日最初に出た場所にだけ、控えの1文（note_ja.target）を括弧の中に続ける（上の climax_alert の例）。その銘柄だけの行は作らない。

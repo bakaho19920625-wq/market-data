@@ -4,7 +4,7 @@
 <!-- このファイルは、Claudeのプロジェクト「米国株指標チェック」の指示です。リポジトリをプロジェクトにつなぐと自動で読み込まれます。 -->
 
 ## 0. このリポジトリについて（作業の前提）
-- main ブランチ：データ取得・解析のプログラム（fetch_data.py、fetch_macro.py＝金利・信用（FRED）、analyze.py、tickers.txt、.github/workflows/update.yml、tools/archive_doc.py＝読む用の保管ページに入れる文書を reports/ から作る、tools/check_report.py＝書き上がったレポートを保存の前に点検する、tools/state_docs.py＝保管ページ「米国株指標チェック」に入れる文書を作る、tools/pullback_backtest.py＝押し目待ちの検証を数え直す、tools/stage_breakout_backtest.py＝底固めからの上抜けの検証を数え直す、tools/setups_backtest.py・tools/setups_backtest_report.py＝買いの形を翌営業日の始値で買った場合の検証を数え直す）と、仕様ファイル（00〜12、daily_runbook.txt、weekly_runbook.txt、runbook/）、ナスダック100の一覧 ndx100_constituents.csv（追補09。入れ替えのたびに手で更新）、
+- main ブランチ：データ取得・解析のプログラム（fetch_data.py、fetch_macro.py＝金利・信用（FRED）、nyse_calendar.py＝休場日と配当落ち日の規則（この2つは semis-data にも同じファイル）、analyze.py、tickers.txt、.github/workflows/update.yml、tools/archive_doc.py＝読む用の保管ページに入れる文書を reports/ から作る、tools/check_report.py＝書き上がったレポートを保存の前に点検する、tools/state_docs.py＝保管ページ「米国株指標チェック」に入れる文書を作る、tools/pullback_backtest.py＝押し目待ちの検証を数え直す、tools/stage_breakout_backtest.py＝底固めからの上抜けの検証を数え直す、tools/setups_backtest.py・tools/setups_backtest_report.py＝買いの形を翌営業日の始値で買った場合の検証を数え直す）と、仕様ファイル（00〜12、daily_runbook.txt、weekly_runbook.txt、runbook/）、ナスダック100の一覧 ndx100_constituents.csv（追補09。入れ替えのたびに手で更新）、
   レポート本文の全履歴 reports/daily/・reports/weekly/（定期実行が手順書どおり保存する。保管ページの本文は直近180日だけ）、
   週次の状態のYAML reports/weekly/YYYYMMDD-WEEKLY.state.yaml（2026-12-04 から本文と別のファイル）、読む人向けの記号の一覧 reports/glossary.md（05 から抜き出したもの。05 を変えたら直す）、
   定期実行が更新する控え reports/flows/fuel_latest.yaml（追補08 買い戻しの燃料計）・reports/events/corporate_actions.yaml（追補10 会社イベントの控え）。

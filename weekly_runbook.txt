@@ -30,8 +30,6 @@
     `gh workflow run update.yml --ref main -R bakaho19920625-wq/market-data` を1回試す（エラーなら起動できなかったものとして先へ進む）。
   - 完了は git で確かめる：30秒おきに `git -C /home/claude/market-data fetch -q origin data && git -C /home/claude/market-data show FETCH_HEAD:manifest.json` の prices.as_of を見て、
     直近の取引日になるまで最大12分待ってから取り直す（raw.githubusercontent.com は数分古い値を返すことがあるので待ち合わせには使わない）。
-  - 基準日が新しくても、/home/claude/mkt/macro_manifest.json の status が ok でない（FRED を取れなかった）ときは、同じ push を1回だけ行い、macro_manifest.json の generated_utc が新しくなるまで最大12分待って取り直す。
-    それでも ok にならなければそのまま進み、第4節で書き手に「金利・信用は FRED を取れず、○/○ の値」と伝える。
   - それでも古ければ、基準日を明記してレポートを作り、冒頭で「GitHubのデータが最新ではありません」と警告する。
 - リポジトリの活動：manifest.repo_last_commit_main から45日以上経過していれば、冒頭で「GitHubのリポジトリを更新してください
   （tickers.txt に1行コメントを足して保存）」と警告する。
@@ -48,6 +46,9 @@
   runbook/archive_page.txt の手順 1〜3（種類 us_weekly）だけを行い（ページに入っていない週次があれば入れる）、
   最後の返答を次の1行だけにする：「YYYY-MM-DD（基準日）の週次レポートは配信済みです。レポートはここに並んでいます：https://claude.ai/artifact/MYKcd2wVF1m2Ym26ExEzca」
   配信済みなら、ここで終わる。第4節から先と runbook/weekly_write.txt は読まなくてよい。
+- まだ配信していない週で、/home/claude/mkt/macro_manifest.json の failed か optional_failed が空でない（FRED を取れなかった系列がある）ときは、第2節と同じ push を1回だけ行い、
+  30秒おきに `git -C /home/claude/market-data fetch -q origin data && git -C /home/claude/market-data show FETCH_HEAD:macro_manifest.json` の generated_utc を見て、push した時刻より新しくなるまで最大12分待ち、/home/claude/mkt を取り直す。
+  それでも取れなければそのまま進み、第4節で書き手に「○○（系列）は FRED を取れず、○/○ の値」と伝える。
 
 ## 4. 作成（書き手に任せる）
 - レポートを書く作業は、Agent 1つに任せる（subagent_type: "general-purpose"、effort: 第0節の深さ、run_in_background: false）。
