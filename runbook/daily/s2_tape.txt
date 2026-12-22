@@ -43,6 +43,8 @@
 - 「ヘッジ」1行（signals.hedge）：許可（allowed）、今日の成立（setups）、解除（cover_signal）。
   許可外なら「検討できる地合いではない」。
 - 「長く持つ分の目安」1行（signals.spy_model）：配分%、buy／sell、いつから、5項目のうち×の項目。
+  HYG の50日線比は inputs.hyg_vs_50sma_pct（配当込み。hyg_basis）を書く。3節の表の HYG の値動きは配当を含まないので、同じ文に並べない。
+  2026-12-22 に信用の項目の数え方を変えた（配当込み。SM-1.1）。前日のレポートが古い数え方の日（変更後の最初の日次）だけ、「信用の数え方を変えたため、前日の○%とは直接比べない」と添え、前日の値は composite_1d_ago を使う。
 - そのすぐ下に「QQQの売られ尽くし」1行（signals.qqq_washout。09追補 F11、観察専用）。文の形は 05 の8節から、次の順で選ぶ：
   ・episode_start が基準日：「きょう点灯」。
   ・state が broken で ended_date が基準日：「底割れの日」。
