@@ -1,0 +1,360 @@
+UNIFIED_MARKET_STATE:
+  checkpoint_version: "4.1"
+  report:
+    id: 20261224-WEEKLY
+    mode: weekly_full
+    as_of_market_et: "2026-12-24"
+    created_jst: "2026-12-27 09:50 JST"
+    previous_id: 20261218-WEEKLY
+    supersedes_id: null
+    revision_kind: null
+    based_on_report_id: null
+    specification_version: "4.6"
+    full_reasons: ["Broadの判定帯が変わった（やや防御的 43.28 → 中立 47.19。D7のBroad判定帯変更）"]
+    definition_change_since_previous: ["spy_model SM-1.1（2026-12-22、信用の項目のHYGを配当込みで比較。観察専用でFullの理由にしない）"]
+  input_data:
+    files:
+      - {name: manifest.json, as_of: "2026-12-26 19:42 JST", tickers: 117, source_type: user_file, issues: []}
+      - {name: prices_daily.csv.gz, as_of: "2026-12-24", rows: 87717, tickers: 117, source_type: user_file, issues: []}
+      - {name: prices_sp500.csv.gz, as_of: "2026-12-24", rows: 250603, tickers: 503, source_type: user_file, issues: [proxy_survivorship_bias]}
+      - {name: prices_ndx100_extra.csv.gz, as_of: "2026-12-24", rows: 6430, tickers: 15, source_type: user_file, issues: [proxy_survivorship_bias]}
+      - {name: breadth.csv, as_of: "2026-12-24", rows: 2500, source_type: user_file, issues: [proxy_survivorship_bias]}
+      - {name: signals.json, as_of: "2026-12-24", definition_version: "ST-1.5b / engine 1.4b", universe_tickers: 78, source_type: user_file, issues: []}
+      - {name: screen.csv, as_of: "2026-12-24", rows: 528, source_type: user_file, issues: []}
+      - {name: setups.csv, as_of: "2026-12-24", rows: 3, source_type: user_file, issues: []}
+      - {name: ledger.json, as_of: "2026-12-24", source_type: user_file, issues: []}
+      - {name: history_signals.csv, as_of: "2026-12-24", rows: 288, source_type: user_file, issues: []}
+      - {name: events.csv, rows: 79, source_type: user_file, issues: [yahoo_unofficial]}
+      - {name: macro_daily.csv, as_of: "HY/CCC 2026-12-23、DGS2/DGS10/DFII10 2026-12-22、DTWEXBGS 2026-12-18", source: FRED, source_type: user_file, issues: [sessions_behind_1_to_4]}
+      - {name: "semis-data/prices_daily.csv.gz（USDJPY=X・^TNX）", as_of: "2026-12-24", source_type: user_file, issues: [yahoo_unofficial]}
+      - {name: reports/flows/fuel_latest.yaml, as_of: "2026-12-18 週", source_type: user_file, issues: [updated_this_report, article_second_half_unread]}
+      - {name: reports/events/corporate_actions.yaml, as_of: "2026-12-27", items_pending: 2, source_type: user_file, issues: [updated_this_report]}
+    connectors: []
+    code_execution: true
+    calc_log_ref: "SMA・EMA21・RSI14(Wilder)・HV20(対数・√252)・週(12/18→12/24、4営業日)/1か月/年初来/1年騰落・配当込み1週(adj_close)・分配日の失効日・予想PERの引き直し(FactSet 12/18号の16.9倍×7,430.93/7,196.60)・シナリオ期日(21営業日、1/1・1/18休場)をprices_daily.csv.gzからPythonで計算。HY/CCCの変化幅と百分位、DGS10/DFII10の百分位はmacro_daily.csvから計算。Tape・ステージ・業種分布・セットアップ・ヘッジ・長期モデル・QQQの売られ尽くし・vol_termはsignals.jsonを使用"
+  verification:
+    broad_coverage_pct: 78
+    tape_coverage_pct: 93
+    data_status_counts: {broad_verified: 32, broad_reported_unverified: 9, broad_proxy: 2, broad_missing: 12, broad_planned: 55, tape_observed: 13, tape_planned: 14}
+    consistency_flags: [period_mismatch_factset_1218, period_mismatch_h41_1216, period_mismatch_rates_1222_credit_1223, period_mismatch_dtwexbgs_1218, revision_risk_gdp_gdpnow, definition_mismatch_from_high_intraday_vs_close, source_conflict_export_bill_signature_stance]
+  broad_risk:
+    score: 47.19
+    pre_geopolitical: 48.19
+    geopolitical_adjustment: -1
+    regime: 中立
+    change_vs_previous: 3.91
+    distance_to_lower_band: 2.19
+    provisional: true
+    confidence: medium_minus
+    sensitivity: "地政学−2なら46.19、VIXを両分野で0なら45.94、HYを−2なら46.69（いずれも中立）。3つとも前回の見方なら44.25（やや防御的）"
+  minervini_tape:
+    structural: 回復の途中（SPYは両線の上だが差0.5%以内、QQQは200日線の下）
+    tactical: 反発の7日目（12/16が1日目。FTD待ち、期限1/22）
+    tradability: 低い
+    overall_regime: C
+    checklist:
+      SPY: {close: 740.23, IX1: true, IX1b: true, above_21ema: true, above_50: true, above_200: true, ma200_rising: true, pct_from_52w_high: -5.3, vs_50sma_pct: 0.22, vs_200sma_pct: 0.43, sma50: 738.61, sma200: 737.04, ema21: 724.64}
+      QQQ: {close: 680.84, IX1: false, IX1b: false, above_21ema: true, above_50: true, above_200: false, ma200_rising: true, pct_from_52w_high: -10.8, vs_50sma_pct: 1.19, vs_200sma_pct: -1.12, sma50: 672.84, sma200: 688.55}
+      IX2: 3
+      IX3_index_breakdown_guard: false
+      megacap_led: false
+      BR1: {now: 52.29, w4_ago: 59.56}
+      pct_above_200sma: 58.0
+      BR2: {now: 4.0, w4_ago: -6.0}
+      BR3_pct: -2.23
+      BR4: {pct_down20: 36.6, label: null, w4_ago: 37.2}
+      BR5_tech: {pct_down20: 56.1, label: broad_decline, pct_above_50sma: 59.2, w4_ago: 70.4}
+      LD1: {now: 69, w4_ago: 68, sectors: 10}
+      LD2: 0
+      FB1: {d5_hold_rate: 68.0, n_d5: 241, w4_ago: 69.9, d5_avg_ret_pct: -0.59, d10_avg_ret_pct: -1.32, stalling: true, extends: false}
+      FB2: null
+      C_support_met: 2
+      C_support_items: [FB1_stalling, "BR3<=-2"]
+      E_recovery_items_met: 2
+      regime_checklist: C
+      yesterday_checklist: C
+    reasons: ["高値圏", "分配・内部悪化の支持2件"]
+    hysteresis_status: confirmed
+    regime_path_week: ["12/21 C（支持4）", "12/22 C（3）", "12/23 C（2）", "12/24 C（2、崩れガード解除）"]
+    effective_distribution_days: {GSPC: 3, IXIC: 0}
+    distribution_expiry: {"2026-12-28": "GSPC 2（11/19）", "2027-01-04": "GSPC 1（11/25）", "2027-01-13": "GSPC 0（12/7）", note: "S&P500が7,534.62・7,541.92・7,583.67以上で引ければ、それぞれ早く外れる"}
+    rally_attempt_day1: {gspc: "2026-12-16", gspc_low: 6885.91, ixic: "2026-12-16", ixic_low: 23045.12, day_on_asof: 7, ftd_deadline: "2027-01-22"}
+    ftd: {gspc: null, ixic: null, note: "12/21〜12/24は上げた日も出来高が前日を下回り、+1.25%以上の日もなし"}
+    score_confirmed: null
+    available_max: null
+    change_vs_previous: "C→C（同じ定義どうし）。Cの支持3→2（大口の売り・新安値が外れ、中小型の遅れが入った）。崩れガード 成立→解除"
+    exit_conditions: "支持1件以下で、QQQが200日線688.55の上ならE（2日で確定）、下ならD"
+    provisional: false
+    confidence: medium
+  alignment:
+    state: Transition
+    key_divergences:
+      - "土台の点の上昇（43.28→47.19） vs 景気の先行き指標の悪化（GDPNow 1.5→0.8%、消費者信頼感 102.4→92.2）"
+      - "株高 vs 長期金利の5%台（10年 5.02%、実質 2.86%）"
+      - "時価加重の上昇（+1.78%） vs 中小型の遅れ（IWM +0.47%、RSP/SPY 4週 −2.23%）"
+      - "引っ張る銘柄69・10業種 vs 抜けても伸びない（FB1 D+5 −0.59%）"
+      - "利上げの織り込み（1月85%） vs 不安の指数の低さ（VIX 14.82）"
+  exposure:
+    long_level: L1
+    long_level_cap: L1
+    recommended: "L1（新規は見送り、C）"
+    hedge_level: "H0（許可中・上限H1。今週は条件の成立なし）"
+    gross_long_pct: "0-25"
+    gross_short_pct: "0（置いている場合0-15）"
+    net_pct: "0-25"
+    cash_pct: "75-100"
+  hard_gates: [execution_FB1_stalling_ready0, confirmation_no_ftd_rally_day7, event_watch_holiday_export_bill_jobs_cpi_fomc]
+  hard_gates_cleared: [market_structure_IX3_cleared_1224, credit_liquidity_not_met]
+  daily:
+    key_events_today: []
+    candidates: []
+  key_changes:
+    positive: ["崩れガード解除（12/24、IX2 7→3）", "SPYが50日・200日線の上へ", "BR1 41.75→52.29、BR2 −15.8→+4.0、BR4 40.0→36.6", "VIX 17.39→14.82、HY 3.65→3.55%", "米中の休戦を2027-07-10まで延長", "長期モデル 40(sell)→100(buy)"]
+    negative: ["BR3 0.0→−2.23%（中小型の遅れ）", "半導体38銘柄中34が下げ、SOXX −4.69%", "GDPNow 1.5→0.8%、消費者信頼感 92.2", "コアPCE 前年比3.4%、10年5%台", "輸出規制の法案が議会を通過（署名待ち）", "RSラインが21日EMAの上 67→44"]
+  triggers:
+    upgrade:
+      - {condition: "Cの支持1件以下（RSP/SPY 4週が−2%より上など）＋QQQが200日線688.55の上＋回復項目2以上＋崩れガード解除 → E（2日で確定）", status: partial}
+      - {condition: "FTD（1/22まで、+1.25%以上・出来高増）＋両指数が21日EMAと50日線の上 → E", status: not_met}
+      - {condition: "Broad 55以上 → やや強気", status: not_met}
+    downgrade:
+      - {condition: "大口が売った日が再び5以上、またはBR1が4週で10pt以上低下 → Cの支持が増える", status: not_met}
+      - {condition: "SPYが703.46を割り、QQQが686.57の下 → D", status: not_met}
+      - {condition: "SPYかQQQの200日線が下向きに転じその下で引ける → F", status: not_met}
+      - {condition: "HY OAS 3.8%超、または期間構造の逆転と信用拡大の同時進行（信用・流動性ゲート）", status: not_met}
+      - {condition: "Broad 45未満 → やや防御的", status: not_met}
+    invalidation:
+      - {condition: "S&P500が反発の試みの1日目の安値6,885.91を終値で割る（Nasdaqは23,045.12）", status: not_met}
+      - {condition: "SPYが週足の支え686.75を終値で割る", status: not_met}
+    previous_week_results:
+      - {condition: "Broad 45以上→中立", status: met, date: "2026-12-24（週次で確定）"}
+      - {condition: "崩れガード解除＋Cの支持1件以下＋回復条件→E", status: partial, note: "崩れガードは12/24に解除、支持は2件残る"}
+      - {condition: "SPY 703.46割れ→D", status: not_met}
+      - {condition: "HY OAS 3.8%超", status: not_met}
+  scenarios_pct:
+    definition:
+      index: SPX
+      horizon_trading_days: 21
+      bull_gt_pct: 3
+      bear_lt_pct: -3
+    base_close: 7430.93
+    due_date_et: "2027-01-27"
+    bull: 31
+    base: 45
+    bear: 24
+  scenario_scoring:
+    matured:
+      - {report_id: 20261030-WEEKLY, due_date_et: "2026-12-01", base_close: 7580.07, close_at_due: 7404.20, realized_return_pct: -2.32, outcome: base, brier: 0.4538}
+      - {report_id: 20261106-WEEKLY, due_date_et: "2026-12-08", base_close: 7376.86, close_at_due: 7257.08, realized_return_pct: -1.62, outcome: base, brier: 0.5418}
+      - {report_id: 20261113-WEEKLY, due_date_et: "2026-12-15", base_close: 7561.67, close_at_due: 6893.46, realized_return_pct: -8.84, outcome: bear, brier: 0.7008}
+      - {report_id: 20261120-WEEKLY, due_date_et: "2026-12-22", base_close: 6910.39, close_at_due: 7318.07, realized_return_pct: 5.90, outcome: bull, brier: 0.5978}
+    pending:
+      - {report_id: 20261127-WEEKLY, base_close: 7297.49, due_date_et: "2026-12-29", current_pct: 1.83}
+      - {report_id: 20261204-WEEKLY, base_close: 7297.07, due_date_et: "2027-01-06", current_pct: 1.83}
+      - {report_id: 20261211-WEEKLY, base_close: 7066.17, due_date_et: "2027-01-13", current_pct: 5.16}
+      - {report_id: 20261218-WEEKLY, base_close: 7301.33, due_date_et: "2027-01-21", current_pct: 1.78}
+    rolling_brier_12: 0.574
+  actions:
+    recurring_investment: 継続（通常額）。長期モデルのbuy復帰で減額の検討は解除、増額は見送り
+    additional_investment: 見送り（分割はFTDかQQQの200日線回復でCを外れた後）
+    lump_sum: 見送り
+    leverage: 見送り
+    hedge: "H0（許可中・上限H1。SPYが21日EMA 724.64か50日線738.61を出来高1.2倍以上で割る日が成立の候補）"
+    profit_taking: "ANETは+23.1%で利益確定を検討する帯、8週ルールの期間（2027-02-09まで）。持っていればの条件つき（保有は未提供）"
+  trade_feedback:
+    provided: false
+    closed_trades_n: null
+    batting_avg_pct: null
+    avg_gain_pct: null
+    avg_loss_pct: null
+    gain_loss_ratio: null
+    expectancy_r: null
+    consecutive_stops: null
+    exposure_signal: none
+  data_gaps: [factset_new_edition, revision_breadth, q3_beat_rate_surprise, h41_1223, epfr_mmf_this_week, naaim, cftc, fear_greed, putcall, m2, treasury_auctions, term_premium, t5yie_t5yifr, y3m, sloos, u6, jolts, ism_new, cape_ps_ev_ebitda, dxy_official, copper_natgas, mag7_contribution, seasonality_stats, code33_surprise, official_rs, user_settings, trade_log]
+  next_events: ["12/28 財の貿易収支・GSPC分配日2", "12/29 11/27シナリオ期日", "12/30 FOMC議事要旨", "12/31 失業保険申請・債券14時終了", "1/1・1/18 休場", "1/4 GSPC分配日1", "1/5 対中関税案の意見募集の期限", "1/6 12/4シナリオ期日", "1/8 12月雇用統計", "1/13 12月CPI・12/11シナリオ期日・GSPC分配日0", "1/14 TSM・大手銀行決算", "1/21 12/18シナリオ期日", "1/22 FTDの期限", "1/26〜27 FOMC・TXN・MSFT・ASML決算、1/27 今回シナリオ期日", "2/9 MRVL・LITE臨時株主総会、ANET決算・8週の期限", "未定 輸出管理近代化法の署名"]
+  full_snapshot_required: false
+  factor_scores:
+    trend_breadth_flow: {max: 15, avg_signal: 0.0, points: 7.50}
+    liquidity_policy_fiscal: {max: 15, avg_signal: -0.167, points: 6.88}
+    growth_labor: {max: 15, avg_signal: -0.5, points: 5.63}
+    inflation_rates: {max: 15, avg_signal: -0.75, points: 4.69}
+    earnings_revisions: {max: 20, avg_signal: 0.8, points: 14.00, provisional: true, note: "FactSet 12/18号のまま"}
+    valuation: {max: 10, avg_signal: 0.0, points: 5.00}
+    credit_vol: {max: 10, avg_signal: -0.2, points: 4.50}
+  markets:
+    as_of: "2026-12-24"
+    source: "GitHub data（Yahoo非公式）, user_file"
+    week_basis: "週＝12/18終値→12/24終値（4営業日、prices_daily.csv.gzから計算）"
+    GSPC: {close: 7430.93, chg_1d: 0.71, chg_week: 1.78, chg_1m: 3.19, chg_3m: -4.04, chg_ytd: 8.55, chg_1y: 7.20, vs50: 0.34, vs200: 0.54, rsi14: 57.1, hv20: 21.1, from_high: -5.3, week_low_close: 7318.07}
+    IXIC: {close: 25187.15, chg_week: 1.20, chg_1m: 6.12, chg_ytd: 8.37, vs50: 1.33, vs200: -0.52, rsi14: 57.7, hv20: 26.8, from_high: -9.1}
+    SPY: {close: 740.23, ema21: 724.64, sma20: 722.45, sma50: 738.61, sma100: 753.59, sma200: 737.04, vs50: 0.22, vs200: 0.43, hv20: 21.0, rsi14: 56.8, high_52w: 781.62, minus10_level: 703.46, stage: "1A"}
+    QQQ: {close: 680.84, sma50: 672.84, sma200: 688.55, vs50: 1.19, vs200: -1.12, hv20: 29.2, high_52w: 762.86, minus10_level: 686.57, chg_week: 0.43, stage: "1A"}
+    IWM: {close: 268.07, chg_week: 0.47, from_high: -12.2, stage: "1A(-)"}
+    RSP: {close: 217.85, chg_week: 1.31, rel_spy_4w: -2.23, from_high: -2.8, stage: "3B"}
+    DIA: {close: 504.53, chg_week: 1.86, stage: "1A(-)"}
+    VIX: {close: 14.82, vix3m: 18.71, vix9d: 11.71, vix_vix3m: 0.792, state: normal, days_in_state: 5, last_inverted: "2026-12-10", peak_ratio: 1.015, unwinding: true, vvix: 79.12, skew: 152.37, status: verified}
+    breadth: {pct_above_50: 52.29, pct_above_200: 58.0, nh: 13, nl: 0, week_adv: 1466, week_dec: 542, sp500_week_median_pct: 2.18, status: proxy}
+    sector_week_total_return_pct: {XLE: 4.07, XLC: 3.88, XLRE: 2.96, XLF: 2.57, XLI: 2.55, XLU: 2.51, XLB: 2.41, XLV: 2.34, XLY: 1.37, XLP: 0.86, XLK: -0.27, ex_dividend_day: "2026-12-21"}
+  macro:
+    fed_funds: {range: "4.00-4.25", status: reported_unverified}
+    jan_hike_prob_pct: {cme: 85, cme_prev_week: 80.4, kalshi: 88, as_of: "2026-12-23", source: "Fox Business via ceoeconomy", status: reported_unverified}
+    treasury: {as_of: "2026-12-22", source: FRED, y2: 4.85, y10: 5.02, real10: 2.86, bei10_calc: 2.16, s10_2_bp: 17, y10_pctile_since_2023_12: 95.7, real10_pctile: 96.5, status: verified}
+    treasury_reported_1224: {y2: 4.86, y10: 5.02, y30: 5.44, source: "StockTwits via Yahoo", status: reported_unverified}
+    balance_sheet: {as_of: "2026-12-16", total_mn: 6749679, reserves_avg_mn: 2995713, tga_wed_mn: 924399, rrp_others_wed_mn: 9871, net_liquidity_proxy_mn: 5815409, status: verified, note: "12/23の週は未取得（period_mismatch）"}
+    nfci: {value: -0.438, prev: -0.433, as_of: "2026-12-18", status: verified}
+    pce_nov: {headline_mom: 0.1, headline_yoy: 3.8, core_mom: 0.2, core_yoy: 3.4, core_yoy_prev: 3.3, income_mom: 0.3, real_spending_mom: 0.3, saving_rate: 4.2, source: BEA, status: verified}
+    gdp_q3_third: {value: 4.3, real_consumption: 3.9, status: reported_unverified}
+    gdpnow_q4: {value: 0.8, prev: 1.5, as_of: "2026-12-23", status: reported_unverified}
+    durable_goods_nov: {headline: -1.6, core: -0.2, status: reported_unverified}
+    new_home_sales_nov_k: {value: 562, prev: 632, consensus: 655, status: reported_unverified}
+    consumer_confidence_dec: {value: 92.2, prev: 102.4, present: 119.9, expectations: 73.8, labor_differential: 5.9, inflation_exp_12m: 5.4, source: "Conference Board", status: verified}
+    claims_k: {initial: 181, prev: 181, four_week_avg: 184.5, continuing_k: 1650, week_ending: "2026-12-19", status: reported_unverified}
+    broad_dollar: {value: 125.88, as_of: "2026-12-18", status: verified}
+    usdjpy: {value: 161.81, prev_week: 161.50, as_of: "2026-12-24", source: "Yahoo via semis-data", status: user_file}
+    oil: {wti: 80.93, brent: 90.80, wti_week_pct: -0.4, brent_week_pct: 0.9, as_of: "2026-12-24", source: "The National", status: reported_unverified}
+    gold: {value: 3646.7, as_of: "2026-12-24", status: reported_unverified}
+    us_china: {truce_extended_to: "2027-07-10", decided: "2026-12-23", status: reported_unverified}
+    export_bill: {name: "Export Controls Modernization Act of 2026", status: "議会通過、大統領の署名待ち", source_conflict: true}
+  earnings_valuation:
+    source: "FactSet Earnings Insight 2026-12-18（今週の新しい号なし）"
+    status: verified
+    period_mismatch: true
+    q4_eps_growth_est: 29.1
+    cy26_eps_growth: 34.3
+    cy27_eps_growth: 16.4
+    fwd12m_eps_chg_since_0930_pct: 5.4
+    fwd_pe_factset_1217_close: 16.9
+    fwd_pe_at_1224_close_calc: 17.45
+    fwd_pe_5y_10y: [19.7, 19.1]
+    earnings_yield_minus_10y_pt: 0.71
+    it_q4_growth: 62.0
+    semis_q4_growth: 131
+    eps_beat_pct: null
+    surprise_pct: null
+    revision_breadth: null
+  credit_volatility:
+    hy_oas: {value: 3.55, as_of: "2026-12-23", prev_week_value: 3.65, chg_5obs_bp: -34, chg_21obs_bp: -17, chg_63obs_bp: 62, pctile_since_2023_12: 92.1, credit_watch_above_3_8: false}
+    ccc_oas: {value: 13.32, as_of: "2026-12-23", chg_5obs_bp: -38, pctile_since_2023_12: 96.3}
+    ig_oas: {value: 0.96, as_of: "2026-12-23", prev: 0.97}
+    hyg_vs_50sma_pct: {price: -0.43, total_return: 0.52}
+    vix3m: 18.71
+    vix9d: 11.71
+    vvix: 79.12
+    skew: 152.37
+    equity_put_call: null
+    spy_hv20: 21.0
+    iv_minus_rv_pt: -6.2
+    credit_gate: not_met
+  positioning_leverage:
+    aaii: {bull: 41.5, neutral: 25.4, bear: 33.2, as_of: "2026-12-23", status: verified}
+    bofa_bull_bear: {value: 5.6, prev: 6.0, as_of: "2026-12-18", status: reported_unverified}
+    fund_flows_week_bn: {equity: 72.5, us_equity: 50.8, tech: 12.8, mmf: -97.4, as_of: "2026-12-16", status: reported_unverified, note: "今週分は未取得"}
+    retail_bofa: {net_sold_bn: 5.0, week: "2026-12-07〜11", streak_weeks: 9, status: reported_unverified}
+    naaim: null
+    fear_greed: null
+    finra: {month: "2026-11", debit_mn: 1360714, chg_mom_pct: -6.1, total_ratio_pct: 31.4, margin_ratio_pct: 15.6, status: verified}
+    fuel_gauge: {week_ending: "2026-12-18", remaining_pct: 81, level: 多い, inputs_used: 3, inputs: {hf_net_pctile_1y: 22, discretionary_pctile: 18, systematic_pctile: 18}, prev_remaining_pct: 90, file_updated: true, status: reported_unverified}
+    cta_flows_bn: {next_week_flat: 2.75, next_week_up: 11.7, next_week_down: -1.2, next_month_flat: 16.5, source: Goldman}
+    buyback_open_window_pct: {value: 60, as_of: "2026-12-23", source: Goldman}
+  semiconductors:
+    soxx: {close: 141.76, chg_week: -4.69, chg_1m: 10.22, vs50: -3.23, vs200: -13.24, from_high: -35.2, w_vs_30w: -16.3, stage: "4", support: 118.18, resistance: 169.43, sma50: 146.48}
+    smh: {close: 448.65, chg_week: -4.67, vs50: -5.94, vs200: -15.24, from_high: -33.2, stage: "4(-)"}
+    soxl: {included: risk_note_only, chg_week: -14.36, chg_1m: 18.93, hv20: 198.2, from_high: -87.2}
+    semi_stage_pct: {s1: 13.2, s2: 2.6, s3: 7.9, s4: 76.3, above_30w: 15.8, label: weak}
+    tech_internal_br5: {pct_down20: 56.1, w4_ago: 70.4, pct_above_50sma: 59.2, xlk_from_high: -17.6, label: broad_decline, tech_minus_ex_tech_pt: 24.3}
+    monitored_week: {n: 78, up: 34, down: 44, median_pct: -1.48, semis_up: 4, semis_down: 34, semis_median_pct: -6.46, software_median_pct: 2.05, hardware_median_pct: 2.34}
+    semis_q4_eps_growth_factset: 131
+  jpy_investor_context:
+    usdjpy: {value: 161.81, status: user_file}
+    spx_week_jpy_pct: {value: 1.97, note: "ドル円 161.50→161.81 で計算"}
+  portfolio_context:
+    provided: false
+    note: "口座・保有・数量は未提供。配分はモデル例"
+  history_summary:
+    restorable_4w: "history_signals.csv 11/27〜12/24：C（11/24確定）→12/14〜17 D→12/18 C確定→12/24 C（崩れガード解除）。BR1 63.5→64.1→40.4→41.8→52.3%、BR5 67.0→62.2→64.3→55.1→56.1%、テック先導株 5→13→9→15→14、長期モデル 40→60→40→40→100。上限は4週ともL1"
+    weekly_previous: 20261218-WEEKLY
+    broad_path: [47.0, 46.8, 46.15, 42.8, 43.85, 44.92, 44.40, 43.28, 47.19]
+  user_settings:
+    broker: null
+    rs_route: proxy
+    account: {currency: null, equity: null}
+    updated_jst: "2026-10-25"
+  daily_plan: null
+  extensions:
+    sector_leadership:
+      schema_version: "1.3"
+      definition_version: "ST-1.3"
+      scope: [semiconductors, technology]
+      universe: {snapshot_id: "screen.csv@2026-12-24", total_count: 78, previous_count: 78, eligible_count: 78, rs_computable_count: 78, fundamentals_verified_count: 0}
+      calculation: {price_basis: split_adjusted_ex_dividends, rs_method: engine_market_percentile, rs_route: proxy, benchmark: SPY, rank_population_count: 525}
+      watchlist_changes: {added: [], retained: [TLS_leader, S_leader, PANW_leader, OKTA_leader, ZS_leader_target, AVPT_leader, NET_leader, CRWD_leader, ANET_leader, GEN_leader, VRSN_leader, PLTR_leader, SPOT_leader, TXN_leader], removed: [ENTG_leader]}
+      corporate_actions: [{target: ZS, acquirer: CRWD, status: pending}, {target: LITE, acquirer: MRVL, status: pending, shareholder_meetings: "2027-02-09", expected_close: "会社の目標は2027年末まで（12/1の提出書類）"}]
+      tech_leaders: {now: 14, w4_ago: 6, semi: 1, software: 12, hardware: 1, tickers: [TLS, S, PANW, OKTA, ZS_target, AVPT, NET, CRWD, ANET, GEN, VRSN, PLTR, SPOT, TXN]}
+      candidates:
+        - {ticker: ANET, stage: "2B(+)", tt: 7, rs_proxy: 96.6, status: 利益確定の帯・8週ルール中, ready: false, permission: 監視のみ（C・ゲート）, sector_rs_class: leader, resilience_tier: C}
+        - {ticker: FTNT, stage: "2(+)", tt: 6, rs_proxy: 98.3, status: 週足で上昇再開（上限204.50の1.2%下）, ready: false, permission: 監視のみ, sector_rs_class: leader, resilience_tier: C}
+        - {ticker: LSCC, stage: "2(+)", tt: 6, rs_proxy: 98.9, status: 線から離れすぎ, ready: false, permission: 監視のみ, sector_rs_class: leader, resilience_tier: B}
+        - {ticker: TXN, stage: "3B", tt: 7, rs_proxy: 83.8, status: ダブルボトム途中（リスク幅18.9%）, ready: false, permission: 対象外（ステージ3）, sector_rs_class: leader, resilience_tier: B}
+      setups: [{ticker: AMZN, pattern: flat_base, also: double_bottom, setup_type: standard, status: forming, pivot: 275.6, stop: 244.33, risk_pct: 11.4}, {ticker: TXN, pattern: double_bottom, setup_type: standard, status: forming, pivot: 317.2, stop: 257.44, risk_pct: 18.9}]
+      setup_counts: {standard_ready: 0, standard_watch: 0, standard_forming: 2, power_play_ready: 0, early_entry_ready: 0, late_stage: 0, pocket_pivot_week: 0}
+      pocket_pivots_week: []
+      profit_tracking: [{ticker: ANET, ref: 190.48, gain_pct: 23.1, max_gain_pct: 23.1, zone: "20-25", eight_week_until: "2027-02-09"}, {ticker: MPWR, ref: 1382.66, gain_pct: 3.8, max_gain_pct: 11.4}, {ticker: AMZN, ref: 264.38, gain_pct: 3.7}, {ticker: VRSN, ref: 330.67, gain_pct: 3.5}, {ticker: GEN, ref: 32.0, gain_pct: 2.6}]
+      next_candidates: [AAPL A, VRSN A, TXN B, MPWR B, SWKS B, AVGO B, LSCC B]
+      late_breaks: [MSFT]
+      breakout_events: []
+      sell_signals: "signals.json sell_signals @2026-12-24：climax_watch ORCL・ZS（買収される側）、他業種 MA・MSI・OMC・V・WTW。50日線割れ AMD・ENTG"
+      cohorts: {window_trading_days: 60, sample_type: prospective_small, by_setup_type: {pocket_pivot: {d3: {n: 6, profitable: 5, stop_touched: 1}, d5: {n: 3, profitable: 2, stop_touched: 1}, d10: {n: 1, profitable: 1, stop_touched: 1}}}}
+      data_gaps: [code33, surprise_revisions, official_rs]
+      sector_rs:
+        benchmarks: {semiconductors: SOXX, software: IGV, hardware: XLK}
+        leaders: [{ticker: LSCC, group: 半導体, rel_sec_63_pct: 95.0}, {ticker: TLS, group: ソフトウェア, rel_sec_63_pct: 187.4}, {ticker: CSCO, group: ハードウェア, rel_sec_63_pct: 46.3}]
+        laggards: [{ticker: CRDO, group: 半導体, rel_sec_63_pct: -39.9}, {ticker: NOW, group: ソフトウェア, rel_sec_63_pct: -40.2}, {ticker: GLW, group: ハードウェア, rel_sec_63_pct: -20.0}]
+      correction_resilience:
+        windows: [{bench: SOXX, state: 調整中, high_date: "2026-06-22", low_date: "2026-11-20", dd_low_pct: -43.5, dd_now_pct: -35.1}, {bench: IGV, state: 調整中, high_date: "2026-10-09", low_date: "2026-11-20", dd_low_pct: -18.6, dd_now_pct: -6.9}, {bench: XLK, state: 調整中, high_date: "2026-10-06", low_date: "2026-11-20", dd_low_pct: -26.2, dd_now_pct: -17.0}]
+        next_candidates: [{ticker: AAPL, tier: A, r_held: 0.26, r_now: 0.21}, {ticker: VRSN, tier: A, r_held: 0.30, r_now: 0.0}, {ticker: TXN, tier: B, r_held: 0.55, r_now: 0.33}]
+        late_breaks: [{ticker: MSFT, r_held: 0.69, r_now: 2.33}]
+      rs_lines: {above_ema21: "44/85", rs_new_high: [ANET, FTNT, PANW], rs_leads_price: [], market_rs_new_high_count: 3, market_above_ema21_pct: 34.8}
+    breadth_ext:
+      schema_version: "BX-1.0"
+      sp500: {pct_down20: 36.6, pct_down20_4w_ago: 37.2, pct_above_50sma: 52.3, label: null, label_1d_ago: null}
+      tech: {pct_down20: 56.1, pct_down20_4w_ago: 70.4, pct_above_50sma: 59.2, label: broad_decline, bench_pct_from_52w_high: -17.6}
+      ex_tech: {pct_down20: 31.8}
+      megacap_led: false
+      FB1_stalling: true
+      IX3_guard: false
+      BR4: 36.6
+      BR5: 56.1
+    hedge:
+      schema_version: "HG-1.0"
+      allowed: true
+      status: allowed
+      setup_level_max: H1
+      setups_week: []
+      cover_signal: false
+      cover_reasons: []
+    spy_model:
+      schema_version: "SM-1.1"
+      signal: buy
+      composite: 100
+      composite_4w_ago: 40
+      signal_since: "2026-12-22"
+      allocation_pct: 100
+      failed_components: []
+      hyg_basis: 配当込み
+      note: "週内 60→60（12/22 buy）→80→100。前回の40（sell）はSM-1.0の数え方。価格で比べるとHYGは50日線の0.43%下で、旧方式なら80"
+    qqq_washout:
+      definition_version: "QW-1.2"
+      pct50: 48.0
+      pct150: 53.06
+      lit_today: false
+      state: none
+      plan_status: none
+      list_as_of: "2026-12-21"
+    stages:
+      definition_version: "ST6-2.0"
+      week_end: "2026-12-24"
+      etf: {SPY: "1A", QQQ: "1A", IWM: "1A(-)", RSP: "3B", DIA: "1A(-)", SOXX: "4", SMH: "4(-)", XLK: "1A", VGT: "1A", IGV: "1A(+)", CIBR: "2B(+)", SKYY: "3A(+)", XLC: "2A(+)", XLY: "1", XLP: "3B", XLE: "3A", XLF: "3B", XLV: "2B", XLI: "1A", XLB: "3B(-)", XLRE: "1B(+)", XLU: "1(-)"}
+      breadth_labels: {semis: weak, software: neutral, hardware: weak, sp500: neutral, health_care: healthy, consumer_staples: neutral, industrials: neutral, consumer_discretionary: neutral, communication: improving, utilities: neutral, real_estate: improving, materials: neutral, energy: deteriorating, financials: deteriorating, information_technology: weak}
+      semis_pct: {s1: 13.2, s2: 2.6, s3: 7.9, s4: 76.3}
+      watch_1B_2A: [GEN, VRSN, CSCO]
+      stage_changes_week: {FTNT: "3A→2(+)", SNOW: "4A→3A(+)", CRWD: "2→2B(+)", OKTA: "2→2B(+)", SPOT: "2A→2", ADSK: "1→1A(-)", CRM: "1→1A(-)", COHR: "4B-→4", AVGO: "4→4B(+)", AMAT: "4→4B(-)", KLAC: "4→4B(-)", STX: "4→4B", WDC: "4→4B", IGV: "4A→1A(+)", SKYY: "4A→3A(+)", XLC: "1A→2A(+)", XLV: "2→2B", XLRE: "1A→1B(+)", XLU: "1A→1(-)"}
