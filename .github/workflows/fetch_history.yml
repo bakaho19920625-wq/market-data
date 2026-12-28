@@ -1,0 +1,203 @@
+# 長期の日足（検証用）を取り、「history」ブランチに置く。手動で起動する。
+# 毎日の update.yml とは別に動く（失敗しても毎日のレポートには影響しない）。決まりと使い方は history/README.md
+name: fetch-history
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "お試し：先頭から何銘柄だけ取るか。0 で全部（0 のときだけ history に公開。それ以外は history-trial）"
+        required: true
+        default: "200"
+      only_failed:
+        description: "前回失敗した銘柄だけ取り直す（history の manifest.json を読む。limit は使わない）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# 手動起動が重なっても直列に動かす（history ブランチの push が競合しないように）
+concurrency:
+  group: fetch-history
+  cancel-in-progress: false
+
+env:
+  SHARDS: "8"   # 何組に分けて取るか
+
+jobs:
+  universe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      shards: ${{ steps.build.outputs.shards }}
+      branch: ${{ steps.build.outputs.branch }}
+      limit: ${{ steps.build.outputs.limit }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Self test
+        # 壊れたまま何時間も取得しないように、最初に道具の点検をする（Yahoo には接続しない）
+        run: python history/selftest.py
+
+      - name: Build universe
+        id: build
+        env:
+          LIMIT_IN: ${{ inputs.limit }}
+          ONLY_FAILED: ${{ inputs.only_failed }}
+        run: |
+          set -euo pipefail
+          case "$LIMIT_IN" in
+            ''|*[!0-9]*) echo "::error::limit は 0 以上の整数で指定する"; exit 1 ;;
+          esac
+          LIMIT="$LIMIT_IN"
+          BRANCH=history
+          EXTRA=()
+          if [ "$ONLY_FAILED" = "true" ]; then
+            LIMIT=0
+            curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/history/manifest.json" -o prev_manifest.json
+            EXTRA=(--only-failed-from prev_manifest.json)
+          elif [ "$LIMIT" != "0" ]; then
+            BRANCH=history-trial
+          fi
+          mkdir -p uni
+          python history/build_universe.py --tickers tickers.txt --out uni --shards "$SHARDS" --limit "$LIMIT" "${EXTRA[@]}"
+          echo "shards=$(python -c "import json; print(json.dumps(json.load(open('uni/universe_meta.json'))['shards']))")" >> "$GITHUB_OUTPUT"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "limit=$LIMIT" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universe
+          path: uni
+          retention-days: 3
+
+  fetch:
+    needs: universe
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false     # 1組が失敗してもほかの組は続ける（失敗した組の銘柄は「取れなかった」に数える）
+      max-parallel: 2      # Yahoo への問い合わせが集中しないように、同時に動かすのは2組まで
+      matrix:
+        shard: ${{ fromJson(needs.universe.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: universe
+          path: uni
+
+      - name: Fetch
+        env:
+          SHARD: ${{ matrix.shard }}
+        # 95分で自分から止まり、そこまでの分を保存する（ジョブの制限 110分より手前）
+        run: python history/fetch_history.py --universe uni/universe.csv --shard "$SHARD" --out shards --time-budget-min 95
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shards
+          retention-days: 3
+          if-no-files-found: warn
+
+  merge:
+    needs: [universe, fetch]
+    # 組の一部が失敗していても、まとめと検査は行う（足りない分は検査で分かる）
+    if: ${{ !cancelled() && needs.universe.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BRANCH: ${{ needs.universe.outputs.branch }}
+      LIMIT: ${{ needs.universe.outputs.limit }}
+      ONLY_FAILED: ${{ inputs.only_failed }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: universe
+          path: uni
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: shards
+          merge-multiple: true
+
+      - name: Get data branch
+        # 検査で、いまの data ブランチの終値と突き合わせる
+        run: git clone -q --depth 1 -b data "https://github.com/${GITHUB_REPOSITORY}.git" databranch
+
+      - name: Get previous history
+        if: ${{ inputs.only_failed }}
+        run: git clone -q --depth 1 -b history "https://github.com/${GITHUB_REPOSITORY}.git" prev
+
+      - name: Merge and check
+        id: merge
+        run: |
+          set -euo pipefail
+          ARGS=(--shards-dir shards --universe-dir uni --out hist_out --data-dir databranch --limit "$LIMIT")
+          if [ "$ONLY_FAILED" = "true" ]; then ARGS+=(--prev-dir prev); fi
+          if [ "$BRANCH" = "history-trial" ]; then ARGS+=(--trial); fi
+          python history/merge_check.py "${ARGS[@]}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: history-result
+          path: hist_out
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd hist_out
+          git init -q && git checkout -q -b "$BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "history $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
+
+      - name: Publish check results only
+        # 検査に外れたときは history を更新せず、検査の結果（小さいファイルだけ）を history-rejected に置く。日足は上の成果物に残る
+        if: ${{ failure() && steps.merge.outcome == 'failure' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p rejected
+          for f in manifest.json anomalies.csv universe.csv universe_excluded.csv universe_meta.json README.md; do
+            if [ -f "hist_out/$f" ]; then cp "hist_out/$f" rejected/; fi
+          done
+          cd rejected
+          if [ -z "$(ls -A)" ]; then echo "置くファイルが無い"; exit 0; fi
+          git init -q && git checkout -q -b history-rejected
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "rejected $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" history-rejected
