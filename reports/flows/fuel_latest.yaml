@@ -1,7 +1,7 @@
 # 買い戻しの燃料計の控え（追補08 B4.6a、FG-1.0）。定期実行（週次と、その週の最初の日次）が更新する。
 # 数字は公表・報道されたものの転記（reported_unverified）。4本のレポートがこのファイルを読む。項目名は変えない。
 schema: FG-1.0
-updated_jst: "2026-12-27 09:50 JST"
+updated_jst: "2026-12-29 07:20 JST"
 week_ending: 2026-12-18
 inputs:
   hf_net:
@@ -63,21 +63,21 @@ flows:
     via: "TheStreet Pro「The Week Ahead – The Bounce and the Chop Came on Schedule. Now the Fed, Broadcom and CPI Get Their Say」2026-12-06"
     as_of: 2026-12-04
   buyback_open_window_pct:
-    value: 60
-    publisher: "Goldman Sachs（S&P500。自粛期間の企業は 12/23 に約40%の見込み＝買える状態は約6割）。Citadel は 12/14 の約97%が最大で、1/27 に約23%まで下がる見込み"
-    via: "TheStreet Pro「The Week Ahead – Can a Virtuous Circle Save December?」（Neil Sethi）2026-12-20"
-    as_of: 2026-12-23
-    url: "https://pro.thestreet.com/market-commentary/the-week-ahead-can-a-virtuous-circle-save-december"
+    value: 50
+    publisher: "Goldman Sachs（S&P500。自粛期間の企業は 12/24 に約半分、12/31 に約3分の2、1月中旬に約94%の見込み＝買える状態は 12/24 に約5割）。Citadel は 12/14 の約97%が最大で、1/27 に約23%まで下がる見込み"
+    via: "TheStreet Pro「The Week Ahead – Santa's Window Is Open, Will the Next Buyers Please Step Up?」（Neil Sethi）2026-12-27 の週の号（ページに日付の表示なし。本文の S&P500 7,431・週間+1.8% で 12/24 終値の号と確認）"
+    as_of: 2026-12-24
+    url: "https://pro.thestreet.com/market-commentary/the-week-ahead-santas-window-is-open-will-the-next-buyers-please-step-up"
   retail:
     note: "BofA の個人の顧客は 12/7〜11 に米国株と ETF を約50億ドル売り越し（2008年以来の大きさ、9週連続の売り越し）"
     publisher: "BofA"
     via: "TheStreet Pro「The Week Ahead – Can a Virtuous Circle Save December?」（Neil Sethi）2026-12-20"
     as_of: 2026-12-11
   leveraged_etf:
-    note: "BofA：1%の動きで S&P500 を約9.4億ドル・ナスダック100 を約25億ドル売買する必要。HRA：水・木（12/16〜17）に約392億ドルの買い"
-    publisher: "BofA、HRA"
-    via: "TheStreet Pro「The Week Ahead – Can a Virtuous Circle Save December?」（Neil Sethi）2026-12-20"
-    as_of: 2026-12-18
+    note: "HRA：前の週（12/15〜18）に約310億ドルの買い。12/21〜24 の4日はほぼ横ばい（差し引き約20億ドルの売り）"
+    publisher: "HRA"
+    via: "TheStreet Pro「The Week Ahead – Santa's Window Is Open, Will the Next Buyers Please Step Up?」（Neil Sethi）2026-12-27 の週の号"
+    as_of: 2026-12-24
 sector_note: "Deutsche Bank：大型グロース・テックの持ち高は −0.35標準偏差で下から16%（前週は −0.17、23%）。エネルギーだけが買い越し（76%）。Goldman：グロス・レバレッジは200.6%で過去1年の下から3%。ヘッジファンドは 12/17 までの週に4か月ぶりの大きさで米国株を買い越した"
 line_ja: "買い戻しの燃料：残り約8割（多い。12/18 週のデータ）。プロ（ヘッジファンド）の買い持ちは過去1年の下から22%（Goldman Sachs）、自分の判断で売買する投資家は18%、機械的に売買するファンドは18%の位置（Deutsche Bank）。機械的な売買の見込みは 12/21 の週に 横ばいなら約28億ドルの買い・上げれば約117億ドルの買い（Goldman）"
 notes:
@@ -85,3 +85,5 @@ notes:
   - "位置の平均 19.3%（22・18・18 の平均）→ 残り 80.7% → 10%刻みの四捨五入で残り約8割。hf_net は今回1年の百分位（前回は5年の8%、1年では18%）"
   - "自分の判断で売買する投資家は 4%→18% に上がり、ヘッジファンドは4か月ぶりの買い越し。12/16〜18 の反発で燃料が使われ始めた"
   - "取得したのは記事の前半（約10万字）だけ。後半に別の数字がある可能性は未確認"
+  - "2026-12-29 の日次（基準日 12/28、その週の最初の日次）で 12/27 の週の号を取得。Goldman のネット・レバレッジと Deutsche Bank の百分位は記事に無く、燃料計の入力（12/17 時点、基準日から14日以内）と残り約8割はそのまま。自社株買い（buyback_open_window_pct）とレバレッジETF（leveraged_etf）だけ差し替えた"
+  - "同じ号のほかの数字（報道の転記、reported_unverified）：Goldman の CTA は 12/18 時点で約300億ドルの売り持ち、1か月の見込みは横ばい165億・上昇622億・下落40億ドルの買い（前の号と同じ）。年金の月末の買いは Goldman が約320億ドル、筆者の繰り越しで約200億ドル。ボラティリティ・コントロール型のファンドは前の週に約290億ドル買い、2月までは大きな買いは見込みにくい"
