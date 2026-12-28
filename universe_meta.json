@@ -1,0 +1,39 @@
+{
+  "nasdaqlisted": {
+    "source": "https://www.nasdaqtrader.com/dynamic/symdir/nasdaqlisted.txt",
+    "file_creation_time": "1227202621:31",
+    "rows": 5583
+  },
+  "otherlisted": {
+    "source": "https://www.nasdaqtrader.com/dynamic/symdir/otherlisted.txt",
+    "file_creation_time": "1227202621:31",
+    "rows": 7716
+  },
+  "generated_utc": "2026-12-28T07:19:27Z",
+  "limit": 200,
+  "only_failed": false,
+  "listed_rows": 13299,
+  "excluded": {
+    "etf": 5884,
+    "warrant": 439,
+    "symbol_form": 370,
+    "fund": 276,
+    "unit": 247,
+    "debt": 168,
+    "preferred": 134,
+    "right": 132,
+    "test": 38
+  },
+  "universe": 313,
+  "pinned": 117,
+  "shards": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ]
+}

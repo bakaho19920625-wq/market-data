@@ -1,0 +1,1924 @@
+{
+ "generated_utc": "2026-12-28T07:23:53Z",
+ "mode": "trial",
+ "limit": 200,
+ "source": "Yahoo Finance via yfinance (unofficial)",
+ "yfinance_version": "1.9.0",
+ "start": "1995-01-01",
+ "expected_session": "2026-12-24",
+ "last_date": "2026-12-24",
+ "stage2": {
+  "window_days": 50,
+  "min_median_dollar_volume": 5000000
+ },
+ "rows": 1238583,
+ "bytes": 20692533,
+ "bytes_per_row": 16.71,
+ "rows_trimmed_after_expected_session": 0,
+ "rows_missing_open_high_low": 0,
+ "counts": {
+  "requested": 313,
+  "ok": 313,
+  "kept": 246,
+  "dropped": 67,
+  "dropped_short": 2,
+  "dropped_illiquid": 65,
+  "failed": 0,
+  "anomalies": 152
+ },
+ "timing": {
+  "fetch_seconds_total": 203.1,
+  "shards": [
+   {
+    "shard": 0,
+    "requested": 73,
+    "ok": 73,
+    "seconds": 29.9,
+    "batches": 11,
+    "retries": 0,
+    "recovered_on_second_try": 0,
+    "batch_seconds_median": 0.4,
+    "batch_seconds_max": 1.6
+   },
+   {
+    "shard": 1,
+    "requested": 34,
+    "ok": 34,
+    "seconds": 69.1,
+    "batches": 2,
+    "retries": 0,
+    "recovered_on_second_try": 1,
+    "batch_seconds_median": 1.4,
+    "batch_seconds_max": 1.8
+   },
+   {
+    "shard": 2,
+    "requested": 35,
+    "ok": 35,
+    "seconds": 68.7,
+    "batches": 2,
+    "retries": 0,
+    "recovered_on_second_try": 1,
+    "batch_seconds_median": 1.25,
+    "batch_seconds_max": 1.6
+   },
+   {
+    "shard": 3,
+    "requested": 34,
+    "ok": 34,
+    "seconds": 7.6,
+    "batches": 2,
+    "retries": 0,
+    "recovered_on_second_try": 0,
+    "batch_seconds_median": 1.7999999999999998,
+    "batch_seconds_max": 2.4
+   },
+   {
+    "shard": 4,
+    "requested": 34,
+    "ok": 34,
+    "seconds": 7.0,
+    "batches": 2,
+    "retries": 0,
+    "recovered_on_second_try": 0,
+    "batch_seconds_median": 1.4500000000000002,
+    "batch_seconds_max": 2.1
+   },
+   {
+    "shard": 5,
+    "requested": 35,
+    "ok": 35,
+    "seconds": 7.4,
+    "batches": 2,
+    "retries": 0,
+    "recovered_on_second_try": 0,
+    "batch_seconds_median": 1.7000000000000002,
+    "batch_seconds_max": 2.2
+   },
+   {
+    "shard": 6,
+    "requested": 34,
+    "ok": 34,
+    "seconds": 6.6,
+    "batches": 2,
+    "retries": 0,
+    "recovered_on_second_try": 0,
+    "batch_seconds_median": 1.3,
+    "batch_seconds_max": 1.5
+   },
+   {
+    "shard": 7,
+    "requested": 34,
+    "ok": 34,
+    "seconds": 6.8,
+    "batches": 2,
+    "retries": 0,
+    "recovered_on_second_try": 0,
+    "batch_seconds_median": 1.4,
+    "batch_seconds_max": 1.8
+   }
+  ]
+ },
+ "checks": {
+  "ok_pct": {
+   "value": 100.0,
+   "need": ">= 97.0",
+   "pass": true
+  },
+  "duplicates": {
+   "value": 0,
+   "need": "== 0",
+   "pass": true
+  },
+  "impossible_values": {
+   "value": 0,
+   "need": "== 0",
+   "pass": true
+  },
+  "last_date": {
+   "value": "2026-12-24",
+   "need": ">= 2026-12-24",
+   "pass": true
+  },
+  "spy_max_gap_days": {
+   "value": 7,
+   "need": "<= 7",
+   "pass": true
+  },
+  "crosscheck_match_pct": {
+   "value": 100.0,
+   "need": ">= 99",
+   "compared_tickers": 69,
+   "mismatched": [],
+   "pass": true
+  },
+  "max_file_mb": {
+   "value": 20.693,
+   "need": "<= 45.0",
+   "pass": true
+  },
+  "total_mb": {
+   "value": 20.693,
+   "need": "<= 600.0",
+   "pass": true
+  }
+ },
+ "passed": true,
+ "files": [
+  {
+   "name": "prices_00.csv.gz",
+   "rows": 1238583,
+   "tickers": 246,
+   "bytes": 20692533
+  }
+ ],
+ "tickers": {
+  "A": {
+   "first": "1999-11-18",
+   "last": "2026-12-24",
+   "rows": 6816,
+   "file": "prices_00.csv.gz"
+  },
+  "AA": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AADX": {
+   "first": "2026-06-03",
+   "last": "2026-12-24",
+   "rows": 143,
+   "file": "prices_00.csv.gz"
+  },
+  "AAL": {
+   "first": "2005-09-27",
+   "last": "2026-12-24",
+   "rows": 5345,
+   "file": "prices_00.csv.gz"
+  },
+  "AAMI": {
+   "first": "2014-10-09",
+   "last": "2026-12-24",
+   "rows": 3071,
+   "file": "prices_00.csv.gz"
+  },
+  "AAOI": {
+   "first": "2013-09-26",
+   "last": "2026-12-24",
+   "rows": 3332,
+   "file": "prices_00.csv.gz"
+  },
+  "AAON": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AAP": {
+   "first": "2001-11-29",
+   "last": "2026-12-24",
+   "rows": 6308,
+   "file": "prices_00.csv.gz"
+  },
+  "AAPL": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AAT": {
+   "first": "2011-01-13",
+   "last": "2026-12-24",
+   "rows": 4011,
+   "file": "prices_00.csv.gz"
+  },
+  "AAUC": {
+   "first": "2024-08-15",
+   "last": "2026-12-24",
+   "rows": 593,
+   "file": "prices_00.csv.gz"
+  },
+  "ABAT": {
+   "first": "2016-02-24",
+   "last": "2026-12-24",
+   "rows": 2726,
+   "file": "prices_00.csv.gz"
+  },
+  "ABBV": {
+   "first": "2013-01-02",
+   "last": "2026-12-24",
+   "rows": 3517,
+   "file": "prices_00.csv.gz"
+  },
+  "ABCB": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "ABCL": {
+   "first": "2020-12-11",
+   "last": "2026-12-24",
+   "rows": 1516,
+   "file": "prices_00.csv.gz"
+  },
+  "ABEO": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "ABEV": {
+   "first": "1997-03-05",
+   "last": "2026-12-24",
+   "rows": 7500,
+   "file": "prices_00.csv.gz"
+  },
+  "ABG": {
+   "first": "2002-03-21",
+   "last": "2026-12-24",
+   "rows": 6232,
+   "file": "prices_00.csv.gz"
+  },
+  "ABM": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "ABNB": {
+   "first": "2020-12-10",
+   "last": "2026-12-24",
+   "rows": 1517,
+   "file": "prices_00.csv.gz"
+  },
+  "ABR": {
+   "first": "2004-04-07",
+   "last": "2026-12-24",
+   "rows": 5716,
+   "file": "prices_00.csv.gz"
+  },
+  "ABSI": {
+   "first": "2021-07-22",
+   "last": "2026-12-24",
+   "rows": 1364,
+   "file": "prices_00.csv.gz"
+  },
+  "ABT": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "CIBR": {
+   "first": "2015-07-07",
+   "last": "2026-12-24",
+   "rows": 2886,
+   "file": "prices_00.csv.gz"
+  },
+  "DIA": {
+   "first": "1998-01-20",
+   "last": "2026-12-24",
+   "rows": 7279,
+   "file": "prices_00.csv.gz"
+  },
+  "GLD": {
+   "first": "2004-11-18",
+   "last": "2026-12-24",
+   "rows": 5560,
+   "file": "prices_00.csv.gz"
+  },
+  "HYG": {
+   "first": "2007-04-11",
+   "last": "2026-12-24",
+   "rows": 4960,
+   "file": "prices_00.csv.gz"
+  },
+  "IBB": {
+   "first": "2001-02-12",
+   "last": "2026-12-24",
+   "rows": 6506,
+   "file": "prices_00.csv.gz"
+  },
+  "IGV": {
+   "first": "2001-07-17",
+   "last": "2026-12-24",
+   "rows": 6399,
+   "file": "prices_00.csv.gz"
+  },
+  "IWM": {
+   "first": "2000-05-26",
+   "last": "2026-12-24",
+   "rows": 6685,
+   "file": "prices_00.csv.gz"
+  },
+  "LQD": {
+   "first": "2002-07-30",
+   "last": "2026-12-24",
+   "rows": 6142,
+   "file": "prices_00.csv.gz"
+  },
+  "QQQ": {
+   "first": "1999-03-10",
+   "last": "2026-12-24",
+   "rows": 6993,
+   "file": "prices_00.csv.gz"
+  },
+  "RSP": {
+   "first": "2003-05-01",
+   "last": "2026-12-24",
+   "rows": 5952,
+   "file": "prices_00.csv.gz"
+  },
+  "SKYY": {
+   "first": "2011-07-06",
+   "last": "2026-12-24",
+   "rows": 3892,
+   "file": "prices_00.csv.gz"
+  },
+  "SMH": {
+   "first": "2000-06-05",
+   "last": "2026-12-24",
+   "rows": 6680,
+   "file": "prices_00.csv.gz"
+  },
+  "SOXL": {
+   "first": "2010-03-11",
+   "last": "2026-12-24",
+   "rows": 4225,
+   "file": "prices_00.csv.gz"
+  },
+  "SOXX": {
+   "first": "2001-07-13",
+   "last": "2026-12-24",
+   "rows": 6401,
+   "file": "prices_00.csv.gz"
+  },
+  "SPY": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "TLT": {
+   "first": "2002-07-30",
+   "last": "2026-12-24",
+   "rows": 6142,
+   "file": "prices_00.csv.gz"
+  },
+  "USO": {
+   "first": "2006-04-10",
+   "last": "2026-12-24",
+   "rows": 5211,
+   "file": "prices_00.csv.gz"
+  },
+  "UUP": {
+   "first": "2007-03-01",
+   "last": "2026-12-24",
+   "rows": 4988,
+   "file": "prices_00.csv.gz"
+  },
+  "VGT": {
+   "first": "2004-01-30",
+   "last": "2026-12-24",
+   "rows": 5763,
+   "file": "prices_00.csv.gz"
+  },
+  "XBI": {
+   "first": "2006-02-06",
+   "last": "2026-12-24",
+   "rows": 5255,
+   "file": "prices_00.csv.gz"
+  },
+  "XLB": {
+   "first": "1998-12-22",
+   "last": "2026-12-24",
+   "rows": 7045,
+   "file": "prices_00.csv.gz"
+  },
+  "XLC": {
+   "first": "2018-06-19",
+   "last": "2026-12-24",
+   "rows": 2142,
+   "file": "prices_00.csv.gz"
+  },
+  "XLE": {
+   "first": "1998-12-22",
+   "last": "2026-12-24",
+   "rows": 7045,
+   "file": "prices_00.csv.gz"
+  },
+  "XLF": {
+   "first": "1998-12-22",
+   "last": "2026-12-24",
+   "rows": 7045,
+   "file": "prices_00.csv.gz"
+  },
+  "XLI": {
+   "first": "1998-12-22",
+   "last": "2026-12-24",
+   "rows": 7045,
+   "file": "prices_00.csv.gz"
+  },
+  "XLK": {
+   "first": "1998-12-22",
+   "last": "2026-12-24",
+   "rows": 7045,
+   "file": "prices_00.csv.gz"
+  },
+  "XLP": {
+   "first": "1998-12-22",
+   "last": "2026-12-24",
+   "rows": 7045,
+   "file": "prices_00.csv.gz"
+  },
+  "XLRE": {
+   "first": "2015-10-08",
+   "last": "2026-12-24",
+   "rows": 2820,
+   "file": "prices_00.csv.gz"
+  },
+  "XLU": {
+   "first": "1998-12-22",
+   "last": "2026-12-24",
+   "rows": 7045,
+   "file": "prices_00.csv.gz"
+  },
+  "XLV": {
+   "first": "1998-12-22",
+   "last": "2026-12-24",
+   "rows": 7045,
+   "file": "prices_00.csv.gz"
+  },
+  "XLY": {
+   "first": "1998-12-22",
+   "last": "2026-12-24",
+   "rows": 7045,
+   "file": "prices_00.csv.gz"
+  },
+  "^GSPC": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "^IXIC": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "^SKEW": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 7975,
+   "file": "prices_00.csv.gz"
+  },
+  "^VIX": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8052,
+   "file": "prices_00.csv.gz"
+  },
+  "^VIX3M": {
+   "first": "2006-07-17",
+   "last": "2026-12-24",
+   "rows": 5144,
+   "file": "prices_00.csv.gz"
+  },
+  "^VIX9D": {
+   "first": "2011-01-04",
+   "last": "2026-12-24",
+   "rows": 4018,
+   "file": "prices_00.csv.gz"
+  },
+  "^VVIX": {
+   "first": "2007-01-03",
+   "last": "2026-12-24",
+   "rows": 5018,
+   "file": "prices_00.csv.gz"
+  },
+  "ABTC": {
+   "first": "2018-02-26",
+   "last": "2026-12-24",
+   "rows": 2221,
+   "file": "prices_00.csv.gz"
+  },
+  "ABTS": {
+   "first": "2014-04-10",
+   "last": "2026-12-24",
+   "rows": 3197,
+   "file": "prices_00.csv.gz"
+  },
+  "ABUS": {
+   "first": "2007-07-26",
+   "last": "2026-12-24",
+   "rows": 4886,
+   "file": "prices_00.csv.gz"
+  },
+  "ABVX": {
+   "first": "2023-10-20",
+   "last": "2026-12-24",
+   "rows": 798,
+   "file": "prices_00.csv.gz"
+  },
+  "ABX": {
+   "first": "2020-09-14",
+   "last": "2026-12-24",
+   "rows": 1579,
+   "file": "prices_00.csv.gz"
+  },
+  "ACAD": {
+   "first": "2004-05-27",
+   "last": "2026-12-24",
+   "rows": 5681,
+   "file": "prices_00.csv.gz"
+  },
+  "ACB": {
+   "first": "2014-07-15",
+   "last": "2026-12-24",
+   "rows": 3132,
+   "file": "prices_00.csv.gz"
+  },
+  "ACCO": {
+   "first": "2005-08-17",
+   "last": "2026-12-24",
+   "rows": 5373,
+   "file": "prices_00.csv.gz"
+  },
+  "ACCV": {
+   "first": "2026-10-06",
+   "last": "2026-12-24",
+   "rows": 57,
+   "file": "prices_00.csv.gz"
+  },
+  "ACDC": {
+   "first": "2022-05-13",
+   "last": "2026-12-24",
+   "rows": 1159,
+   "file": "prices_00.csv.gz"
+  },
+  "ACEL": {
+   "first": "2017-08-24",
+   "last": "2026-12-24",
+   "rows": 2347,
+   "file": "prices_00.csv.gz"
+  },
+  "ACET": {
+   "first": "2018-01-26",
+   "last": "2026-12-24",
+   "rows": 2241,
+   "file": "prices_00.csv.gz"
+  },
+  "ACGL": {
+   "first": "1995-09-14",
+   "last": "2026-12-24",
+   "rows": 7872,
+   "file": "prices_00.csv.gz"
+  },
+  "ACHC": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "ACHR": {
+   "first": "2020-12-18",
+   "last": "2026-12-24",
+   "rows": 1511,
+   "file": "prices_00.csv.gz"
+  },
+  "ACI": {
+   "first": "2020-06-26",
+   "last": "2026-12-24",
+   "rows": 1633,
+   "file": "prices_00.csv.gz"
+  },
+  "ACIC": {
+   "first": "2007-11-07",
+   "last": "2026-12-24",
+   "rows": 4813,
+   "file": "prices_00.csv.gz"
+  },
+  "ACIW": {
+   "first": "1995-02-24",
+   "last": "2026-12-24",
+   "rows": 8012,
+   "file": "prices_00.csv.gz"
+  },
+  "ACLS": {
+   "first": "2000-07-11",
+   "last": "2026-12-24",
+   "rows": 6655,
+   "file": "prices_00.csv.gz"
+  },
+  "ACM": {
+   "first": "2007-05-10",
+   "last": "2026-12-24",
+   "rows": 4939,
+   "file": "prices_00.csv.gz"
+  },
+  "ACMR": {
+   "first": "2017-11-02",
+   "last": "2026-12-24",
+   "rows": 2298,
+   "file": "prices_00.csv.gz"
+  },
+  "ACN": {
+   "first": "2001-07-19",
+   "last": "2026-12-24",
+   "rows": 6397,
+   "file": "prices_00.csv.gz"
+  },
+  "ACNT": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "ACR": {
+   "first": "2006-02-07",
+   "last": "2026-12-24",
+   "rows": 5254,
+   "file": "prices_00.csv.gz"
+  },
+  "ACRE": {
+   "first": "2012-04-27",
+   "last": "2026-12-24",
+   "rows": 3687,
+   "file": "prices_00.csv.gz"
+  },
+  "ACRS": {
+   "first": "2015-10-06",
+   "last": "2026-12-24",
+   "rows": 2822,
+   "file": "prices_00.csv.gz"
+  },
+  "ACT": {
+   "first": "2021-09-16",
+   "last": "2026-12-24",
+   "rows": 1325,
+   "file": "prices_00.csv.gz"
+  },
+  "ACTG": {
+   "first": "2002-12-16",
+   "last": "2026-12-24",
+   "rows": 6045,
+   "file": "prices_00.csv.gz"
+  },
+  "AD": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "ADAM": {
+   "first": "2004-07-26",
+   "last": "2026-12-24",
+   "rows": 5642,
+   "file": "prices_00.csv.gz"
+  },
+  "ADBE": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "ADC": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "ADCT": {
+   "first": "2020-05-18",
+   "last": "2026-12-24",
+   "rows": 1661,
+   "file": "prices_00.csv.gz"
+  },
+  "ADEA": {
+   "first": "2003-11-13",
+   "last": "2026-12-24",
+   "rows": 5815,
+   "file": "prices_00.csv.gz"
+  },
+  "ADI": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "ADIG": {
+   "first": "2026-07-30",
+   "last": "2026-12-24",
+   "rows": 104,
+   "file": "prices_00.csv.gz"
+  },
+  "ADM": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "ADMA": {
+   "first": "2013-10-17",
+   "last": "2026-12-24",
+   "rows": 3317,
+   "file": "prices_00.csv.gz"
+  },
+  "ADNT": {
+   "first": "2016-10-17",
+   "last": "2026-12-24",
+   "rows": 2562,
+   "file": "prices_00.csv.gz"
+  },
+  "ADP": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "ADPT": {
+   "first": "2019-06-27",
+   "last": "2026-12-24",
+   "rows": 1885,
+   "file": "prices_00.csv.gz"
+  },
+  "ADRX": {
+   "first": "2026-09-25",
+   "last": "2026-12-24",
+   "rows": 64,
+   "file": "prices_00.csv.gz"
+  },
+  "ADSK": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "ADT": {
+   "first": "2018-01-19",
+   "last": "2026-12-24",
+   "rows": 2246,
+   "file": "prices_00.csv.gz"
+  },
+  "ADTN": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "ADUR": {
+   "first": "2024-08-15",
+   "last": "2026-12-24",
+   "rows": 593,
+   "file": "prices_00.csv.gz"
+  },
+  "ADUS": {
+   "first": "2009-10-28",
+   "last": "2026-12-24",
+   "rows": 4316,
+   "file": "prices_00.csv.gz"
+  },
+  "ADV": {
+   "first": "2020-01-02",
+   "last": "2026-12-24",
+   "rows": 1755,
+   "file": "prices_00.csv.gz"
+  },
+  "AEE": {
+   "first": "1998-01-02",
+   "last": "2026-12-24",
+   "rows": 7290,
+   "file": "prices_00.csv.gz"
+  },
+  "AEG": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AEHR": {
+   "first": "1997-08-15",
+   "last": "2026-12-24",
+   "rows": 7386,
+   "file": "prices_00.csv.gz"
+  },
+  "AEI": {
+   "first": "2020-11-25",
+   "last": "2026-12-24",
+   "rows": 1527,
+   "file": "prices_00.csv.gz"
+  },
+  "AEIS": {
+   "first": "1995-11-17",
+   "last": "2026-12-24",
+   "rows": 7826,
+   "file": "prices_00.csv.gz"
+  },
+  "AEM": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AEO": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AEP": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AER": {
+   "first": "2006-11-21",
+   "last": "2026-12-24",
+   "rows": 5054,
+   "file": "prices_00.csv.gz"
+  },
+  "AERO": {
+   "first": "2025-11-06",
+   "last": "2026-12-24",
+   "rows": 285,
+   "file": "prices_00.csv.gz"
+  },
+  "AESI": {
+   "first": "2023-03-09",
+   "last": "2026-12-24",
+   "rows": 954,
+   "file": "prices_00.csv.gz"
+  },
+  "AETR": {
+   "first": "2008-08-15",
+   "last": "2026-12-24",
+   "rows": 4619,
+   "file": "prices_00.csv.gz"
+  },
+  "AEVA": {
+   "first": "2020-02-27",
+   "last": "2026-12-24",
+   "rows": 1717,
+   "file": "prices_00.csv.gz"
+  },
+  "AEYE": {
+   "first": "2013-04-26",
+   "last": "2026-12-24",
+   "rows": 3438,
+   "file": "prices_00.csv.gz"
+  },
+  "AFG": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AFL": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AFRM": {
+   "first": "2021-01-13",
+   "last": "2026-12-24",
+   "rows": 1495,
+   "file": "prices_00.csv.gz"
+  },
+  "AFYA": {
+   "first": "2019-07-19",
+   "last": "2026-12-24",
+   "rows": 1870,
+   "file": "prices_00.csv.gz"
+  },
+  "AG": {
+   "first": "2006-11-28",
+   "last": "2026-12-24",
+   "rows": 5050,
+   "file": "prices_00.csv.gz"
+  },
+  "AGBK": {
+   "first": "2026-02-11",
+   "last": "2026-12-24",
+   "rows": 220,
+   "file": "prices_00.csv.gz"
+  },
+  "AGCO": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AGEN": {
+   "first": "2000-02-08",
+   "last": "2026-12-24",
+   "rows": 6761,
+   "file": "prices_00.csv.gz"
+  },
+  "AGI": {
+   "first": "2003-05-02",
+   "last": "2026-12-24",
+   "rows": 5951,
+   "file": "prices_00.csv.gz"
+  },
+  "AGIG": {
+   "first": "2002-01-22",
+   "last": "2026-12-24",
+   "rows": 6273,
+   "file": "prices_00.csv.gz"
+  },
+  "AGIO": {
+   "first": "2013-07-24",
+   "last": "2026-12-24",
+   "rows": 3377,
+   "file": "prices_00.csv.gz"
+  },
+  "AGL": {
+   "first": "2021-04-15",
+   "last": "2026-12-24",
+   "rows": 1432,
+   "file": "prices_00.csv.gz"
+  },
+  "AGLT": {
+   "first": "2026-02-09",
+   "last": "2026-12-24",
+   "rows": 222,
+   "file": "prices_00.csv.gz"
+  },
+  "AGM": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AGNC": {
+   "first": "2008-05-15",
+   "last": "2026-12-24",
+   "rows": 4683,
+   "file": "prices_00.csv.gz"
+  },
+  "AGNT": {
+   "first": "2018-02-07",
+   "last": "2026-12-24",
+   "rows": 2233,
+   "file": "prices_00.csv.gz"
+  },
+  "AGO": {
+   "first": "2004-04-23",
+   "last": "2026-12-24",
+   "rows": 5705,
+   "file": "prices_00.csv.gz"
+  },
+  "AGPU": {
+   "first": "2010-05-03",
+   "last": "2026-12-24",
+   "rows": 4189,
+   "file": "prices_00.csv.gz"
+  },
+  "AGRO": {
+   "first": "2011-01-28",
+   "last": "2026-12-24",
+   "rows": 4001,
+   "file": "prices_00.csv.gz"
+  },
+  "AGX": {
+   "first": "1995-08-18",
+   "last": "2026-12-24",
+   "rows": 7890,
+   "file": "prices_00.csv.gz"
+  },
+  "AGYS": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AHCO": {
+   "first": "2018-05-31",
+   "last": "2026-12-24",
+   "rows": 2155,
+   "file": "prices_00.csv.gz"
+  },
+  "AHR": {
+   "first": "2024-02-07",
+   "last": "2026-12-24",
+   "rows": 724,
+   "file": "prices_00.csv.gz"
+  },
+  "AHRT": {
+   "first": "2013-05-08",
+   "last": "2026-12-24",
+   "rows": 3430,
+   "file": "prices_00.csv.gz"
+  },
+  "AI": {
+   "first": "2020-12-09",
+   "last": "2026-12-24",
+   "rows": 1518,
+   "file": "prices_00.csv.gz"
+  },
+  "AIFA": {
+   "first": "2017-10-25",
+   "last": "2026-12-24",
+   "rows": 2304,
+   "file": "prices_00.csv.gz"
+  },
+  "AIFC": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AIFU": {
+   "first": "2007-11-01",
+   "last": "2026-12-24",
+   "rows": 4817,
+   "file": "prices_00.csv.gz"
+  },
+  "AIG": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AII": {
+   "first": "2025-05-08",
+   "last": "2026-12-24",
+   "rows": 411,
+   "file": "prices_00.csv.gz"
+  },
+  "AIIO": {
+   "first": "2020-03-20",
+   "last": "2026-12-24",
+   "rows": 1701,
+   "file": "prices_00.csv.gz"
+  },
+  "AIM": {
+   "first": "1996-07-12",
+   "last": "2026-12-24",
+   "rows": 7663,
+   "file": "prices_00.csv.gz"
+  },
+  "AIN": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AIOT": {
+   "first": "1999-06-30",
+   "last": "2026-12-24",
+   "rows": 6915,
+   "file": "prices_00.csv.gz"
+  },
+  "AIP": {
+   "first": "2021-10-27",
+   "last": "2026-12-24",
+   "rows": 1296,
+   "file": "prices_00.csv.gz"
+  },
+  "AIR": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AIRE": {
+   "first": "2023-10-23",
+   "last": "2026-12-24",
+   "rows": 797,
+   "file": "prices_00.csv.gz"
+  },
+  "AIRG": {
+   "first": "2016-08-12",
+   "last": "2026-12-24",
+   "rows": 2607,
+   "file": "prices_00.csv.gz"
+  },
+  "AIRJ": {
+   "first": "2022-02-01",
+   "last": "2026-12-24",
+   "rows": 1230,
+   "file": "prices_00.csv.gz"
+  },
+  "AIRO": {
+   "first": "2025-06-13",
+   "last": "2026-12-24",
+   "rows": 386,
+   "file": "prices_00.csv.gz"
+  },
+  "AIRS": {
+   "first": "2021-10-29",
+   "last": "2026-12-24",
+   "rows": 1294,
+   "file": "prices_00.csv.gz"
+  },
+  "AIRT": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AISP": {
+   "first": "2021-05-10",
+   "last": "2026-12-24",
+   "rows": 1415,
+   "file": "prices_00.csv.gz"
+  },
+  "AIT": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AIV": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AIZ": {
+   "first": "2004-02-05",
+   "last": "2026-12-24",
+   "rows": 5759,
+   "file": "prices_00.csv.gz"
+  },
+  "AJG": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AKAM": {
+   "first": "1999-10-29",
+   "last": "2026-12-24",
+   "rows": 6830,
+   "file": "prices_00.csv.gz"
+  },
+  "ALAB": {
+   "first": "2024-03-20",
+   "last": "2026-12-24",
+   "rows": 695,
+   "file": "prices_00.csv.gz"
+  },
+  "AMAT": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AMD": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "AMKR": {
+   "first": "1998-05-01",
+   "last": "2026-12-24",
+   "rows": 7208,
+   "file": "prices_00.csv.gz"
+  },
+  "AMZN": {
+   "first": "1997-05-15",
+   "last": "2026-12-24",
+   "rows": 7450,
+   "file": "prices_00.csv.gz"
+  },
+  "ANET": {
+   "first": "2014-06-06",
+   "last": "2026-12-24",
+   "rows": 3158,
+   "file": "prices_00.csv.gz"
+  },
+  "APH": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "APP": {
+   "first": "2021-04-15",
+   "last": "2026-12-24",
+   "rows": 1432,
+   "file": "prices_00.csv.gz"
+  },
+  "ARM": {
+   "first": "2023-09-14",
+   "last": "2026-12-24",
+   "rows": 824,
+   "file": "prices_00.csv.gz"
+  },
+  "ASML": {
+   "first": "1995-03-15",
+   "last": "2026-12-24",
+   "rows": 7999,
+   "file": "prices_00.csv.gz"
+  },
+  "AVGO": {
+   "first": "2009-08-06",
+   "last": "2026-12-24",
+   "rows": 4374,
+   "file": "prices_00.csv.gz"
+  },
+  "AVPT": {
+   "first": "2019-11-05",
+   "last": "2026-12-24",
+   "rows": 1794,
+   "file": "prices_00.csv.gz"
+  },
+  "CAMT": {
+   "first": "2000-07-28",
+   "last": "2026-12-24",
+   "rows": 6642,
+   "file": "prices_00.csv.gz"
+  },
+  "CDNS": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "CIEN": {
+   "first": "1997-02-07",
+   "last": "2026-12-24",
+   "rows": 7517,
+   "file": "prices_00.csv.gz"
+  },
+  "COHR": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "CRDO": {
+   "first": "2022-01-27",
+   "last": "2026-12-24",
+   "rows": 1233,
+   "file": "prices_00.csv.gz"
+  },
+  "CRM": {
+   "first": "2004-06-23",
+   "last": "2026-12-24",
+   "rows": 5664,
+   "file": "prices_00.csv.gz"
+  },
+  "CRWD": {
+   "first": "2019-06-12",
+   "last": "2026-12-24",
+   "rows": 1896,
+   "file": "prices_00.csv.gz"
+  },
+  "CRWV": {
+   "first": "2025-03-28",
+   "last": "2026-12-24",
+   "rows": 439,
+   "file": "prices_00.csv.gz"
+  },
+  "CSCO": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "DDOG": {
+   "first": "2019-09-19",
+   "last": "2026-12-24",
+   "rows": 1827,
+   "file": "prices_00.csv.gz"
+  },
+  "DELL": {
+   "first": "2016-08-17",
+   "last": "2026-12-24",
+   "rows": 2604,
+   "file": "prices_00.csv.gz"
+  },
+  "ENTG": {
+   "first": "2000-07-11",
+   "last": "2026-12-24",
+   "rows": 6655,
+   "file": "prices_00.csv.gz"
+  },
+  "FORM": {
+   "first": "2003-06-12",
+   "last": "2026-12-24",
+   "rows": 5923,
+   "file": "prices_00.csv.gz"
+  },
+  "FTNT": {
+   "first": "2009-11-18",
+   "last": "2026-12-24",
+   "rows": 4301,
+   "file": "prices_00.csv.gz"
+  },
+  "GEN": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "GLW": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "GOOGL": {
+   "first": "2004-08-19",
+   "last": "2026-12-24",
+   "rows": 5624,
+   "file": "prices_00.csv.gz"
+  },
+  "HPE": {
+   "first": "2015-10-19",
+   "last": "2026-12-24",
+   "rows": 2813,
+   "file": "prices_00.csv.gz"
+  },
+  "IBM": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "INTC": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "INTU": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "KLAC": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "LITE": {
+   "first": "2015-07-23",
+   "last": "2026-12-24",
+   "rows": 2874,
+   "file": "prices_00.csv.gz"
+  },
+  "LRCX": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "LSCC": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "MCHP": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "MDB": {
+   "first": "2017-10-19",
+   "last": "2026-12-24",
+   "rows": 2308,
+   "file": "prices_00.csv.gz"
+  },
+  "MPWR": {
+   "first": "2004-11-19",
+   "last": "2026-12-24",
+   "rows": 5559,
+   "file": "prices_00.csv.gz"
+  },
+  "MRNA": {
+   "first": "2018-12-07",
+   "last": "2026-12-24",
+   "rows": 2023,
+   "file": "prices_00.csv.gz"
+  },
+  "MRVL": {
+   "first": "2000-06-30",
+   "last": "2026-12-24",
+   "rows": 6661,
+   "file": "prices_00.csv.gz"
+  },
+  "MSFT": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "MTSI": {
+   "first": "2012-03-15",
+   "last": "2026-12-24",
+   "rows": 3717,
+   "file": "prices_00.csv.gz"
+  },
+  "MU": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "NET": {
+   "first": "2019-09-13",
+   "last": "2026-12-24",
+   "rows": 1831,
+   "file": "prices_00.csv.gz"
+  },
+  "NOW": {
+   "first": "2012-06-29",
+   "last": "2026-12-24",
+   "rows": 3643,
+   "file": "prices_00.csv.gz"
+  },
+  "NVDA": {
+   "first": "1999-01-22",
+   "last": "2026-12-24",
+   "rows": 7025,
+   "file": "prices_00.csv.gz"
+  },
+  "NVMI": {
+   "first": "2000-04-11",
+   "last": "2026-12-24",
+   "rows": 6717,
+   "file": "prices_00.csv.gz"
+  },
+  "NXPI": {
+   "first": "2010-08-06",
+   "last": "2026-12-24",
+   "rows": 4122,
+   "file": "prices_00.csv.gz"
+  },
+  "OKTA": {
+   "first": "2017-04-07",
+   "last": "2026-12-24",
+   "rows": 2443,
+   "file": "prices_00.csv.gz"
+  },
+  "ON": {
+   "first": "2000-05-02",
+   "last": "2026-12-24",
+   "rows": 6703,
+   "file": "prices_00.csv.gz"
+  },
+  "ONTO": {
+   "first": "2019-10-28",
+   "last": "2026-12-24",
+   "rows": 1800,
+   "file": "prices_00.csv.gz"
+  },
+  "ORCL": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "PANW": {
+   "first": "2012-07-20",
+   "last": "2026-12-24",
+   "rows": 3629,
+   "file": "prices_00.csv.gz"
+  },
+  "PLTR": {
+   "first": "2020-09-30",
+   "last": "2026-12-24",
+   "rows": 1567,
+   "file": "prices_00.csv.gz"
+  },
+  "QCOM": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "RMBS": {
+   "first": "1997-05-14",
+   "last": "2026-12-24",
+   "rows": 7451,
+   "file": "prices_00.csv.gz"
+  },
+  "S": {
+   "first": "2021-06-30",
+   "last": "2026-12-24",
+   "rows": 1379,
+   "file": "prices_00.csv.gz"
+  },
+  "SITM": {
+   "first": "2019-11-20",
+   "last": "2026-12-24",
+   "rows": 1783,
+   "file": "prices_00.csv.gz"
+  },
+  "SMCI": {
+   "first": "2007-03-29",
+   "last": "2026-12-24",
+   "rows": 4968,
+   "file": "prices_00.csv.gz"
+  },
+  "SNOW": {
+   "first": "2020-09-16",
+   "last": "2026-12-24",
+   "rows": 1577,
+   "file": "prices_00.csv.gz"
+  },
+  "SNPS": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "SPOT": {
+   "first": "2018-04-03",
+   "last": "2026-12-24",
+   "rows": 2196,
+   "file": "prices_00.csv.gz"
+  },
+  "STX": {
+   "first": "2002-12-11",
+   "last": "2026-12-24",
+   "rows": 6048,
+   "file": "prices_00.csv.gz"
+  },
+  "SWKS": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "TEAM": {
+   "first": "2015-12-09",
+   "last": "2026-12-24",
+   "rows": 2777,
+   "file": "prices_00.csv.gz"
+  },
+  "TER": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "TLS": {
+   "first": "2020-11-19",
+   "last": "2026-12-24",
+   "rows": 1531,
+   "file": "prices_00.csv.gz"
+  },
+  "TSM": {
+   "first": "1997-10-09",
+   "last": "2026-12-24",
+   "rows": 7348,
+   "file": "prices_00.csv.gz"
+  },
+  "TXN": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "VRSN": {
+   "first": "1998-01-30",
+   "last": "2026-12-24",
+   "rows": 7271,
+   "file": "prices_00.csv.gz"
+  },
+  "WDAY": {
+   "first": "2012-10-12",
+   "last": "2026-12-24",
+   "rows": 3570,
+   "file": "prices_00.csv.gz"
+  },
+  "WDC": {
+   "first": "1995-01-03",
+   "last": "2026-12-24",
+   "rows": 8049,
+   "file": "prices_00.csv.gz"
+  },
+  "ZS": {
+   "first": "2018-03-16",
+   "last": "2026-12-24",
+   "rows": 2207,
+   "file": "prices_00.csv.gz"
+  }
+ },
+ "tickers_failed": [],
+ "tickers_dropped": {
+  "AAC": {
+   "reason": "illiquid",
+   "peak_usd": 23566
+  },
+  "AACG": {
+   "reason": "illiquid",
+   "peak_usd": 1907868
+  },
+  "AACI": {
+   "reason": "illiquid",
+   "peak_usd": 232198
+  },
+  "AACO": {
+   "reason": "illiquid",
+   "peak_usd": 10090
+  },
+  "AACP": {
+   "reason": "illiquid",
+   "peak_usd": 216626
+  },
+  "AAME": {
+   "reason": "illiquid",
+   "peak_usd": 835285
+  },
+  "AAPG": {
+   "reason": "illiquid",
+   "peak_usd": 981204
+  },
+  "AARD": {
+   "reason": "illiquid",
+   "peak_usd": 2214969
+  },
+  "AASE": {
+   "reason": "illiquid",
+   "peak_usd": 11525
+  },
+  "AATD": {
+   "reason": "illiquid",
+   "peak_usd": 1100562
+  },
+  "ABLV": {
+   "reason": "illiquid",
+   "peak_usd": 305389
+  },
+  "ABOS": {
+   "reason": "illiquid",
+   "peak_usd": 3678639
+  },
+  "ABVC": {
+   "reason": "illiquid",
+   "peak_usd": 845660
+  },
+  "ACAA": {
+   "reason": "illiquid",
+   "peak_usd": 14010
+  },
+  "ACCL": {
+   "reason": "illiquid",
+   "peak_usd": 240836
+  },
+  "ACFN": {
+   "reason": "illiquid",
+   "peak_usd": 2258230
+  },
+  "ACGC": {
+   "reason": "illiquid",
+   "peak_usd": 50796
+  },
+  "ACIU": {
+   "reason": "illiquid",
+   "peak_usd": 2644734
+  },
+  "ACNB": {
+   "reason": "illiquid",
+   "peak_usd": 4139042
+  },
+  "ACOG": {
+   "reason": "illiquid",
+   "peak_usd": 1056308
+  },
+  "ACON": {
+   "reason": "illiquid",
+   "peak_usd": 3700775
+  },
+  "ACCS": {
+   "reason": "illiquid",
+   "peak_usd": 675766
+  },
+  "ACRV": {
+   "reason": "illiquid",
+   "peak_usd": 1509246
+  },
+  "ACTU": {
+   "reason": "illiquid",
+   "peak_usd": 507284
+  },
+  "ACU": {
+   "reason": "illiquid",
+   "peak_usd": 2438248
+  },
+  "ACXP": {
+   "reason": "illiquid",
+   "peak_usd": 1036676
+  },
+  "ADAC": {
+   "reason": "illiquid",
+   "peak_usd": 53720
+  },
+  "ADBT": {
+   "reason": "short",
+   "peak_usd": null
+  },
+  "ADGM": {
+   "reason": "illiquid",
+   "peak_usd": 203285
+  },
+  "ADSE": {
+   "reason": "illiquid",
+   "peak_usd": 2346309
+  },
+  "ADVB": {
+   "reason": "illiquid",
+   "peak_usd": 1418815
+  },
+  "ADXN": {
+   "reason": "illiquid",
+   "peak_usd": 340288
+  },
+  "ADAG": {
+   "reason": "illiquid",
+   "peak_usd": 931872
+  },
+  "AEAQ": {
+   "reason": "illiquid",
+   "peak_usd": 92966
+  },
+  "AEBI": {
+   "reason": "illiquid",
+   "peak_usd": 4260084
+  },
+  "AEC": {
+   "reason": "illiquid",
+   "peak_usd": 1040840
+  },
+  "AEHL": {
+   "reason": "illiquid",
+   "peak_usd": 3220416
+  },
+  "AEMD": {
+   "reason": "illiquid",
+   "peak_usd": 4456800
+  },
+  "AENT": {
+   "reason": "illiquid",
+   "peak_usd": 557642
+  },
+  "AEON": {
+   "reason": "illiquid",
+   "peak_usd": 991596
+  },
+  "AERT": {
+   "reason": "illiquid",
+   "peak_usd": 689471
+  },
+  "AESP": {
+   "reason": "illiquid",
+   "peak_usd": 104926
+  },
+  "AEXA": {
+   "reason": "illiquid",
+   "peak_usd": 4311662
+  },
+  "AFCG": {
+   "reason": "illiquid",
+   "peak_usd": 3410427
+  },
+  "AFRI": {
+   "reason": "illiquid",
+   "peak_usd": 503030
+  },
+  "AGCC": {
+   "reason": "illiquid",
+   "peak_usd": 3298035
+  },
+  "AGM-A": {
+   "reason": "illiquid",
+   "peak_usd": 93800
+  },
+  "AGMB": {
+   "reason": "illiquid",
+   "peak_usd": 1968298
+  },
+  "AGMH": {
+   "reason": "illiquid",
+   "peak_usd": 2458123
+  },
+  "AGRZ": {
+   "reason": "illiquid",
+   "peak_usd": 494060
+  },
+  "AGXI": {
+   "reason": "illiquid",
+   "peak_usd": 234768
+  },
+  "AHG": {
+   "reason": "illiquid",
+   "peak_usd": 2467884
+  },
+  "AHMA": {
+   "reason": "illiquid",
+   "peak_usd": 1674234
+  },
+  "AIAI": {
+   "reason": "illiquid",
+   "peak_usd": 2649594
+  },
+  "AIB": {
+   "reason": "illiquid",
+   "peak_usd": 2546714
+  },
+  "AIBZ": {
+   "reason": "illiquid",
+   "peak_usd": 3944850
+  },
+  "AIDX": {
+   "reason": "short",
+   "peak_usd": null
+  },
+  "AIFF": {
+   "reason": "illiquid",
+   "peak_usd": 4089007
+  },
+  "AIIA": {
+   "reason": "illiquid",
+   "peak_usd": 116795
+  },
+  "AIIR": {
+   "reason": "illiquid",
+   "peak_usd": 866567
+  },
+  "AIMD": {
+   "reason": "illiquid",
+   "peak_usd": 307613
+  },
+  "AIOK": {
+   "reason": "illiquid",
+   "peak_usd": 695396
+  },
+  "AIOS": {
+   "reason": "illiquid",
+   "peak_usd": 1392880
+  },
+  "AIRI": {
+   "reason": "illiquid",
+   "peak_usd": 917882
+  },
+  "AIXI": {
+   "reason": "illiquid",
+   "peak_usd": 4813714
+  },
+  "AKA": {
+   "reason": "illiquid",
+   "peak_usd": 3778554
+  },
+  "AKAN": {
+   "reason": "illiquid",
+   "peak_usd": 2507015
+  }
+ }
+}

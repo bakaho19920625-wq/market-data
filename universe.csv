@@ -1,0 +1,314 @@
+ticker,symbol,name,exchange,pinned,shard
+A,A,"Agilent Technologies, Inc. Common Stock",N,False,0
+AA,AA,Alcoa Corporation Common Stock,N,False,0
+AAC,AAC,Ares Acquisition Corporation III Class A Ordinary Shares,N,False,0
+AACG,AACG,"ATA Creativity Global - American Depositary Shares, each representing two common shares",Q,False,0
+AACI,AACI,Armada Acquisition Corp. III - Class A Ordinary Share,Q,False,0
+AACO,AACO,Abony Acquisition Corp. I - Class A Ordinary Share,Q,False,0
+AACP,AACP,Apogee Acquisition Corp - Class A Ordinary Shares,Q,False,0
+AADX,AADX,"Applied Aerospace & Defense, Inc. Common Stock",N,False,0
+AAL,AAL,"American Airlines Group, Inc. - Common Stock",Q,False,0
+AAME,AAME,Atlantic American Corporation - Common Stock,Q,False,0
+AAMI,AAMI,Acadian Asset Management Inc. Common Stock,N,False,0
+AAOI,AAOI,"Applied Optoelectronics, Inc. - Common Stock",Q,False,0
+AAON,AAON,"AAON, Inc. - Common Stock",Q,False,0
+AAP,AAP,Advance Auto Parts Inc.,N,False,0
+AAPG,AAPG,Ascentage Pharma Group International - American Depository Shares,Q,False,0
+AAPL,AAPL,Apple Inc. - Common Stock,Q,True,0
+AARD,AARD,"Aardvark Therapeutics, Inc. - Common Stock",Q,False,0
+AASE,AASE,Agassi Sports Entertainment Corp. - Common stock,Q,False,0
+AAT,AAT,"American Assets Trust, Inc. Common Stock",N,False,0
+AATD,AATD,"Serapha Bio, Inc. - Common Stock",Q,False,0
+AAUC,AAUC,Allied Gold Corporation Common Shares,N,False,0
+ABAT,ABAT,American Battery Technology Company - Common Stock,Q,False,0
+ABBV,ABBV,AbbVie Inc. Common Stock,N,False,0
+ABCB,ABCB,Ameris Bancorp Common Stock,N,False,0
+ABCL,ABCL,AbCellera Biologics Inc. - Common Shares,Q,False,0
+ABEO,ABEO,Abeona Therapeutics Inc. - Common Stock,Q,False,0
+ABEV,ABEV,Ambev S.A. American Depositary Shares (Each representing 1 Common Share),N,False,0
+ABG,ABG,Asbury Automotive Group Inc Common Stock,N,False,0
+ABLV,ABLV,Able View Global Inc. - Class B Ordinary Shares,Q,False,0
+ABM,ABM,ABM Industries Incorporated Common Stock,N,False,0
+ABNB,ABNB,"Airbnb, Inc. - Class A Common Stock",Q,False,0
+ABOS,ABOS,"Acumen Pharmaceuticals, Inc. - Common Stock",Q,False,0
+ABR,ABR,Arbor Realty Trust Common Stock,N,False,0
+ABSI,ABSI,Absci Corporation - Common Stock,Q,False,0
+ABT,ABT,Abbott Laboratories Common Stock,N,False,0
+ABTC,ABTC,American Bitcoin Corp. - Class A Common Stock,Q,False,1
+ABTS,ABTS,Abits Group Inc - Ordinary Shares,Q,False,1
+ABUS,ABUS,Arbutus Biopharma Corporation - Common Stock,Q,False,1
+ABVC,ABVC,"ABVC BioPharma, Inc. - Common Stock",Q,False,1
+ABVX,ABVX,Abivax SA - American Depositary Shares,Q,False,1
+ABX,ABX,"Abacus Global Management, Inc. Class A Common Stock",N,False,1
+ACAA,ACAA,Averin Capital Acquisition Corp. - Class A Ordinary Shares,Q,False,1
+ACAD,ACAD,ACADIA Pharmaceuticals Inc. - Common Stock,Q,False,1
+ACB,ACB,Aurora Cannabis Inc. - Common Shares,Q,False,1
+ACCL,ACCL,Acco Group Holdings Limited - Class A Ordinary Shares,Q,False,1
+ACCO,ACCO,Acco Brands Corporation Common Stock,N,False,1
+ACCS,ACCS,ACCESS Newswire Inc. Common Stock,A,False,1
+ACCV,ACCV,Accelevation Holdings Corp. - Class A ordinary shares,Q,False,1
+ACDC,ACDC,ProFrac Holding Corp. - Class A Common Stock,Q,False,1
+ACEL,ACEL,"Accel Entertainment, Inc.",N,False,1
+ACET,ACET,"Adicet Bio, Inc. - Common Stock",Q,False,1
+ACFN,ACFN,"Acorn Energy, Inc. - Common Stock",Q,False,1
+ACGC,ACGC,ACP Holdings Acquisition Corp. - Class A Ordinary Shares,Q,False,1
+ACGL,ACGL,Arch Capital Group Ltd. - Common Stock,Q,False,1
+ACHC,ACHC,"Acadia Healthcare Company, Inc. - Common Stock",Q,False,1
+ACHR,ACHR,Archer Aviation Inc. Class A Common Stock,N,False,1
+ACI,ACI,"Albertsons Companies, Inc. Class A Common Stock",N,False,1
+ACIC,ACIC,American Coastal Insurance Corporation - Common Stock,Q,False,1
+ACIU,ACIU,AC Immune SA - Common Stock,Q,False,1
+ACIW,ACIW,"ACI Worldwide, Inc. - Common Stock",Q,False,1
+ACLS,ACLS,"Axcelis Technologies, Inc. - Common Stock",Q,False,1
+ACM,ACM,AECOM Common Stock,N,False,1
+ACMR,ACMR,"ACM Research, Inc. - Class A Common Stock",Q,False,1
+ACN,ACN,Accenture plc Class A Ordinary Shares (Ireland),N,False,1
+ACNB,ACNB,ACNB Corporation - Common Stock,Q,False,1
+ACNT,ACNT,Ascent Industries Co. - Common Stock,Q,False,1
+ACOG,ACOG,Alpha Cognition Inc. - Common Stock,Q,False,1
+ACON,ACON,"Aclarion, Inc. - Common Stock",Q,False,1
+ACR,ACR,ACRES Commercial Realty Corp. Common Stock,N,False,1
+ACRE,ACRE,Ares Commercial Real Estate Corporation Common Stock,N,False,2
+ACRS,ACRS,"Aclaris Therapeutics, Inc. - Common Stock",Q,False,2
+ACRV,ACRV,"Acrivon Therapeutics, Inc. - Common Stock",Q,False,2
+ACT,ACT,"Enact Holdings, Inc. - Common Stock",Q,False,2
+ACTG,ACTG,Acacia Research Corporation - Common Stock,Q,False,2
+ACTU,ACTU,"Actuate Therapeutics, Inc. - Common stock",Q,False,2
+ACU,ACU,Acme United Corporation. Common Stock,A,False,2
+ACXP,ACXP,"Acurx Pharmaceuticals, Inc. - Common Stock",Q,False,2
+AD,AD,"Array Digital Infrastructure, Inc. Common Shares",N,False,2
+ADAC,ADAC,American Drive Acquisition Company - Class A Ordinary Shares,Q,False,2
+ADAG,ADAG,"Adagene Inc. - ADS, each representing 1.25 ordinary shares",Q,False,2
+ADAM,ADAM,"Adamas Trust, Inc. - Common Stock",Q,False,2
+ADBE,ADBE,Adobe Inc. - Common Stock,Q,True,2
+ADBT,ADBT,"Advasa Holdings, Inc. - Common stock",Q,False,2
+ADC,ADC,Agree Realty Corporation Common Stock,N,False,2
+ADCT,ADCT,ADC Therapeutics SA Common Shares,N,False,2
+ADEA,ADEA,Adeia Inc.  - Common Stock,Q,False,2
+ADGM,ADGM,"Adagio Medical Holdings, Inc - Common Stock",Q,False,2
+ADI,ADI,"Analog Devices, Inc. - Common Stock",Q,True,2
+ADIG,ADIG,ADI Global Distribution Inc. Common Stock,N,False,2
+ADM,ADM,Archer-Daniels-Midland Company Common Stock,N,False,2
+ADMA,ADMA,ADMA Biologics Inc - Common Stock,Q,False,2
+ADNT,ADNT,Adient plc Ordinary Shares,N,False,2
+ADP,ADP,"Automatic Data Processing, Inc. - Common Stock",Q,False,2
+ADPT,ADPT,Adaptive Biotechnologies Corporation - Common Stock,Q,False,2
+ADRX,ADRX,"ADARx Pharmaceuticals, Inc. - Common stock",Q,False,2
+ADSE,ADSE,ADS-TEC ENERGY PLC - Ordinary Shares,Q,False,2
+ADSK,ADSK,"Autodesk, Inc. - Common Stock",Q,True,2
+ADT,ADT,ADT Inc. Common Stock,N,False,2
+ADTN,ADTN,"ADTRAN Holdings, Inc. - Common Stock",Q,False,2
+ADUR,ADUR,Aduro Clean Technologies Inc. - Common Stock,Q,False,2
+ADUS,ADUS,Addus HomeCare Corporation - Common Stock,Q,False,2
+ADV,ADV,Advantage Solutions Inc.  - Class A Common Stock,Q,False,2
+ADVB,ADVB,Advanced Biomed Inc. - Common Stock,Q,False,2
+ADXN,ADXN,Addex Therapeutics Ltd - American Depositary Shares,Q,False,2
+AEAQ,AEAQ,Activate Energy Acquisition Corp. - Class A Ordinary Share,Q,False,3
+AEBI,AEBI,Aebi Schmidt Holding AG - Common Stock,Q,False,3
+AEC,AEC,Anfield Energy Inc. - Common Shares,Q,False,3
+AEE,AEE,Ameren Corporation Common Stock,N,False,3
+AEG,AEG,Aegon Ltd. New York Registry Shares,N,False,3
+AEHL,AEHL,Antelope Enterprise Holdings Limited - Class A Ordinary Shares,Q,False,3
+AEHR,AEHR,Aehr Test Systems - Common Stock,Q,False,3
+AEI,AEI,Alset Inc. - Common Stock,Q,False,3
+AEIS,AEIS,"Advanced Energy Industries, Inc. - Common Stock",Q,False,3
+AEM,AEM,Agnico Eagle Mines Limited Common Stock,N,False,3
+AEMD,AEMD,"Aethlon Medical, Inc. - Common Stock",Q,False,3
+AENT,AENT,Alliance Entertainment Holding Corporation - common stock,Q,False,3
+AEO,AEO,"American Eagle Outfitters, Inc. Common Stock",N,False,3
+AEON,AEON,"AEON Biopharma, Inc. Class A Common Stock",A,False,3
+AEP,AEP,"American Electric Power Company, Inc. - Common Stock",Q,False,3
+AER,AER,AerCap Holdings N.V. Ordinary Shares,N,False,3
+AERO,AERO,"Grupo Aeromexico, S.A.B. de C.V. American Depositary Shares (each representing ten (10) Common Shares)",N,False,3
+AERT,AERT,"Aeries Technology, Inc. - Class A Ordinary Share",Q,False,3
+AESI,AESI,Atlas Energy Solutions Inc. Common Stock,N,False,3
+AESP,AESP,Aeon Acquisition I Corp. - Class A Ordinary Shares,Q,False,3
+AETR,AETR,Aetherion Technologies Inc. - Common Shares,Q,False,3
+AEVA,AEVA,"Aeva Technologies, Inc. - Common Stock",Q,False,3
+AEXA,AEXA,American Exceptionalism Acquisition Corp. A Class A Ordinary Shares,N,False,3
+AEYE,AEYE,"AudioEye, Inc. - Common Stock",Q,False,3
+AFCG,AFCG,Advanced Flower Capital Inc. - Common Stock,Q,False,3
+AFG,AFG,"American Financial Group, Inc. Common Stock",N,False,3
+AFL,AFL,AFLAC Incorporated Common Stock,N,False,3
+AFRI,AFRI,Forafric Global PLC - Ordinary Shares,Q,False,3
+AFRM,AFRM,"Affirm Holdings, Inc. - Class A Common Stock",Q,False,3
+AFYA,AFYA,Afya Limited - Class A Common Shares,Q,False,3
+AG,AG,First Majestic Silver Corp. Ordinary Shares (Canada),N,False,3
+AGBK,AGBK,AGI Inc Class A Common Shares,N,False,3
+AGCC,AGCC,Agencia Comercial Spirits Ltd - Class A Ordinary Share,Q,False,3
+AGCO,AGCO,AGCO Corporation Common Stock,N,False,3
+AGEN,AGEN,Agenus Inc. - Common Stock,Q,False,4
+AGI,AGI,Alamos Gold Inc. Class A Common Shares,N,False,4
+AGIG,AGIG,Abundia Global Impact Group Inc. Common stock,A,False,4
+AGIO,AGIO,"Agios Pharmaceuticals, Inc. - Common Stock",Q,False,4
+AGL,AGL,"agilon health, inc. Common Stock",N,False,4
+AGLT,AGLT,"Agility Robotics, Inc. - Ordinary Shares",Q,False,4
+AGM,AGM,Federal Agricultural Mortgage Corporation Common Stock,N,False,4
+AGM-A,AGM.A,Federal Agricultural Mortgage Corporation Common Stock,N,False,4
+AGMB,AGMB,AgomAb Therapeutics NV - ADRs representing one common share.,Q,False,4
+AGMH,AGMH,AGM Group Holdings Inc. - Class A Ordinary Shares,Q,False,4
+AGNC,AGNC,AGNC Investment Corp. - Common Stock,Q,False,4
+AGNT,AGNT,"AGNT, Inc. - Common Stock",Q,False,4
+AGO,AGO,Assured Guaranty Ltd. Common Stock,N,False,4
+AGPU,AGPU,Axe Compute Inc. - Common Stock,Q,False,4
+AGRO,AGRO,Adecoagro S.A. Common Shares,N,False,4
+AGRZ,AGRZ,Agroz Inc. - Class A Ordinary Shares,Q,False,4
+AGX,AGX,"Argan, Inc. Common Stock",N,False,4
+AGXI,AGXI,"Ace Green Holdings, Inc. - Common stock",Q,False,4
+AGYS,AGYS,"Agilysys, Inc. - Common Stock",Q,False,4
+AHCO,AHCO,AdaptHealth Corp.  - Common Stock,Q,False,4
+AHG,AHG,Akso Health Group - American Depositary Shares,Q,False,4
+AHMA,AHMA,Ambitions Enterprise Management Co. L.L.C - Class A Ordinary Shares,Q,False,4
+AHR,AHR,"American Healthcare REIT, Inc. Common Stock",N,False,4
+AHRT,AHRT,"AH Realty Trust, Inc. Common Stock",N,False,4
+AI,AI,"C3.ai, Inc. Class A Common Stock",N,False,4
+AIAI,AIAI,AIAI Holdings Corporation - Class A common stock,Q,False,4
+AIB,AIB,AIB Data Centers Inc. Common Stock,A,False,4
+AIBZ,AIBZ,Bitzero Holdings Inc. - Common Shares,Q,False,4
+AIDX,AIDX,"20/20 Biolabs, Inc. - Common Stock",Q,False,4
+AIFA,AIFA,"All In FutureTech Alliance, Inc. - Common Stock",Q,False,4
+AIFC,AIFC,AI Financial Corporation - Common Stock,Q,False,4
+AIFF,AIFF,"Firefly Neuroscience, Inc.  - Common Stock",Q,False,4
+AIFU,AIFU,AIFU Inc. - Class A Ordinary Share,Q,False,4
+AIG,AIG,"American International Group, Inc. New Common Stock",N,False,4
+AII,AII,"American Integrity Insurance Group, Inc. Common Stock",N,False,5
+AIIA,AIIA,AI Infrastructure Acquisition Corp. Class A Ordinary Shares,N,False,5
+AIIO,AIIO,Robo.ai Inc. - Class B Ordinary Shares,Q,False,5
+AIIR,AIIR,Air Global PLC - Ordinary shares,Q,False,5
+AIM,AIM,AIM ImmunoTech Inc. Common Stock,A,False,5
+AIMD,AIMD,"Ainos, Inc. - Common Stock",Q,False,5
+AIN,AIN,"Albany Innovative Materials, Inc. Class A Common Stock",N,False,5
+AIOK,AIOK,AI OKTO CORP. - Common Stock,Q,False,5
+AIOS,AIOS,AIOS Tech Inc. - Class A Common Shares,Q,False,5
+AIOT,AIOT,"PowerFleet, Inc. - Common Stock",Q,False,5
+AIP,AIP,"Arteris, Inc.  - Common Stock",Q,False,5
+AIR,AIR,AAR Corp. Common Stock,N,False,5
+AIRE,AIRE,reAlpha Tech Corp. - Common Stock,Q,False,5
+AIRG,AIRG,"Airgain, Inc. - Common Stock",Q,False,5
+AIRI,AIRI,Air Industries Group Common Stock,A,False,5
+AIRJ,AIRJ,AirJoule Technologies Corporation - Class A Common Stock,Q,False,5
+AIRO,AIRO,"AIRO Group Holdings, Inc. - Common Stock",Q,False,5
+AIRS,AIRS,"AirSculpt Technologies, Inc. - Common Stock",Q,False,5
+AIRT,AIRT,"Air T, Inc. - Common Stock",Q,False,5
+AISP,AISP,"Airship AI Holdings, Inc - Class A Common Stock",Q,False,5
+AIT,AIT,"Applied Industrial Technologies, Inc. Common Stock",N,False,5
+AIV,AIV,Apartment Investment and Management Company Common Stock,N,False,5
+AIXI,AIXI,XIAO-I Corporation - American Depositary Shares,Q,False,5
+AIZ,AIZ,"Assurant, Inc. Common Stock",N,False,5
+AJG,AJG,Arthur J. Gallagher & Co. Common Stock,N,False,5
+AKA,AKA,a.k.a. Brands Holding Corp. Common Stock,N,False,5
+AKAM,AKAM,"Akamai Technologies, Inc. - Common Stock",Q,False,5
+AKAN,AKAN,Akanda Corp. - Common Shares,Q,False,5
+ALAB,ALAB,"Astera Labs, Inc. - Common Stock",Q,True,5
+AMAT,AMAT,"Applied Materials, Inc. - Common Stock",Q,True,5
+AMD,AMD,"Advanced Micro Devices, Inc. - Common Stock",Q,True,5
+AMKR,AMKR,"Amkor Technology, Inc. - Common Stock",Q,True,5
+AMZN,AMZN,"Amazon.com, Inc. - Common Stock",Q,True,5
+ANET,ANET,"Arista Networks, Inc. Common Stock",N,True,5
+APH,APH,Amphenol Corporation Common Stock,N,True,5
+APP,APP,Applovin Corporation - Class A Common Stock,Q,True,6
+ARM,ARM,Arm Holdings plc - American Depositary Shares,Q,True,6
+ASML,ASML,ASML Holding N.V. - New York Registry Shares,Q,True,6
+AVGO,AVGO,Broadcom Inc. - Common Stock,Q,True,6
+AVPT,AVPT,"AvePoint, Inc. - Class A Common Stock",Q,True,6
+CAMT,CAMT,Camtek Ltd. - Ordinary Shares,Q,True,6
+CDNS,CDNS,"Cadence Design Systems, Inc. - Common Stock",Q,True,6
+CIEN,CIEN,Ciena Corporation Common Stock,N,True,6
+COHR,COHR,Coherent Corp. Common Stock,N,True,6
+CRDO,CRDO,Credo Technology Group Holding Ltd - Ordinary Shares,Q,True,6
+CRM,CRM,"Salesforce, Inc. Common Stock",N,True,6
+CRWD,CRWD,"CrowdStrike Holdings, Inc. - Class A Common Stock",Q,True,6
+CRWV,CRWV,"CoreWeave, Inc. - Class A Common Stock",Q,True,6
+CSCO,CSCO,"Cisco Systems, Inc. - Common Stock",Q,True,6
+DDOG,DDOG,"Datadog, Inc. - Class A Common Stock",Q,True,6
+DELL,DELL,Dell Technologies Inc. Class C Common Stock,N,True,6
+ENTG,ENTG,"Entegris, Inc. - Common Stock",Q,True,6
+FORM,FORM,"FormFactor, Inc. - Common Stock",Q,True,6
+FTNT,FTNT,"Fortinet, Inc. - Common Stock",Q,True,6
+GEN,GEN,Gen Digital Inc. - Common Stock,Q,True,6
+GLW,GLW,Corning Incorporated Common Stock,N,True,6
+GOOGL,GOOGL,Alphabet Inc. - Class A Common Stock,Q,True,6
+HPE,HPE,Hewlett Packard Enterprise Company Common Stock,N,True,6
+IBM,IBM,International Business Machines Corporation Common Stock,N,True,6
+INTC,INTC,Intel Corporation - Common Stock,Q,True,6
+INTU,INTU,Intuit Inc. - Common Stock,Q,True,6
+KLAC,KLAC,KLA Corporation  - Common Stock,Q,True,6
+LITE,LITE,Lumentum Holdings Inc. - Common Stock,Q,True,6
+LRCX,LRCX,Lam Research Corporation - Common Stock,Q,True,6
+LSCC,LSCC,Lattice Semiconductor Corporation - Common Stock,Q,True,6
+MCHP,MCHP,Microchip Technology Incorporated - Common Stock,Q,True,6
+MDB,MDB,"MongoDB, Inc. - Class A Common Stock",Q,True,6
+MPWR,MPWR,"Monolithic Power Systems, Inc. - Common Stock",Q,True,6
+MRNA,MRNA,"Moderna, Inc. - Common Stock",Q,True,6
+MRVL,MRVL,"Marvell Technology, Inc. - Common Stock",Q,True,7
+MSFT,MSFT,Microsoft Corporation - Common Stock,Q,True,7
+MTSI,MTSI,"MACOM Technology Solutions Holdings, Inc. - Common Stock",Q,True,7
+MU,MU,"Micron Technology, Inc. - Common Stock",Q,True,7
+NET,NET,"Cloudflare, Inc. Class A Common Stock",N,True,7
+NOW,NOW,"ServiceNow, Inc. Common Stock",N,True,7
+NVDA,NVDA,NVIDIA Corporation - Common Stock,Q,True,7
+NVMI,NVMI,Nova Ltd. - Ordinary Shares,Q,True,7
+NXPI,NXPI,NXP Semiconductors N.V. - Common Stock,Q,True,7
+OKTA,OKTA,"Okta, Inc. - Class A Common Stock",Q,True,7
+ON,ON,ON Semiconductor Corporation - Common Stock,Q,True,7
+ONTO,ONTO,Onto Innovation Inc. Common Stock,N,True,7
+ORCL,ORCL,Oracle Corporation Common Stock,N,True,7
+PANW,PANW,"Palo Alto Networks, Inc. - Common Stock",Q,True,7
+PLTR,PLTR,Palantir Technologies Inc. - Class A Common Stock,Q,True,7
+QCOM,QCOM,QUALCOMM Incorporated - Common Stock,Q,True,7
+RMBS,RMBS,"Rambus, Inc. - Common Stock",Q,True,7
+S,S,"SentinelOne, Inc. Class A Common Stock",N,True,7
+SITM,SITM,SiTime Corporation - Common Stock,Q,True,7
+SMCI,SMCI,"Super Micro Computer, Inc. - Common Stock",Q,True,7
+SNOW,SNOW,Snowflake Inc. Common Stock,N,True,7
+SNPS,SNPS,"Synopsys, Inc. - Common Stock",Q,True,7
+SPOT,SPOT,Spotify Technology S.A. Ordinary Shares,N,True,7
+STX,STX,Seagate Technology Holdings PLC - Ordinary Shares (Ireland),Q,True,7
+SWKS,SWKS,"Skyworks Solutions, Inc. - Common Stock",Q,True,7
+TEAM,TEAM,Atlassian Corporation  - Class A Common Stock,Q,True,7
+TER,TER,"Teradyne, Inc. - Common Stock",Q,True,7
+TLS,TLS,Telos Corporation - Common Stock,Q,True,7
+TSM,TSM,Taiwan Semiconductor Manufacturing Company Ltd.,N,True,7
+TXN,TXN,Texas Instruments Incorporated - Common Stock,Q,True,7
+VRSN,VRSN,"VeriSign, Inc. - Common Stock",Q,True,7
+WDAY,WDAY,"Workday, Inc. - Class A Common Stock",Q,True,7
+WDC,WDC,Western Digital Corporation - Common Stock,Q,True,7
+ZS,ZS,"Zscaler, Inc. - Common Stock",Q,True,7
+^GSPC,^GSPC,,,True,0
+^IXIC,^IXIC,,,True,0
+^VIX,^VIX,,,True,0
+^VIX9D,^VIX9D,,,True,0
+^VIX3M,^VIX3M,,,True,0
+^VVIX,^VVIX,,,True,0
+^SKEW,^SKEW,,,True,0
+SPY,SPY,,,True,0
+QQQ,QQQ,,,True,0
+IWM,IWM,,,True,0
+RSP,RSP,,,True,0
+DIA,DIA,,,True,0
+XLB,XLB,,,True,0
+XLC,XLC,,,True,0
+XLE,XLE,,,True,0
+XLF,XLF,,,True,0
+XLI,XLI,,,True,0
+XLK,XLK,,,True,0
+XLP,XLP,,,True,0
+XLRE,XLRE,,,True,0
+XLU,XLU,,,True,0
+XLV,XLV,,,True,0
+XLY,XLY,,,True,0
+SOXX,SOXX,,,True,0
+SMH,SMH,,,True,0
+VGT,VGT,,,True,0
+IGV,IGV,,,True,0
+CIBR,CIBR,,,True,0
+SKYY,SKYY,,,True,0
+SOXL,SOXL,,,True,0
+XBI,XBI,,,True,0
+IBB,IBB,,,True,0
+TLT,TLT,,,True,0
+HYG,HYG,,,True,0
+LQD,LQD,,,True,0
+UUP,UUP,,,True,0
+GLD,GLD,,,True,0
+USO,USO,,,True,0
