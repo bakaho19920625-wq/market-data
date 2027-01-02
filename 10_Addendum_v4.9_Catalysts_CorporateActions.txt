@@ -112,7 +112,7 @@
 この状態の銘柄を、先導株・RS新高値・買える形として普通に読まないよう、控えのファイルに書いて、レポートに印を付ける。
 
 ### 控えのファイル：reports/events/corporate_actions.yaml（main ブランチ）
-・取得：https://raw.githubusercontent.com/bakaho19920625-wq/market-data/main/reports/events/corporate_actions.yaml
+・取得：main ブランチを git clone して読む（reports/events/corporate_actions.yaml）
 ・形（項目名は変えない。値が無ければ null）：
   schema: CA-1.0
   updated_jst:              # このファイルを最後に更新した日時

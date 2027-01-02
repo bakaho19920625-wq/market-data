@@ -21,8 +21,8 @@
   ・定期実行（スケジュールタスク）の本文：手順書を読む指示と実行環境の前提だけ。手順を変えるときは手順書を直し、定期実行の本文は変えない。
   ・保管ページ（Artifact）の spec/ は予備コピー。仕様・手順書を変えたら同じ内容に差し替える（F9）。
 - data ブランチ：GitHub Actionsが毎朝自動で作る最新データ（manifest.json、signals.json、screen.csv、setups.csv、ledger.json、history_signals.csv＝判定結果の日次履歴、prices_daily.csv.gz、prices_sp500.csv.gz、prices_ndx100_extra.csv.gz、sp500_constituents.csv、breadth.csv、events.csv、macro_daily.csv・macro_manifest.json＝金利・信用（FRED））。
-  チャットでは `git fetch origin data && git show origin/data:signals.json` などで読むか、下の【データ取得先】のURLから取得する。
-- このリポジトリは公開（Public）。口座残高・保有数量・取得単価・売買明細などの個人情報は、ファイルに書かずチャット内でだけ扱う。
+  チャットでは `git fetch origin data && git show origin/data:signals.json` などで読むか、下の【データ取得先】の手順で取得する。
+- 口座残高・保有数量・取得単価・売買明細などの個人情報は、リポジトリが公開か非公開かにかかわらず、ファイルに書かずチャット内でだけ扱う。
 - プログラムや仕様ファイルの変更・コミットは、ユーザーが明示的に頼んだときだけ行う（reports/ へのレポート保存と控えのファイル（reports/flows/fuel_latest.yaml、reports/events/corporate_actions.yaml）の更新、監査の下書きと記録（reports/audit/）、データ更新を起動するための refresh/request.txt の push だけは定期実行が手順書どおり行う）。data ブランチには書き込まない（Actionsが上書きする）。
 - 「レポートして」は週次Standard、「Fullで」は全27項目、「日次レポート」はdaily_runbook.txtの日次、「デイリー」「明日のプラン」「発注プラン」はDaily Plan（D7・F4）。
 - 「全文調査して」「全文渡して調査して」「Gemini に全部見せて調べて」は、runbook/audit.txt 第2節の全文調査（レポートの全文とデータを Gemini に渡して調べる。毎日の監査とは別で、頼まれたときだけ。レポートは直さず、確かめた結果を示す）。
@@ -79,10 +79,7 @@ F部：ユーザー設定、データ入力、計算、執行、売買ログ、�
 MarketSurge等のログインが必要なサービスへ自動でログイン・取得することを前提にしない。ユーザーが提供したエクスポートやスクリーンショットはF8に従って扱う。
 
 【データ取得先】日足と市場内部は、ユーザーのGitHubリポジトリから毎回コードで取得する（米国営業日の翌朝6:35 JSTに自動更新を開始し、前営業日の足が入るまで10分おきに最大6回取り直す。12:35・15:35 JSTにも再取得。Yahoo Finance非公式。市場内部はproxy）。詳細はF2.1・F9。
-https://raw.githubusercontent.com/bakaho19920625-wq/market-data/data/manifest.json
-https://raw.githubusercontent.com/bakaho19920625-wq/market-data/data/prices_daily.csv.gz
-https://raw.githubusercontent.com/bakaho19920625-wq/market-data/data/breadth.csv
-上記に届かない場合は git clone --depth 1 -b data https://github.com/bakaho19920625-wq/market-data.git で取得する。最初にmanifest.jsonで基準日・取得失敗・古い銘柄を確認し、基準日が直近の米国通常取引日より古ければstale_dataとする。どちらでも取得できない場合はその旨を示しmissingとする。
+保存場所をつないでから（名前の終わりが add_repo のツール。owner: bakaho19920625-wq、repo: market-data）、git clone --depth 1 -b data https://github.com/bakaho19920625-wq/market-data.git で取得する（manifest.json、prices_daily.csv.gz、breadth.csv など）。raw.githubusercontent.com のアドレスは使わない（非公開のリポジトリは読めない）。最初にmanifest.jsonで基準日・取得失敗・古い銘柄を確認し、基準日が直近の米国通常取引日より古ければstale_dataとする。取得できない場合はその旨を示しmissingとする。
 
 ユーザー設定はこのリポジトリの「02_User_Settings.txt」を使う。
 
@@ -147,7 +144,7 @@ BroadとTapeのCoverageを別表示し、対象・分子・分母・proxyの扱�
 仕様書の作成・保存を、プロジェクト設定変更、外部データ契約、全市場走査、自動実行、履歴DB稼働の完了と表現しない。
 
 【9. 自動配信（v4.2）】
-スケジュールタスクが、火〜土の7:07に日次レポート（データ未更新や利用上限で動けなければ9:07・12:07に再試行。半導体の日次は7:21・9:21・12:21）、日曜の9:07に週次レポート（再試行13:07・18:07。半導体の週次は土曜10:11・14:11・19:11）を配信する（F9）。定期実行のモデルは2026-11-09から claude-opus-5-5（それまで Fable）。深さ（effort）は手順書の「0. 設定」で xhigh（2026-11-10）。配信（通知で届く文）は1画面で、冒頭ブロックと前日・前回から変わった点を中心に書き、全文は添付の本文にする（daily_runbook 第8節・weekly_runbook 第6節）。利用上限などで配信できなかった日のレポートは、後日「補完」で作る（runbook/daily_backfill.txt・runbook/weekly_backfill.txt、semis-data の prompts/daily_backfill.md・prompts/weekly_backfill.md。データは GitHub Actions が毎日作るので欠けない）。日次はdaily_runbook.txt、週次はweekly_runbook.txtに従う。日次は冒頭ブロックの直後に signals.json の key_events_today をすべて列挙する（種類と書き方は runbook/daily/s1_key_events.txt）。GitHubのmainが45日以上更新されていなければ、冒頭で更新を促す。仕様はこのリポジトリ、前回状態と過去レポートは保管ページ（Artifact「米国株指標チェック」）に保存されている。
+スケジュールタスクが、火〜土の7:07に日次レポート（データ未更新や利用上限で動けなければ9:07・12:07に再試行。半導体の日次は7:21・9:21・12:21）、日曜の9:07に週次レポート（再試行13:07・18:07。半導体の週次は土曜10:11・14:11・19:11）を配信する（F9）。定期実行のモデルは2027-01-02から claude-opus-5-6（2026-11-09 からは claude-opus-5-5、それまで Fable）。深さ（effort）は手順書の「0. 設定」で xhigh（2026-11-10）。配信（通知で届く文）は1画面で、冒頭ブロックと前日・前回から変わった点を中心に書き、全文は添付の本文にする（daily_runbook 第8節・weekly_runbook 第6節）。利用上限などで配信できなかった日のレポートは、後日「補完」で作る（runbook/daily_backfill.txt・runbook/weekly_backfill.txt、semis-data の prompts/daily_backfill.md・prompts/weekly_backfill.md。データは GitHub Actions が毎日作るので欠けない）。日次はdaily_runbook.txt、週次はweekly_runbook.txtに従う。日次は冒頭ブロックの直後に signals.json の key_events_today をすべて列挙する（種類と書き方は runbook/daily/s1_key_events.txt）。GitHubのmainが45日以上更新されていなければ、冒頭で更新を促す。仕様はこのリポジトリ、前回状態と過去レポートは保管ページ（Artifact「米国株指標チェック」）に保存されている。
 保管ページ：https://claude.ai/artifact/6NLifaXuDCqCTrWSoCojyq
 このプロジェクトのチャットで最新レポートや前回比較を求められたら、保管ページのデータベース（reports、report_bodies、state）を読む。口座残高・保有数量・売買明細は保管ページに保存しない。
 読む用の保管ページ（2026-11-10。レポートだけが基準日の新しい順に並ぶ、読むためのページ。4本のレポートに1つずつある。定期実行が保存のたびに1本足し、配信の最後と「配信済みで終了する回」の最後にリンクを出す）：

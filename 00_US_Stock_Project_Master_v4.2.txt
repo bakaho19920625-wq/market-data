@@ -3416,9 +3416,9 @@ GitHub Actionsが米国営業日の翌朝（6:35 JST。12:35・15:35にも取り
   50日線上比率、200日線上比率、52週新高値・新安値、騰落数、データのある銘柄数。
   生存者バイアスがあるためproxyとし、C15.1のBR1・BR2に使う。
 
-URL：
-https://raw.githubusercontent.com/bakaho19920625-wq/market-data/data/<ファイル名>
-届かない場合：git clone --depth 1 -b data https://github.com/bakaho19920625-wq/market-data.git
+取得：
+保存場所をつないでから（名前の終わりが add_repo のツール。手順は daily_runbook.txt 第1節）、
+git clone --depth 1 -b data https://github.com/bakaho19920625-wq/market-data.git
 
 手順：
 0. 取引日の暦はSPYの日付とする。他の銘柄にだけ存在する日付（^VIX等が休場日に返す出来高0の行）は計算前に除外し、移動平均などは銘柄ごとの系列で計算する。
@@ -3637,14 +3637,14 @@ URL：https://claude.ai/artifact/6NLifaXuDCqCTrWSoCojyq
 ・CLAUDE.md（プロジェクト指示。リポジトリをプロジェクトにつなぐと自動で読み込まれる）
 ・00_US_Stock_Project_Master_v4.2.txt（本書）
 ・01_Minervini_Source_Notes.txt（原典メモ）
-・02_User_Settings.txt（F1のユーザー設定。リポジトリは公開のため、口座情報は書かない）
+・02_User_Settings.txt（F1のユーザー設定。口座情報は書かない）
 ・03_Addendum_v4.3_SectorRS_Resilience.txt（E7.1〜E7.3）、04_Addendum_v4.4_Breadth_FollowThrough.txt（C15.1a〜d）、
   06_Addendum_v4.5_Leadership_Hedge_SPYModel.txt（E7.4、C10.1、F10）
 ・daily_runbook.txt（日次の実行手順書＝流れ）、weekly_runbook.txt（週次の実行手順書＝流れ）
 ・［2026-11-10］runbook/（レポートの書き方：daily_write.txt・weekly_write.txt＝共通部分とひな形、daily/・weekly/＝節ごと、daily_backfill.txt・weekly_backfill.txt＝補完、
   archive_page.txt＝読む用の保管ページへの保存、CHANGELOG.txt＝手順の変更の履歴）。tools/check_report.py＝書き上がったレポートの点検、tools/state_docs.py＝保管ページに入れる文書づくり
 ・05_Plain_Language_Glossary.txt（やさしい表記の対応表。4本のレポート共通。定義は変えず書き方だけを決める）
-取得：https://raw.githubusercontent.com/bakaho19920625-wq/market-data/main/<ファイル名>
+取得：main ブランチを git clone で取る（保存場所をつなぐ手順は daily_runbook.txt 第1節）
 保管ページの公開ファイル spec/〜 は、リポジトリに届かない場合の予備のコピーとする
 （spec/master_v4.2.txt、spec/instructions_v4.2.txt＝CLAUDE.md、spec/source_notes.txt、spec/user_settings.txt、
   spec/addendum_v4.3.txt、spec/addendum_v4.4.txt、spec/addendum_v4.5.txt、spec/daily_runbook.txt、spec/weekly_runbook.txt、spec/plain_language.txt、spec/runbook/〜＝リポジトリの runbook/ と同じ並び）。
@@ -3686,7 +3686,7 @@ URL：https://claude.ai/artifact/6NLifaXuDCqCTrWSoCojyq
 ユーザーの口座残高、保有数量、取得単価、売買ログの明細。これらはユーザーがチャットで示した範囲でのみ使う。
 
 ［v4.2b］GitHub Actionsの停止予防：
-公開リポジトリは60日間活動がないとスケジュール実行が止まる。Actionsは毎回ワークフローの「有効化」を呼んで予防し、
+公開リポジトリは60日間活動がないとスケジュール実行が止まる（非公開では当てはまらないが、害が無いので同じ予防を続ける）。Actionsは毎回ワークフローの「有効化」を呼んで予防し、
 結果をmanifest.keepaliveに記録する。加えてmanifest.repo_last_commit_main（mainの最終コミット）から経過日数を計算し、
 45日以上なら日次・週次レポートの冒頭で「リポジトリを更新してください（tickers.txtに1行コメントを足して保存）」と警告する。
 keepaliveがfailedの場合も同様に警告する。

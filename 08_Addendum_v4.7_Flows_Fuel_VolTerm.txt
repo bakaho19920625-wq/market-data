@@ -88,7 +88,7 @@
   日次の Web 検索の上限（runbook/daily_write.txt の「Web検索」）とは別枠。それ以外の日次は控えのファイルから転記するだけで、Web確認はしない。
 
 ### 控えのファイル：reports/flows/fuel_latest.yaml（main ブランチ。4本のレポートが同じファイルを読む）
-・取得：https://raw.githubusercontent.com/bakaho19920625-wq/market-data/main/reports/flows/fuel_latest.yaml
+・取得：main ブランチを git clone して読む（reports/flows/fuel_latest.yaml）
 ・更新したら、手順書の保存（daily_runbook 第9節・weekly_runbook 第7節）でレポート本文と一緒に `git add reports/flows/fuel_latest.yaml` してコミットする
   （reports/ の下なので、手順書の「reports/ 以外のファイルは変更しない」に反しない）。更新しなかった日は触らない。
 ・形（項目名は変えない。値が無ければ null）：
