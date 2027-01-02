@@ -1,4 +1,4 @@
-# 別のAI（Gemini）による監査と全文調査 手順書 audit v1.1
+# 別のAI（Gemini）による監査と全文調査 手順書 audit v1.2
 # 第1節＝毎日の監査（日次の定期実行が、点検のあと・配信の前に行う。daily_runbook.txt の 7b 節から読む）。
 # 第2節＝全文調査（ユーザーに頼まれたときだけ、チャットで行う）。
 # Gemini に渡す点検項目は runbook/audit/daily_checklist.txt。変更の履歴は runbook/CHANGELOG.txt（本文には履歴を書かない）。
@@ -37,15 +37,23 @@
   ・differ（書いている間に data ブランチが作り直された、など）→ `git -C /home/claude/mkt show HEAD:signals.json | cmp -s - /home/claude/mkt/signals.json && git -C /home/claude/mkt rev-parse HEAD` を試し、
     版の番号が返ればそれを DATA にする。返らなければ監査はせず、1.7 の「未実施（データが書いたときと違う）」にする。
 - 下書きを置いたあとに本文を直しても、下書きは置き直さない（監査は1回だけ）。
-- 以下、BASE＝`https://raw.githubusercontent.com/bakaho19920625-wq/market-data`。
+- Gemini に渡すアドレスの作り方（非公開の保存場所は、ふつうの raw のアドレスでは Gemini 側から読めない。そこで、短い時間だけ使えるアドレスを gh で作る。公開でも同じ手順でよい）：
+  `url() { gh api "repos/bakaho19920625-wq/market-data/contents/$2?ref=$1" --jq .download_url; }`
+  例：`url "$DRAFT" reports/audit/draft_us_daily.md`。1つ目が版の番号、2つ目がファイルの場所。
+  ・Bash は呼ぶたびに新しくなるので、`url()` の定義、DRAFT・DATA の値、要るアドレスを作るコマンドを1回の Bash にまとめ、1行に1つずつ表示させる。
+  ・使う直前に作り、作ったらすぐに 1.3 と 1.4 を呼ぶ（約5分で使えなくなる。2027-01-02 の確認では、4分後は読めて、5分半後は読めなかった）。やり直すときは、アドレスから作り直す。
+  ・`?token=` から後ろも消さずに、そのまま渡す（消すと読めない）。
+  ・このアドレスは合言葉と同じ扱いにする：レポート、記録のファイル、配信、GitHub のファイルには書かない。
+  ・gh がエラーになって作れない日は、監査はせず、1.7 の「未実施（アドレスを作れない）」にする。
+- 以下、〔版:場所〕と書いたものは、`url "版" 場所` で作ったアドレスのこと。
 
 ### 1.3 絞った監査（audit_with_gemini を1回）
-- target_url：`BASE/$DRAFT/reports/audit/draft_us_daily.md`
+- target_url：〔$DRAFT:reports/audit/draft_us_daily.md〕
 - criteria_urls（5つ。この順）：
-  `BASE/$DRAFT/runbook/audit/daily_checklist.txt`、`BASE/$DRAFT/runbook/daily/a_opening.txt`、`BASE/$DRAFT/runbook/daily/s1_key_events.txt`、
-  `BASE/$DRAFT/runbook/daily/s2_tape.txt`、`BASE/$DRAFT/runbook/daily/s5_daily_plan.txt`
+  〔$DRAFT:runbook/audit/daily_checklist.txt〕、〔$DRAFT:runbook/daily/a_opening.txt〕、〔$DRAFT:runbook/daily/s1_key_events.txt〕、
+  〔$DRAFT:runbook/daily/s2_tape.txt〕、〔$DRAFT:runbook/daily/s5_daily_plan.txt〕
 - data_urls（3つ。この順）：
-  `BASE/$DATA/signals.json`、`BASE/$DRAFT/reports/daily/〔前日の YYYYMMDD-DAILY〕.md`（reports/daily/ でいちばん新しい、きょうより前のもの）、`BASE/$DRAFT/reports/events/corporate_actions.yaml`
+  〔$DATA:signals.json〕、〔$DRAFT:reports/daily/（前日の YYYYMMDD-DAILY）.md〕（reports/daily/ でいちばん新しい、きょうより前のもの）、〔$DRAFT:reports/events/corporate_actions.yaml〕
 - drop_json_keys：`["stages","rs_lines","sector_rs","correction_resilience"]`（点検項目で使わない大きな項目。費用と時間を抑える）
 - compact：true ／ model：neon ／ thinking：medium
 - focus（そのまま渡す）：
@@ -53,7 +61,7 @@
 
 ### 1.4 ニュースの確認（fact_check_with_gemini を1回。待ち時間を減らすため、1.3 と同じ返答の中で同時に呼ぶ）
 - compact という引数は受け付けられない、と断られたら、compact を外してもう一度呼ぶ（やり直しの回数には数えない。コネクタが古い版のとき）。
-- source_url：`BASE/$DRAFT/reports/audit/draft_us_daily.md` ／ max_claims：8 ／ compact：true ／ model：neon ／ thinking：medium
+- source_url：〔$DRAFT:reports/audit/draft_us_daily.md〕（1.3 で作ったものと同じでよい） ／ max_claims：8 ／ compact：true ／ model：neon ／ thinking：medium
 - context（〔 〕だけ埋めて渡す）：
   「この文書は、米国株の日次レポート（基準日は米国東部時間 〔YYYY-MM-DD〕 の終値。作成は日本時間 〔YYYY-MM-DD〕 の朝）。抜き出す対象には、ニュース（値動きの背景）、経済指標や FOMC などの予定の日時、企業の決算日を含めてください。指数・個別銘柄の騰落率や終値、移動平均などの数字は対象にしません。
   抜き出した記述の確認のあとに、次の2つも検索で調べ、見出しを分けて書いてください。
@@ -88,7 +96,7 @@
   ・絞った監査：件数（不一致・確認不能・一致）。「不一致」は1件ずつ、項目の番号、Gemini の指摘（短く）、確かめた結果（データの値や決まりの文）、対応（直した／読み違い／残り）。「確認不能」は項目の番号と理由を1行ずつ。
   ・ニュースの確認：件数。「誤り」「一部正しい」「確認不能」だけ、主張・根拠・対応。「正しい」は件数だけ。
   ・(a) 予定の抜け と (b) 参考：Gemini が挙げたものを1件1行。(b) には「未確認」と添える。
-  ・口座・保有・数量は書かない。長い URL の一覧は写さない。
+  ・口座・保有・数量は書かない。長い URL の一覧と、1.2 の短い時間だけ使えるアドレス（`token=` が入ったもの）は写さない。
 
 ### 1.7 動かなかったとき
 - 道具のエラー、時間切れ、道具の呼び出しが許可されなかった、下書きの push の失敗、URL の取得の失敗：やり直しは1回まで。それでも駄目なら、
@@ -137,7 +145,8 @@
    事実（データや検索で確かめたこと）と、あなたの意見・推測は分けて書いてください。確かめられないことは「確認できない」と書いてください。」
 3. ニュースの確認（fact_check_with_gemini）：source_url＝レポート、max_claims 15、compact は付けない、context は 1.4 と同じ文。
 
-### 2.4 渡すファイル（URL は、できれば版の番号つきにする。1.2）
+### 2.4 渡すファイル（アドレスは 1.2 の `url` で作る。版の番号つきにする。半導体のファイルは、`url` の中の market-data を semis-data に替える）
+- 始める前に、対象の保存場所を add_repo でつなぐ（daily_runbook.txt 第1節の「チャットで行うとき」と同じ。gh でアドレスを作るため、読むだけでも access は "push" にする。書き込みはしない）。アドレスは約5分で使えなくなるので、3回の呼び出しの直前にまとめて作る。
 - どのレポートでも同じ考え方：レポートの原文／その元になったデータ（省略なし）／1つ前のレポート／書き方の決まり（全体のファイルと、関係の深い節）。
   1回に渡せるのは、判定基準5つ・資料8つ・全体で80万字まで。入りきらないときは、決まりのファイルから減らす。
   ここに書いたファイルが無くなっていたら、同じ役割のいまのファイルに読み替える。

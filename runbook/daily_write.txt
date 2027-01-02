@@ -1,4 +1,4 @@
-# 日次レポートの書き方 daily_write v1.10（daily_runbook v2.16 と対）
+# 日次レポートの書き方 daily_write v1.11（daily_runbook v2.17 と対）
 # 書き手（定期実行の Agent。チャットで「日次レポート」を頼まれたときは Claude 自身）が読む。定期実行の流れは daily_runbook.txt、変更の履歴は runbook/CHANGELOG.txt。
 
 ## 役割
@@ -22,6 +22,7 @@
 
 ## 入力
 - /home/claude/mkt/（data ブランチのクローン）：manifest.json、signals.json、screen.csv、setups.csv、history_signals.csv。最初に manifest.json で基準日・取得失敗・古い銘柄を確かめる。
+- /home/claude/sd-data/（半導体側の data ブランチ。流れの側が取っておく。3節の10年金利の当日値・ドル円に使う。無ければ、その項目は「−」にする）。
 - /home/claude/market-data/02_User_Settings.txt（ユーザー設定。null の項目は未設定として扱う）。
 - /home/claude/state/state/latest_daily.json と /home/claude/state/state/scenarios.json（前回の状態。流れの側が保管ページの state/latest_daily・state/scenarios を保存したもの）。無ければ「前回比較不能」と書く。
 - /home/claude/market-data/reports/events/corporate_actions.yaml（会社イベントの控え。追補10 F13。買収される側・する側の銘柄に印を付けるために読む。無ければ印なしで進める）。
@@ -99,8 +100,8 @@
   「普段の○倍」とだけ書かない（半導体の日次は20日平均が基準で、同じ銘柄でも別の数字になる）。
 
 ## 書き方（言葉づかい）
-- 状態を表す語は 05_Plain_Language_Glossary.txt（https://raw.githubusercontent.com/bakaho19920625-wq/market-data/main/05_Plain_Language_Glossary.txt。
-  届かなければ保管ページの spec/plain_language.txt）の「言葉」で書き、数字と記号を括弧で後ろに付ける（例：大口が売った日が7日（IX2＝7、6日以上は危険水準））。
+- 状態を表す語は 05_Plain_Language_Glossary.txt（/home/claude/market-data/ にある。
+  無ければ保管ページの spec/plain_language.txt）の「言葉」で書き、数字と記号を括弧で後ろに付ける（例：大口が売った日が7日（IX2＝7、6日以上は危険水準））。
   記号は消さない。
   記号だけ・英語だけの行を作らない。
   表には「言葉」の列を置くか、数字の横に言葉を添える。

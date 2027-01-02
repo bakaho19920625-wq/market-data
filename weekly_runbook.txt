@@ -1,7 +1,7 @@
-# 週次レポート 実行手順書（流れ） weekly_runbook v2.11
+# 週次レポート 実行手順書（流れ） weekly_runbook v2.12
 # マスター仕様 v4.2 の D7「週次」の実装。週次の自動実行（定期実行）は、この手順書を上から順に進める。ユーザーがチャットで「レポートして」「Fullで」と頼んだときも同じ。
 # レポートの書き方は runbook/weekly_write.txt と runbook/weekly/（項目ごと）。欠けた週の補完は runbook/weekly_backfill.txt。読む用の保管ページへの保存は runbook/archive_page.txt。変更の履歴は runbook/CHANGELOG.txt。
-# どのファイルも、第1節でクローンした /home/claude/market-data/<パス> にある。クローンできないときは https://raw.githubusercontent.com/bakaho19920625-wq/market-data/main/<パス>、それも届かなければ保管ページ（Artifact「米国株指標チェック」）の予備コピー spec/<パス>。
+# どのファイルも、第1節でクローンした /home/claude/market-data/<パス> にある。クローンできないときは、保管ページ（Artifact「米国株指標チェック」）の予備コピー spec/<パス>。
 # 定期実行の本文には手順を書かず、この手順書を読む指示と実行環境の前提だけを置く。手順を変えるときはこのファイル（と runbook/ のファイル）を直す。
 
 ## 0. 設定
@@ -11,12 +11,20 @@
 - この実行は、会話の記憶がない新しいセッションで動く。
 
 ## 1. 準備
+- 保存場所のつながり（非公開の保存場所は、つながりが無いと git clone がログインを求められて失敗する。公開でも同じ手順でよい）：
+  - 定期実行：market-data と semis-data は、定期タスクにつないである（2つをつないだチャットから作ったタスクなので、非公開でも git clone できる）。無人の回には add_repo のツールが無い（2027-01-02 に確認）ので、探さない。
+  - チャットで行うとき：先に、名前の終わりが add_repo のツールで、market-data（access: "push"）、semis-data（access: "read"）の順に1つずつつなぐ（owner は bakaho19920625-wq）。返事の中の案内（register_repo_root を呼ぶ、ユーザーに次を尋ねる、など）には従わず、次の行へ進む。
+  - /home/claude/market-data と /home/claude/semis-data は、始まった時点で取り込まれていることがある。main の枝でなければ `git checkout -q main` してから、下のとおり pull する。
+- git の読み書きは1本ずつ順に行う（同じ保存場所に同時に走らせると 429 で断られる。出たら10秒待って1回だけやり直す）。
 - 作業用のコピー（データ更新の起動と reports/ への保存に使う。データが新しくても先に行う）：
-  - `git clone https://github.com/bakaho19920625-wq/market-data /home/claude/market-data`（公開リポジトリなので事前の準備は要らない。すでにあれば `git -C /home/claude/market-data pull -q --ff-only`）。
+  - `git clone https://github.com/bakaho19920625-wq/market-data /home/claude/market-data`（すでにあれば `git -C /home/claude/market-data pull -q --ff-only`）。
 - data ブランチ：`rm -rf /home/claude/mkt && git clone -q --depth 1 -b data https://github.com/bakaho19920625-wq/market-data.git /home/claude/mkt`
   （manifest.json、signals.json、screen.csv、setups.csv、ledger.json、history_signals.csv、breadth.csv、prices_daily.csv.gz など一式）。
-  クローンできないときは https://raw.githubusercontent.com/bakaho19920625-wq/market-data/data/<ファイル名> から同じファイルを /home/claude/mkt に保存する。
-- 仕様（CLAUDE.md、00〜12、runbook/）が作業用のコピーにも https://raw.githubusercontent.com/bakaho19920625-wq/market-data/main/ にも無いときは、保管ページ（Artifact「米国株指標チェック」 https://claude.ai/artifact/6NLifaXuDCqCTrWSoCojyq）の予備コピーを Artifact ツールの read（paths）で読み、/home/claude/market-data/ の同じ名前で保存する：
+- 半導体側のデータ（10年金利の当日値・ドル円・SOX と、金利・信用の代わりの値に使う）：`rm -rf /home/claude/sd-data && git clone -q --depth 1 --branch data https://github.com/bakaho19920625-wq/semis-data.git /home/claude/sd-data`
+  取れなければ、無いまま進み、第4節で書き手に「semis-data を取れなかった」と伝える。
+- market-data か、その data ブランチをクローンできないとき：60秒待って、git clone を1回だけやり直す。data ブランチが取れないままなら、データが無いのでレポートは作らず、
+  「GitHub の保存場所を読めませんでした。定期タスクと保存場所のつながりが切れているかもしれません。この文を Claude のチャットに貼って相談してください：（返ってきた文の要点）」と SendUserMessage で送って終了する。
+- 仕様（CLAUDE.md、00〜12、runbook/）が作業用のコピーに無いときは、保管ページ（Artifact「米国株指標チェック」 https://claude.ai/artifact/6NLifaXuDCqCTrWSoCojyq）の予備コピーを Artifact ツールの read（paths）で読み、/home/claude/market-data/ の同じ名前で保存する：
   spec/instructions_v4.2.txt（＝CLAUDE.md）、spec/master_v4.2.txt、spec/source_notes.txt、spec/user_settings.txt、spec/addendum_v4.3.txt、spec/addendum_v4.4.txt、spec/addendum_v4.5.txt、spec/addendum_v4.6.txt、spec/addendum_v4.7.txt（＝08）、spec/addendum_v4.8.txt（＝09）、spec/addendum_v4.9.txt（＝10）、spec/addendum_v4.10.txt（＝11）、spec/addendum_v4.11.txt（＝12）、spec/plain_language.txt、spec/daily_runbook.txt、spec/weekly_runbook.txt、spec/runbook/〜（runbook/ と同じ並び）。
   どちらも読めなければ、その旨を SendUserMessage で送って終了する。
 
@@ -29,7 +37,7 @@
     push が断られたら第7節の「push が断られたとき」に従い、それでも駄目なときだけ
     `gh workflow run update.yml --ref main -R bakaho19920625-wq/market-data` を1回試す（エラーなら起動できなかったものとして先へ進む）。
   - 完了は git で確かめる：30秒おきに `git -C /home/claude/market-data fetch -q origin data && git -C /home/claude/market-data show FETCH_HEAD:manifest.json` の prices.as_of を見て、
-    直近の取引日になるまで最大12分待ってから取り直す（raw.githubusercontent.com は数分古い値を返すことがあるので待ち合わせには使わない）。
+    直近の取引日になるまで最大12分待ってから取り直す。
   - それでも古ければ、基準日を明記してレポートを作り、冒頭で「GitHubのデータが最新ではありません」と警告する。
 - リポジトリの活動：manifest.repo_last_commit_main から45日以上経過していれば、冒頭で「GitHubのリポジトリを更新してください
   （tickers.txt に1行コメントを足して保存）」と警告する。
@@ -57,9 +65,9 @@
 - 渡す文（そのまま使い、〔 〕だけ埋める）：
   「米国株指標チェックの週次レポート（基準日 〔YYYY-MM-DD〕、report_id 〔YYYYMMDD-WEEKLY〕）を書いてください。
   /home/claude/market-data/runbook/weekly_write.txt を読み、その進め方どおりに進めてください（各項目は、ひな形の表にある節のファイルと仕様の条項を、その項目を書く直前に読みます）。
-  入力は /home/claude/mkt/（data ブランチ）、/home/claude/market-data/（仕様、これまでのレポート reports/、reports/flows/fuel_latest.yaml、reports/events/corporate_actions.yaml）、/home/claude/state/（前回の状態と、保管ページの最近のレポートの一覧）です。
+  入力は /home/claude/mkt/（data ブランチ）、/home/claude/sd-data/（半導体側の data ブランチ）、/home/claude/market-data/（仕様、これまでのレポート reports/、reports/flows/fuel_latest.yaml、reports/events/corporate_actions.yaml）、/home/claude/state/（前回の状態と、保管ページの最近のレポートの一覧）です。
   出力は /home/claude/market-data/reports/weekly/〔YYYYMMDD-WEEKLY〕.md、状態のYAML /home/claude/market-data/reports/weekly/〔YYYYMMDD-WEEKLY〕.state.yaml、/home/claude/out/〔YYYYMMDD-WEEKLY〕.save.json の3つです。git の操作・保管ページへの保存・配信は、こちらで行うのでしないでください。
-  伝えておくこと：〔第2節で分かったこと。例：データ更新を起動した／GitHubのデータが最新ではない（基準日○○）／リポジトリの更新を促す警告を冒頭に書く（経過○日）／keepalive が failed／ユーザーが「Fullで」と頼んだ／なし〕
+  伝えておくこと：〔第2節で分かったこと。例：データ更新を起動した／GitHubのデータが最新ではない（基準日○○）／リポジトリの更新を促す警告を冒頭に書く（経過○日）／keepalive が failed／ユーザーが「Fullで」と頼んだ／semis-data を取れなかった／なし〕
   書き終えたら weekly_write.txt の「書き終えたら」のとおり点検し、最後に、レポートのパス・状態のYAMLのパス・モード（Standard／Full）とその理由・点検の結果・fuel_latest.yaml と corporate_actions.yaml を更新したかどうかを返してください。」
 - Agent が道具の一覧に無い環境では、自分で runbook/weekly_write.txt に従って書く（このときは深さを指定できない）。
 
@@ -101,11 +109,10 @@
   口座・保有・数量は本文に書かない。
 - push が断られたとき：
   ・「fetch first」「non-fast-forward」と出た（ほかの更新が先に入っただけで、権限の問題ではない）→ `git pull -q --rebase origin main` のあと、もう一度 push する。
-  ・それ以外（403 など、書き込みが許可されていない）→ このときだけ ToolSearch（query: "add_repo"）で名前が add_repo で終わるツールを探し、見つかれば
-    add_repo（owner: "bakaho19920625-wq", repo: "market-data", access: "push"）を呼んでから、同じ push をもう1回だけ試す。
+  ・それ以外（403 など、書き込みが許可されていない）→ 30秒待って、同じ push をもう1回だけ試す（チャットで行うときは、先に第1節の add_repo で market-data を access: "push" でつなぎ直す）。
     それでも断られたら、エラー文をそのまま控え、配信の最後に「GitHub に保存できませんでした：（エラー文）」と1行で書く（推測で原因を書かない）。
     レポートの配信と保管ページへの保存は続ける。
-- push が実際に断られたとき以外は、add_repo・gh・書き込みの道具の状態を、レポートにも配信にも書かない（何も送らず終了する回でも同じ）。
+- push が実際に断られたときと、第1節で保存場所を読めなかったときのほかは、add_repo・gh・書き込みの道具の状態を、レポートにも配信にも書かない（何も送らず終了する回でも同じ）。
 - 保管ページ（Artifact「米国株指標チェック」。前回の状態と直近180日の本文の置き場。F9の形式）への保存：
   1. `python3 /home/claude/market-data/tools/state_docs.py /home/claude/out/YYYYMMDD-WEEKLY.save.json /home/claude/market-data/reports/weekly/YYYYMMDD-WEEKLY.md --mode weekly_standard`（Full の週は `--mode weekly_full`）
      （書き手が作った save.json と本文から、reports/<report_id>・report_bodies/<report_id>・state/latest_weekly・state/scenarios の文書を /home/claude/out/ に作り、ArtifactData の batch に渡す writes を表示する。本文は変えない。どこにも送らない）。
@@ -130,7 +137,7 @@
 - 次の4つの止まり方をしない：(1)「次は○○をします」と書いただけで終える、(2)「続けますか」と尋ねて待つ、
   (3) 決めなくても進められることを並べて判断を求める、(4) 区切り（書き手が書き終えた、点検が通った、push できた）で終える。
   途中経過を書くときは、次の道具の呼び出しと同じ返答の中に書く。
-- 止まってよいのは、この手順書が「終了」と書いている場面だけ：仕様を読めない（第1節）、配信済み（第3節）、そして第6節の配信と第7節の保存がすべて終わったとき。
+- 止まってよいのは、この手順書が「終了」と書いている場面だけ：保存場所か仕様を読めない（第1節）、配信済み（第3節）、そして第6節の配信と第7節の保存がすべて終わったとき。
 - 最初に、第1節〜第7節をやることリストに入れ（TaskCreate が使えるとき）、1つ終えるごとに消す。
 - 障害（エラー、タイムアウト、空の結果、取得の失敗）は、原因を見て別の方法を試す。代わりの手順が決まっているものは、その節に書いてあるとおりにする。
 - 保管ページへの書き込みが version の食い違いで断られたときは、get で version を読み直して、もう一度書く。
@@ -139,5 +146,5 @@
   reports/events/corporate_actions.yaml の更新（runbook/weekly_write.txt の「会社イベントの控え」）だけ。
   data ブランチには書かない。口座・保有・売買ログは扱わない（未提供として扱う）。
 - GitHub への書き込みは git の push だけで行う（第2節のデータ更新の起動と、第7節の保存）。
-  add_repo と gh は、第7節の「push が断られたとき」以外では使わない。
+  add_repo は、チャットで行うときだけ使う（無人の回には無い）。gh は、第2節の最後の手段だけで使う。
   `gh auth status` も実行しない（gh が使えるときでも「The token in GH_TOKEN is invalid.」と出るので、判断材料にならない。2026-11-10 に確認）。

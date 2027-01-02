@@ -1,4 +1,4 @@
-# 週次レポートの書き方 weekly_write v1.7（weekly_runbook v2.11 と対）
+# 週次レポートの書き方 weekly_write v1.8（weekly_runbook v2.12 と対）
 # 書き手（定期実行の Agent。チャットで「レポートして」「Fullで」を頼まれたときは Claude 自身）が読む。定期実行の流れは weekly_runbook.txt、変更の履歴は runbook/CHANGELOG.txt。
 
 ## 役割
@@ -29,7 +29,7 @@
 8. 書き終えたら、下の「書き終えたら」を行う。
 
 ## 仕様
-次を読む（/home/claude/market-data/<ファイル名>。無ければ https://raw.githubusercontent.com/bakaho19920625-wq/market-data/main/<ファイル名>）：
+次を読む（/home/claude/market-data/<ファイル名>）：
 - CLAUDE.md（プロジェクト指示。どこに何があるかの案内）
 - 00_US_Stock_Project_Master_v4.2.txt（本文）
 - 01_Minervini_Source_Notes.txt（原典メモ）
@@ -83,7 +83,7 @@ D9／D10（YAML）、F2.1、F3、F6、F9 を守る。
   取得できない値は missing（または period_mismatch で前回値）とし、代わりの取得先があれば使う：
   ・米10年実質金利（DFII10）・米10年名目（DGS10）・広義ドル指数（DTWEXBGS）、米2年金利（DGS2）・HY OAS（BAMLH0A0HYM2）・CCC格のスプレッド（BAMLH0A3HYC。この3つは 2026-11-10 以降のデータにある）：/home/claude/mkt/macro_daily.csv（data ブランチ。FREDから機械取得、ふつうは1取引日遅れ。signals.macro に最新の値と遅れがある）。
    Web で探す前に、まずここを読む。
-   無い・取得に失敗しているときは、半導体側の `git clone -q --depth 1 --branch data https://github.com/bakaho19920625-wq/semis-data.git /home/claude/sd-data` → macro_daily.csv のうち、日付の新しいほうを使う。
+   無い・取得に失敗しているときは、半導体側の /home/claude/sd-data/macro_daily.csv（流れの側が取っておく）と比べて、日付の新しいほうを使う。
     出典は FRED、状態は verified（基準日を添える）。
   ・FactSet Earnings Insight：WebSearch「FactSet Earnings Insight <日付>」で当週のPDFかInsightページを出してから取得。
    出なければ前週版を period_mismatch で使う。

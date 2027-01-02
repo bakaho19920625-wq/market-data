@@ -18,8 +18,8 @@
   ・水準（ふつうは1取引日遅れ。必ず日付を添える）：signals.macro.series（FRED。/home/claude/mkt/macro_daily.csv と同じ値）の
     2年金利（DGS2）、10年金利（DGS10）、10年実質金利（DFII10）、HY OAS（BAMLH0A0HYM2）、ドル指数（DTWEXBGS）。
     状態は verified（出典 FRED）。signals.macro.behind に名前がある系列（2取引日以上遅れ）は、値の日付に「遅れ」と添え、6節に1行書く。
-    signals.macro が missing・error の日だけ、semis-data の data ブランチ macro_daily.csv（`git clone -q --depth 1 --branch data https://github.com/bakaho19920625-wq/semis-data.git /home/claude/sd-data`）の最新の行を使う。
-    ドル円（USDJPY=X）と10年金利の当日値（^TNX）は、semis-data の data ブランチの daily_signals.json の table にある（毎日、上のコマンドでクローンして確かめる。macro_daily.csv を使うかどうかとは別）。
+    signals.macro が missing・error の日だけ、半導体側の /home/claude/sd-data/macro_daily.csv（semis-data の data ブランチ。流れの側が取っておく）の最新の行を使う。
+    ドル円（USDJPY=X）と10年金利の当日値（^TNX）は、/home/claude/sd-data/daily_signals.json の table にある（毎日確かめる。macro_daily.csv を使うかどうかとは別。フォルダが無い日は使わない）。
     使うのは、semis_manifest.json の us_as_of が今日の基準日と同じで、その行の last_date も基準日と同じときだけ。
     us_as_of が前の取引日のまま（7:07 の時点ではありうる）の日と、last_date が基準日より先の行（flags に ahead_of_us_close。為替は米国の引けの後も動くので、遅い時刻の取得では翌日の足になる）は使わない。
   ・Web検索の使い方と回数の上限は、runbook/daily_write.txt の「Web検索」（通常枠は合計2回まで。検索語に日付と年を入れる、記事の日付を確かめる、などの当て方も同じ場所）。
@@ -55,5 +55,5 @@
   その週の最初の日次（火曜の配信。月曜が休場なら次の配信）と、控えの week_ending が基準日から10日より前のままの日は、08 の「集め方」で更新を1回試みる（検索1回＋取得1回。上の Web検索2回とは別枠。検索は 08 の「検索の当て方」＝`mode: "extended"`、号の日付を入れる）。
   更新できたら /home/claude/market-data/reports/flows/fuel_latest.yaml を上書きし、更新したことを最後に返す（流れの側が保存のときに `git add reports/flows/fuel_latest.yaml` も行う）。
   ほかの日は転記だけで Web確認はしない。
-  定義と言葉は 08_Addendum_v4.7_Flows_Fuel_VolTerm.txt（https://raw.githubusercontent.com/bakaho19920625-wq/market-data/main/08_Addendum_v4.7_Flows_Fuel_VolTerm.txt）。
+  定義と言葉は 08_Addendum_v4.7_Flows_Fuel_VolTerm.txt（/home/claude/market-data/ にある）。
   買い・売りの合図として書かない。
