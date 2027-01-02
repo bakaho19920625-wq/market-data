@@ -1,0 +1,17 @@
+{
+  "generated_utc": "2027-01-02T11:16:08Z",
+  "generated_jst": "2027-01-02 20:16 JST",
+  "status": "ok",
+  "series_latest_date": {
+    "DGS10": "2026-12-30",
+    "DFII10": "2026-12-30",
+    "DTWEXBGS": "2026-12-24",
+    "BAMLH0A0HYM2": "2026-12-30",
+    "BAMLH0A3HYC": "2026-12-30",
+    "DGS2": "2026-12-30"
+  },
+  "failed": [],
+  "optional_failed": [],
+  "kept_previous": [],
+  "source": "FRED (fredgraph.csv, no API key)"
+}
